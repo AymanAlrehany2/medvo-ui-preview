@@ -231,17 +231,54 @@
     let fbConnected = true;
     let igConnected = false;
 
-    // S40-S42 Team & Safe Deactivation Handover
+    // S40-S42 Team, Granular Permissions Matrix & Safe Deactivation Handover
+    const PERM_GROUPS = [
+      {
+        title: 'التشغيل والحالات',
+        items: [
+          { key: 'queue', label: 'العمل على طابور «شغلي» وحجز المواعيد' },
+          { key: 'reception', label: 'تسجيل الحضور وحجز مباشر (الاستقبال)' },
+          { key: 'override_lock', label: 'سحب قفل حالة من زميل (Soft-Lock)' },
+          { key: 'correct_att', label: 'تصحيح حالة حضور سابق' },
+          { key: 'mgr_note', label: 'كتابة ملاحظة مدير على الحالات' },
+        ],
+      },
+      {
+        title: 'المرضى والبيانات',
+        items: [
+          { key: 'patients_view', label: 'عرض دليل وملفات المرضى' },
+          { key: 'patients_merge', label: 'دمج المرضى المكررين' },
+          { key: 'patients_export', label: 'تصدير بيانات المرضى (Excel)' },
+        ],
+      },
+      {
+        title: 'الإدارة والإعدادات',
+        items: [
+          { key: 'reports', label: 'عرض التقارير والإيرادات' },
+          { key: 'services_edit', label: 'تعديل الخدمات والأسعار والمواعيد' },
+          { key: 'ai_channels', label: 'إدارة المساعد الذكي والقنوات' },
+          { key: 'team_manage', label: 'إدارة الفريق والصلاحيات' },
+          { key: 'billing', label: 'المحفظة والباقة والفواتير', ownerOnly: true },
+        ],
+      },
+    ];
+    const ROLE_PRESETS = {
+      'مدير':     ['queue','reception','override_lock','correct_att','mgr_note','patients_view','patients_merge','patients_export','reports','services_edit','team_manage'],
+      'كول سنتر': ['queue','patients_view'],
+      'استقبال':  ['reception','patients_view'],
+    };
+    let teamTab = 'members'; // members | matrix
     let team = [
-      { id: 1, name: 'أ. كريم طارق', role: 'مدير', scope: 'كل الفروع', phone: '01001122334', openCases: 0, active: true },
-      { id: 2, name: 'سارة أحمد', role: 'كول سنتر', scope: 'فرع المعادي', phone: '01028451920', openCases: 6, active: true },
-      { id: 3, name: 'ندى محسن', role: 'كول سنتر', scope: 'فرع مدينة نصر', phone: '01149023118', openCases: 4, active: true },
-      { id: 4, name: 'مريم عادل', role: 'استقبال', scope: 'فرع المعادي', phone: '01287765120', openCases: 0, active: true },
+      { id: 1, name: 'أ. كريم طارق', role: 'مدير', scope: 'كل الفروع', phone: '01001122334', openCases: 0, active: true, perms: [...ROLE_PRESETS['مدير']] },
+      { id: 2, name: 'سارة أحمد', role: 'كول سنتر', scope: 'فرع المعادي', phone: '01028451920', openCases: 6, active: true, perms: [...ROLE_PRESETS['كول سنتر']] },
+      { id: 3, name: 'ندى محسن', role: 'كول سنتر', scope: 'فرع مدينة نصر', phone: '01149023118', openCases: 4, active: true, perms: [...ROLE_PRESETS['كول سنتر'], 'patients_export'] },
+      { id: 4, name: 'مريم عادل', role: 'استقبال', scope: 'فرع المعادي', phone: '01287765120', openCases: 0, active: true, perms: [...ROLE_PRESETS['استقبال']] },
     ];
     let staffDrawerId = null;
     let showInviteModal = false;
     let invRole = 'كول سنتر';
     let invScope = 'فرع المعادي';
+    let invPerms = [...ROLE_PRESETS['كول سنتر']];
     let handoverStaffId = null;
     let handoverTarget = 'ندى محسن';
 
@@ -441,7 +478,7 @@
       const root = document.getElementById('overlay-root');
       let html = '';
 
-      // S41: Staff Slide-Over Drawer
+      // S41: Staff Slide-Over Drawer (With Full Granular Permissions Toggles)
       if (staffDrawerId) {
         const m = team.find(x => x.id === staffDrawerId);
         if (m) {
@@ -452,15 +489,40 @@
                   <div><div class="text-base font-bold s-ink">${m.name}</div><div class="s-faint tabular-nums" dir="ltr">${m.phone}</div></div>
                   <button onclick="staffDrawerId=null;render()" class="w-8 h-8 rounded-xl s-subtle font-bold s-soft">✕</button>
                 </div>
-                <div class="space-y-3">
-                  <div><label class="font-bold block mb-1">الصلاحية</label>${medvoSelect({ id: 'ed-role', value: m.role, options: INV_ROLE_OPTS, onSelectFn: 'updateStaffRole', title: 'اختار الصلاحية' })}</div>
-                  <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'ed-scope', value: m.scope, options: SCOPE_OPTS, onSelectFn: 'updateStaffScope', title: 'اختار نطاق الفروع' })}</div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div><label class="font-bold block mb-1">القالب (الدور)</label>${medvoSelect({ id: 'ed-role', value: m.role, options: INV_ROLE_OPTS, onSelectFn: 'updateStaffRole', title: 'اختار الدور' })}</div>
+                  <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'ed-scope', value: m.scope, options: SCOPE_OPTS, onSelectFn: 'updateStaffScope', title: 'نطاق الفروع' })}</div>
                 </div>
+
+                <!-- Granular Permissions Toggles -->
+                <div class="space-y-3 pt-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm s-ink">صلاحيات الموظف</span>
+                    <span class="text-[11px] font-bold tabular-nums" style="color:var(--brand);">${m.perms.length} / 12 مفعّلة</span>
+                  </div>
+                  ${PERM_GROUPS.map(g => `
+                    <div class="rounded-2xl border overflow-hidden" style="border-color:var(--border-hair);">
+                      <div class="px-3 py-2 text-[11px] font-bold s-subtle s-soft">${g.title}</div>
+                      <div class="divide-y s-border">
+                        ${g.items.map(it => {
+                          const on = m.perms.includes(it.key);
+                          return `
+                            <div class="px-3 py-2.5 flex items-center justify-between gap-2 ${it.ownerOnly?'opacity-50':''}">
+                              <span class="s-ink font-medium">${it.label}${it.ownerOnly?' <span class="text-[10px] s-faint">(لصاحب المنشأة فقط)</span>':''}</span>
+                              <button type="button" ${it.ownerOnly?'disabled':''} onclick="toggleStaffPerm(${m.id},'${it.key}')" class="w-9 h-5 rounded-full relative transition shrink-0" style="background:${on?'var(--brand)':'var(--border-strong)'};">
+                                <span class="w-3.5 h-3.5 rounded-full bg-white absolute top-[3px] transition-all" style="${on?'left:3px':'right:3px'}"></span>
+                              </button>
+                            </div>`;
+                        }).join('')}
+                      </div>
+                    </div>`).join('')}
+                </div>
+
                 <div class="p-3 rounded-2xl s-subtle flex items-center justify-between">
                   <span class="s-soft">حالات مفتوحة حالياً</span>
                   <span class="font-bold tabular-nums s-ink">${m.openCases} حالات</span>
                 </div>
-                <div class="pt-3 border-t s-border space-y-2">
+                <div class="pt-2 border-t s-border space-y-2">
                   <button onclick="toast('تم إرسال رابط تعيين كلمة مرور جديدة ✓')" class="w-full h-10 rounded-xl s-subtle font-bold s-ink">إعادة تعيين كلمة المرور</button>
                   <button onclick="triggerDeactivate(${m.id})" class="w-full h-10 rounded-xl font-bold" style="background:var(--danger-soft);color:var(--danger);">${m.active?'إيقاف الحساب':'إعادة تفعيل الحساب'}</button>
                 </div>
@@ -493,17 +555,36 @@
         }
       }
 
-      // Invite Staff Modal
+      // Invite Staff Modal (With Custom Permissions)
       if (showInviteModal) {
         html += `
           <div class="fixed inset-0 z-[95] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.5);" onclick="showInviteModal=false;render()">
-            <div class="w-full max-w-md s-card rounded-3xl p-5 space-y-3.5 text-xs" onclick="event.stopPropagation()">
+            <div class="w-full max-w-md max-h-[85vh] overflow-y-auto s-card rounded-3xl p-5 space-y-3.5 text-xs" onclick="event.stopPropagation()">
               <div class="flex items-center justify-between"><span class="text-sm font-bold s-ink">إضافة عضو جديد للفريق</span><button onclick="showInviteModal=false;render()" class="s-faint font-bold">✕</button></div>
-              <div><label class="font-bold block mb-1">الاسم الكامل *</label><input id="inv-name" placeholder="مثلاً: يوسف طارق" class="w-full h-11 px-3 rounded-xl s-input"/></div>
-              <div><label class="font-bold block mb-1">رقم الموبايل *</label><input id="inv-phone" dir="ltr" placeholder="01012345678" class="w-full h-11 px-3 rounded-xl s-input tabular-nums"/></div>
-              <div><label class="font-bold block mb-1">الصلاحية</label>${medvoSelect({ id: 'inv-r', value: invRole, options: INV_ROLE_OPTS, onSelectFn: 'setInvRole', title: 'الصلاحية' })}</div>
-              <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'inv-s', value: invScope, options: SCOPE_OPTS, onSelectFn: 'setInvScope', title: 'نطاق الفروع' })}</div>
-              <button onclick="saveInvite()" class="w-full h-11 rounded-xl s-btn font-bold">إرسال الدعوة ✓</button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div><label class="font-bold block mb-1">الاسم الكامل *</label><input id="inv-name" placeholder="مثلاً: يوسف طارق" class="w-full h-10 px-3 rounded-xl s-input"/></div>
+                <div><label class="font-bold block mb-1">رقم الموبايل *</label><input id="inv-phone" dir="ltr" placeholder="01012345678" class="w-full h-10 px-3 rounded-xl s-input tabular-nums"/></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="font-bold block mb-1">الدور</label>${medvoSelect({ id: 'inv-r', value: invRole, options: INV_ROLE_OPTS, onSelectFn: 'setInvRole', title: 'الدور' })}</div>
+                <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'inv-s', value: invScope, options: SCOPE_OPTS, onSelectFn: 'setInvScope', title: 'نطاق الفروع' })}</div>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between"><span class="font-bold s-ink">الصلاحيات المفعّلة</span><span class="text-[11px] font-bold tabular-nums" style="color:var(--brand);">${invPerms.length} صلاحيات</span></div>
+                <div class="max-h-48 overflow-y-auto rounded-2xl border divide-y s-border" style="border-color:var(--border-hair);">
+                  ${PERM_GROUPS.flatMap(g => g.items.filter(i => !i.ownerOnly)).map(it => {
+                    const on = invPerms.includes(it.key);
+                    return `
+                      <div class="px-3 py-2 flex items-center justify-between gap-2">
+                        <span class="s-ink">${it.label}</span>
+                        <button type="button" onclick="toggleInvPerm('${it.key}')" class="w-8 h-4.5 rounded-full relative transition shrink-0" style="height:18px;background:${on?'var(--brand)':'var(--border-strong)'};">
+                          <span class="w-3 h-3 rounded-full bg-white absolute top-[3px] transition-all" style="${on?'left:3px':'right:3px'}"></span>
+                        </button>
+                      </div>`;
+                  }).join('')}
+                </div>
+              </div>
+              <button onclick="saveInvite()" class="w-full h-11 rounded-xl s-btn font-bold">إضافة وتفعيل الصلاحيات ✓</button>
             </div>
           </div>`;
       }
@@ -707,35 +788,65 @@
           </div>`;
       }
 
-      // S40-S42: الفريق والصلاحيات
+      // S40-S42: الفريق والصلاحيات (الأعضاء + مصفوفة الصلاحيات)
       else if (cur === 's40') {
         box.innerHTML = `
-          <div class="max-w-4xl space-y-4 text-xs">
-            <div class="flex items-center justify-between gap-2">
+          <div class="max-w-5xl space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">الفريق والصلاحيات (${team.length})</h1>
               <button onclick="showInviteModal=true;render()" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">+ إضافة عضو</button>
             </div>
 
-            <div class="s-card rounded-2xl divide-y s-border">
-              ${team.map(m => `
-                <div onclick="staffDrawerId=${m.id};render()" class="p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.025] transition ${m.active?'':'opacity-60'}">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl s-subtle font-bold s-ink flex items-center justify-center shrink-0">${m.name[0]}</div>
-                    <div>
-                      <div class="flex items-center gap-2">
-                        <span class="font-bold text-sm s-ink">${m.name}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${m.role}</span>
-                        ${!m.active ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--danger-soft);color:var(--danger);">موقوف</span>` : ''}
-                      </div>
-                      <div class="s-faint mt-0.5">${m.scope} · <span dir="ltr" class="tabular-nums">${m.phone}</span></div>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-3 shrink-0">
-                    ${m.openCases > 0 ? `<span class="text-[11px] font-bold tabular-nums s-soft">${m.openCases} حالات مفتوحة</span>` : ''}
-                    <span class="s-faint font-bold">تعديل ←</span>
-                  </div>
-                </div>`).join('')}
+            <div class="flex gap-1.5">
+              <button onclick="teamTab='members';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${teamTab==='members'?'s-btn':'s-subtle s-soft'}">الأعضاء (${team.length})</button>
+              <button onclick="teamTab='matrix';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${teamTab==='matrix'?'s-btn':'s-subtle s-soft'}">جدول الصلاحيات حسب الدور</button>
             </div>
+
+            ${teamTab === 'members' ? `
+              <div class="s-card rounded-2xl divide-y s-border">
+                ${team.map(m => `
+                  <div onclick="staffDrawerId=${m.id};render()" class="p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.025] transition ${m.active?'':'opacity-60'}">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl s-subtle font-bold s-ink flex items-center justify-center shrink-0">${m.name[0]}</div>
+                      <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="font-bold text-sm s-ink">${m.name}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${m.role}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft tabular-nums">${m.perms.length} صلاحيات</span>
+                          ${!m.active ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--danger-soft);color:var(--danger);">موقوف</span>` : ''}
+                        </div>
+                        <div class="s-faint mt-0.5">${m.scope} · <span dir="ltr" class="tabular-nums">${m.phone}</span></div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                      ${m.openCases > 0 ? `<span class="text-[11px] font-bold tabular-nums s-soft">${m.openCases} حالات مفتوحة</span>` : ''}
+                      <span class="font-bold" style="color:var(--brand);">تعديل الصلاحيات ←</span>
+                    </div>
+                  </div>`).join('')}
+              </div>` : `
+              <div class="s-card rounded-2xl overflow-x-auto">
+                <table class="w-full text-right text-xs min-w-[560px]">
+                  <thead class="s-subtle s-soft">
+                    <tr>
+                      <th class="py-3 px-4 font-bold">الصلاحية</th>
+                      <th class="py-3 px-3 font-bold text-center">${f.ownerTitle}</th>
+                      <th class="py-3 px-3 font-bold text-center">مدير</th>
+                      <th class="py-3 px-3 font-bold text-center">كول سنتر</th>
+                      <th class="py-3 px-3 font-bold text-center">استقبال</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y s-border">
+                    ${PERM_GROUPS.flatMap(g => g.items).map(it => `
+                      <tr>
+                        <td class="py-2.5 px-4 font-medium s-ink">${it.label}</td>
+                        <td class="py-2.5 px-3 text-center font-black" style="color:var(--positive);">✓</td>
+                        <td class="py-2.5 px-3 text-center font-black" style="color:${ROLE_PRESETS['مدير'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['مدير'].includes(it.key)?'✓':'·'}</td>
+                        <td class="py-2.5 px-3 text-center font-black" style="color:${ROLE_PRESETS['كول سنتر'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['كول سنتر'].includes(it.key)?'✓':'·'}</td>
+                        <td class="py-2.5 px-3 text-center font-black" style="color:${ROLE_PRESETS['استقبال'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['استقبال'].includes(it.key)?'✓':'·'}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>`}
           </div>`;
       }
 
@@ -820,16 +931,27 @@
       const sc = document.getElementById('ai-test-scroll');
       if (sc) sc.scrollTop = sc.scrollHeight;
     }
-    function setInvRole(v) { invRole = v; }
+    function setInvRole(v) { invRole = v; invPerms = [...(ROLE_PRESETS[v] || [])]; }
     function setInvScope(v) { invScope = v; }
+    function toggleInvPerm(k) { invPerms = invPerms.includes(k) ? invPerms.filter(x => x !== k) : [...invPerms, k]; render(); }
+    function toggleStaffPerm(id, k) {
+      const m = team.find(x => x.id === id);
+      if (!m) return;
+      m.perms = m.perms.includes(k) ? m.perms.filter(x => x !== k) : [...m.perms, k];
+      render(); toast('تم تحديث الصلاحية ✓');
+    }
     function saveInvite() {
       const n = document.getElementById('inv-name')?.value?.trim();
       const p = document.getElementById('inv-phone')?.value?.trim();
       if (!n || !p) { toast('اكتب الاسم ورقم الموبايل'); return; }
-      team.push({ id: Date.now(), name: n, role: invRole, scope: invScope, phone: p, openCases: 0, active: true });
-      showInviteModal = false; render(); toast('تمت إضافة «' + n + '» ✓');
+      team.push({ id: Date.now(), name: n, role: invRole, scope: invScope, phone: p, openCases: 0, active: true, perms: [...invPerms] });
+      showInviteModal = false; render(); toast('تمت إضافة «' + n + '» بصلاحياته ✓');
     }
-    function updateStaffRole(v) { const m = team.find(x => x.id === staffDrawerId); if (m) m.role = v; toast('تم تحديث الصلاحية ✓'); }
+    function updateStaffRole(v) {
+      const m = team.find(x => x.id === staffDrawerId);
+      if (m) { m.role = v; m.perms = [...(ROLE_PRESETS[v] || [])]; }
+      toast('تم تطبيق صلاحيات دور «' + v + '» ✓');
+    }
     function updateStaffScope(v) { const m = team.find(x => x.id === staffDrawerId); if (m) m.scope = v; toast('تم تحديث نطاق الفروع ✓'); }
     function triggerDeactivate(id) {
       const m = team.find(x => x.id === id);
