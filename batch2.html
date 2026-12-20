@@ -595,8 +595,8 @@
             <svg class="w-3.5 h-3.5 s-faint shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
           </button>
 
-          <!-- Quick Search ⌘K -->
-          <button onclick="toast('البحث السريع (⌘K)')" class="w-full h-9 px-3 rounded-xl border flex items-center justify-between text-xs s-soft hover:s-ink transition" style="background:var(--bg-app);border-color:var(--border-hair);">
+          <!-- Quick Search ⌘K (Available for ALL roles on their home screen) -->
+          <button onclick="openQuickSearch()" class="w-full h-9 px-3 rounded-xl border flex items-center justify-between text-xs s-soft hover:s-ink transition" style="background:var(--bg-app);border-color:var(--border-hair);">
             <span class="flex items-center gap-2">${ICONS.search}<span>بحث سريع...</span></span>
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
@@ -1565,6 +1565,55 @@
     }
     let tt;
     function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hidden'), 2400); }
+
+    // Global Quick Patient Search (⌘K) for Call Center & Reception & All Roles
+    let qsOpen = false;
+    let qsQuery = '';
+    function openQuickSearch() { qsOpen = true; qsQuery = ''; renderQuickSearch(); setTimeout(() => document.getElementById('qs-inp')?.focus(), 40); }
+    function closeQuickSearch() { qsOpen = false; renderQuickSearch(); }
+    function getQuickSearchItems(q) {
+      const all = [
+        ...queueCases.map(c => ({ name: c.name, phone: c.phone, meta: c.service + ' · ' + c.branch, target: role==='reception' ? 's17' : 's13', tag: 'حالة متابعة' })),
+        ...recList.map(r => ({ name: r.name, phone: r.phone, meta: r.service + ' · ' + r.time, target: role==='agent' ? 's09' : 's17', tag: 'حجز اليوم' })),
+      ];
+      const seen = new Set();
+      return all.filter(x => {
+        if (seen.has(x.phone + x.name)) return false;
+        seen.add(x.phone + x.name);
+        return !q || x.name.includes(q) || x.phone.includes(q) || x.meta.includes(q);
+      });
+    }
+    function renderQuickSearchResults() {
+      const box = document.getElementById('qs-results');
+      if (!box) return;
+      const items = getQuickSearchItems(qsQuery.trim());
+      box.innerHTML = items.length ? items.map(it => `
+        <button onclick="closeQuickSearch();go('${it.target}');toast('تم فتح سجل ${it.name}')" class="w-full p-2.5 rounded-xl hover:s-subtle flex items-center justify-between gap-2 text-right transition">
+          <div><div class="font-bold s-ink">${it.name}</div><div class="text-[11px] s-faint"><span dir="ltr" class="tabular-nums">${it.phone}</span> · ${it.meta}</div></div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:var(--brand-soft);color:var(--brand);">${it.tag}</span>
+        </button>`).join('') : `<div class="p-6 text-center s-faint">لا توجد نتائج مطابقة</div>`;
+    }
+    function renderQuickSearch() {
+      let el = document.getElementById('qs-overlay');
+      if (!qsOpen) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement('div'); el.id = 'qs-overlay'; document.body.appendChild(el); }
+      el.innerHTML = `
+        <div class="fixed inset-0 z-[95] flex items-start justify-center pt-16 px-4" style="background:rgba(0,0,0,0.48);" onclick="closeQuickSearch()">
+          <div class="w-full max-w-lg s-card rounded-3xl overflow-hidden text-xs" onclick="event.stopPropagation()">
+            <div class="p-3.5 border-b s-border flex items-center gap-2.5">
+              <span class="s-soft">${ICONS.search}</span>
+              <input id="qs-inp" value="${qsQuery}" oninput="qsQuery=this.value;renderQuickSearchResults()" placeholder="ابحث عن مريض بالاسم أو رقم الموبايل..." class="flex-1 bg-transparent outline-none s-ink text-sm"/>
+              <button onclick="closeQuickSearch()" class="px-2 py-0.5 rounded-lg s-subtle s-faint font-mono text-[10px]">ESC</button>
+            </div>
+            <div id="qs-results" class="max-h-80 overflow-y-auto p-2.5 space-y-1"></div>
+          </div>
+        </div>`;
+      renderQuickSearchResults();
+    }
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickSearch(); }
+      if (e.key === 'Escape' && qsOpen) closeQuickSearch();
+    });
 
     renderList();
     render();

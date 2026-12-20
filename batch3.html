@@ -751,23 +751,26 @@
           </div>`;
       }
 
-      if ((cur === 's24' || cur === 's26') && !rm.canSeeMgmt) {
+      if (cur === 's24' && !rm.canSeeMgmt) {
         box.innerHTML = renderRoleLock('شاشة «الشغل النهارده» للإدارة فقط', 'متابعة المؤشرات وكل حالات المنشأة متاحة لصاحب المركز ومدير المركز فقط.');
+        renderOverlays();
         return;
       }
       if (cur === 's27' && !rm.canSeeMgmt) {
         box.innerHTML = renderRoleLock('أداء الفريق للإدارة فقط', 'مقارنة سرعة الرد ونسب الحجز بين الموظفين متاحة لصاحب المركز ومدير المركز فقط.');
+        renderOverlays();
         return;
       }
       if (cur === 's31' && !rm.canSeeMgmt) {
         box.innerHTML = renderRoleLock('دمج المرضى المكررين للإدارة فقط', 'صلاحية دمج سجلات المرضى متاحة لصاحب المركز ومدير المركز فقط.');
+        renderOverlays();
         return;
       }
 
       // ============================================================
       // S24-S25: الشغل النهارده (Mercury 6 KPIs + Attio Live Table)
       // ============================================================
-      if (cur === 's24' || cur === 's26') {
+      if (cur === 's24' || (cur === 's26' && rm.canSeeMgmt)) {
         const urgentCnt = todayCases.filter(c => c.urgent).length;
         const kpis = [
           { label: 'سرعة أول رد', val: '3.5 د', sub: 'متوسط الرد اليوم', accent: 'pos' },
@@ -886,7 +889,7 @@
       // ============================================================
       // S28-S29: دليل المرضى + تصدير Excel
       // ============================================================
-      else if (cur === 's28') {
+      else if (cur === 's28' || (cur === 's26' && !rm.canSeeMgmt)) {
         box.innerHTML = `
           <div class="space-y-4 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
