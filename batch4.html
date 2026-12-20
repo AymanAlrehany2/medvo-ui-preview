@@ -233,11 +233,16 @@
     // S40-S42 Team, Granular Permissions Matrix & Safe Deactivation Handover
     const PERM_GROUPS = [
       {
-        title: 'التشغيل والحالات',
+        title: 'التشغيل اليومي (للموظفين)',
         items: [
-          { key: 'queue', label: 'العمل على طابور «شغلي» وحجز المواعيد' },
-          { key: 'reception', label: 'تسجيل الحضور وحجز مباشر (الاستقبال)' },
-          { key: 'override_lock', label: 'سحب قفل حالة من زميل (Soft-Lock)' },
+          { key: 'queue', label: 'استلام حالات «شغلي» وحجز المواعيد', ownerMode: 'إشراف' },
+          { key: 'reception', label: 'تسجيل الحضور وحجز مباشر (الريسيبشن)', ownerMode: 'إشراف' },
+        ],
+      },
+      {
+        title: 'الرقابة والتدخل الإداري',
+        items: [
+          { key: 'override_lock', label: 'سحب قفل حالة من موظف (Soft-Lock)' },
           { key: 'correct_att', label: 'تصحيح حالة حضور سابق' },
           { key: 'mgr_note', label: 'كتابة ملاحظة مدير على الحالات' },
         ],
@@ -251,7 +256,7 @@
         ],
       },
       {
-        title: 'الإدارة والإعدادات',
+        title: 'الإدارة والماليات',
         items: [
           { key: 'reports', label: 'عرض التقارير والإيرادات' },
           { key: 'services_edit', label: 'تعديل الخدمات والأسعار والمواعيد' },
@@ -262,7 +267,7 @@
       },
     ];
     const ROLE_PRESETS = {
-      'مدير المركز':        ['queue','reception','override_lock','correct_att','mgr_note','patients_view','patients_merge','patients_export','reports','services_edit','team_manage'],
+      'مدير المركز':        ['override_lock','correct_att','mgr_note','patients_view','patients_merge','patients_export','reports','services_edit','team_manage'],
       'كول سنتر':           ['queue','patients_view'],
       'ريسيبشن':            ['reception','patients_view'],
       'كول سنتر + ريسيبشن': ['queue','reception','patients_view'],
@@ -846,8 +851,8 @@
                     ${PERM_GROUPS.flatMap(g => g.items).map(it => `
                       <tr>
                         <td class="py-2.5 px-4 font-medium s-ink">${it.label}</td>
-                        <td class="py-2.5 px-2 text-center font-black" style="color:var(--positive);">✓</td>
-                        <td class="py-2.5 px-2 text-center font-black" style="color:${ROLE_PRESETS['مدير المركز'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['مدير المركز'].includes(it.key)?'✓':'·'}</td>
+                        <td class="py-2.5 px-2 text-center font-bold" style="color:${it.ownerMode?'var(--ink-soft)':'var(--positive)'};">${it.ownerMode || '✓'}</td>
+                        <td class="py-2.5 px-2 text-center font-bold" style="color:${it.ownerMode?'var(--ink-soft)':ROLE_PRESETS['مدير المركز'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${it.ownerMode || (ROLE_PRESETS['مدير المركز'].includes(it.key)?'✓':'·')}</td>
                         <td class="py-2.5 px-2 text-center font-black" style="color:${ROLE_PRESETS['كول سنتر'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['كول سنتر'].includes(it.key)?'✓':'·'}</td>
                         <td class="py-2.5 px-2 text-center font-black" style="color:${ROLE_PRESETS['ريسيبشن'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['ريسيبشن'].includes(it.key)?'✓':'·'}</td>
                         <td class="py-2.5 px-2 text-center font-black" style="color:${ROLE_PRESETS['كول سنتر + ريسيبشن'].includes(it.key)?'var(--positive)':'var(--ink-faint)'};">${ROLE_PRESETS['كول سنتر + ريسيبشن'].includes(it.key)?'✓':'·'}</td>
