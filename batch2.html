@@ -198,7 +198,7 @@
       </div>
       <main class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
         <div id="phone-shell">
-          <div id="canvas" class="max-w-5xl mx-auto fade"></div>
+          <div id="canvas" class="w-full max-w-[1400px] mx-auto fade"></div>
         </div>
       </main>
     </div>
@@ -543,7 +543,7 @@
       const box = document.getElementById('canvas');
       const isMob = vp === 'mobile';
       shell.className = isMob ? 'mobile-frame' : '';
-      box.className = isMob ? 'h-full overflow-y-auto p-3.5 fade' : 'max-w-5xl mx-auto fade';
+      box.className = isMob ? 'h-full overflow-y-auto p-3.5 fade' : 'w-full max-w-[1400px] mx-auto fade';
 
       // ============================================================
       // S09-S10: شغلي (Sequential Agent Focus Queue)
