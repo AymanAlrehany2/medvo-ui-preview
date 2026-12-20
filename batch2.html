@@ -178,7 +178,7 @@
   </header>
 
   <!-- REAL MEDVO APP SHELL -->
-  <div id="app-shell" class="flex-1 flex min-h-[calc(100vh-92px)]">
+  <div id="app-shell" class="flex-1 flex min-h-[calc(100vh-92px)]" style="background:var(--bg-app);color:var(--ink);">
     <!-- REAL MEDVO DESKTOP SIDEBAR (Hidden in Mobile Simulator) -->
     <aside id="medvo-sidebar" class="w-60 shrink-0 s-card border-y-0 border-l border-r-0 p-3.5 flex flex-col justify-between gap-4"></aside>
 
@@ -1435,24 +1435,42 @@
       render(); toast('تم إنهاء الاستشارة ✓');
     }
 
+    let appTheme = 'light';
+    function syncPreviewTheme() {
+      const appShell = document.getElementById('app-shell');
+      const phoneShell = document.getElementById('phone-shell');
+      if (vp === 'mobile') {
+        appShell.setAttribute('data-theme', 'light');
+        phoneShell.setAttribute('data-theme', appTheme);
+      } else {
+        appShell.setAttribute('data-theme', appTheme);
+        phoneShell.removeAttribute('data-theme');
+      }
+      applyShade();
+    }
     function go(id) { cur = id; openMenuId = null; renderList(); render(); }
     function setVP(m) {
       vp = m;
       document.getElementById('vp-d').className = m==='desktop' ? 'px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
       document.getElementById('vp-m').className = m==='mobile' ? 'px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      syncPreviewTheme();
       render();
     }
     let activeShade = { idx: 0, b: '#113B27', h: '#0D2F1F', d: '#092216', sLight: '#EBF2EE', sDark: 'rgba(35,134,89,0.22)' };
     function applyShade() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const st = document.documentElement.style;
-      st.setProperty('--brand', isDark && activeShade.idx===0 ? '#238659' : activeShade.b);
-      st.setProperty('--brand-hover', isDark && activeShade.idx===0 ? '#2A9B67' : activeShade.h);
-      st.setProperty('--brand-deep', activeShade.d);
-      st.setProperty('--brand-soft', isDark ? activeShade.sDark : activeShade.sLight);
+      const isDark = appTheme === 'dark';
+      const target = vp === 'mobile' ? document.getElementById('phone-shell') : document.getElementById('app-shell');
+      const other = vp === 'mobile' ? document.getElementById('app-shell') : document.getElementById('phone-shell');
+      if (other) { ['--brand','--brand-hover','--brand-deep','--brand-soft'].forEach(p => other.style.removeProperty(p)); }
+      if (target) {
+        target.style.setProperty('--brand', isDark && activeShade.idx===0 ? '#238659' : activeShade.b);
+        target.style.setProperty('--brand-hover', isDark && activeShade.idx===0 ? '#2A9B67' : activeShade.h);
+        target.style.setProperty('--brand-deep', activeShade.d);
+        target.style.setProperty('--brand-soft', isDark ? activeShade.sDark : activeShade.sLight);
+      }
       [0,1,2].forEach(i => {
         const el = document.getElementById('sh-' + i);
-        if (el) el.style.boxShadow = i === activeShade.idx ? '0 0 0 2px var(--bg-surface), 0 0 0 4px var(--brand)' : 'none';
+        if (el) el.style.boxShadow = i === activeShade.idx ? '0 0 0 2px #fff, 0 0 0 4px #113B27' : 'none';
       });
     }
     function setShade(idx, b, h, d, sLight, sDark) {
@@ -1461,10 +1479,10 @@
       toast('تم تحديث درجة اللون');
     }
     function setTheme(next) {
-      document.documentElement.setAttribute('data-theme', next);
+      appTheme = next;
       document.getElementById('th-l').className = next==='light' ? 'px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap' : 'px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
       document.getElementById('th-d').className = next==='dark' ? 'px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap' : 'px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
-      applyShade();
+      syncPreviewTheme();
       render();
     }
     let tt;
