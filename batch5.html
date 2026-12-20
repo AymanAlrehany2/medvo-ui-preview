@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDVO UI/UX: الدفعة 5 (التقارير + المحفظة والباقات)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+
+    :root, [data-theme="light"] {
+      --bg-app: #F7F6F2; --bg-surface: #FFFFFF; --bg-subtle: #EFEEE8; --bg-hover: #F4F3EE; --bg-input: #F7F6F2;
+      --border-hair: rgba(25, 38, 30, 0.085); --border-strong: rgba(25, 38, 30, 0.16);
+      --ink: #111D17; --ink-soft: #526159; --ink-faint: #84928B;
+      --brand: #113B27; --brand-hover: #0D2F1F; --brand-deep: #092216; --brand-soft: #EBF2EE;
+      --positive: #156B45; --positive-soft: #E8F4EE; --danger: #B83A3A; --danger-soft: #FBECEC; --warn: #A36818; --warn-soft: #FBF3E4;
+      --shadow-sm: 0 1px 2px rgba(17, 29, 23, 0.03), 0 8px 24px -10px rgba(17, 29, 23, 0.06);
+      --glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(17, 59, 39, 0.07) 0%, transparent 72%);
+    }
+    [data-theme="dark"] {
+      --bg-app: #17191C; --bg-surface: #1F2227; --bg-subtle: #282C33; --bg-hover: #30353D; --bg-input: #242830;
+      --border-hair: rgba(255, 255, 255, 0.09); --border-strong: rgba(255, 255, 255, 0.18);
+      --ink: #F3F4F6; --ink-soft: #B4BAC5; --ink-faint: #848C99;
+      --brand: #238659; --brand-hover: #2A9B67; --brand-deep: #113B27; --brand-soft: rgba(35, 134, 89, 0.22);
+      --positive: #34D399; --positive-soft: rgba(52, 211, 153, 0.15); --danger: #F87171; --danger-soft: rgba(248, 113, 113, 0.15); --warn: #FBBF24; --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow-sm: 0 1px 0 rgba(255,255,255,0.05) inset, 0 14px 32px -12px rgba(0,0,0,0.42);
+      --glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 72%);
+    }
+
+    * { box-sizing: border-box; }
+    body { font-family: 'ThmanyahSans', 'Segoe UI', Tahoma, sans-serif; background: var(--bg-app); color: var(--ink); margin: 0; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .s-card { background: var(--bg-surface); border: 1px solid var(--border-hair); box-shadow: var(--shadow-sm); }
+    .s-subtle { background: var(--bg-subtle); }
+    .s-border { border-color: var(--border-hair); }
+    .s-ink { color: var(--ink); }
+    .s-soft { color: var(--ink-soft); }
+    .s-faint { color: var(--ink-faint); }
+    .s-btn { background: var(--brand); color: #fff; transition: 150ms ease; }
+    .s-btn:hover { background: var(--brand-hover); }
+    .s-grad { background: linear-gradient(145deg, var(--brand-deep) 0%, var(--brand-hover) 48%, var(--brand) 100%); }
+    .s-input { background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--ink); transition: 150ms ease; }
+    .s-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+
+    .mobile-frame { position: relative; transform: translateZ(0); max-width: 392px; height: 760px; margin: 8px auto; border-radius: 38px; border: 8px solid #1E2024; box-shadow: 0 28px 70px -16px rgba(0,0,0,0.34); overflow: hidden; background: var(--bg-app); }
+    .fade { animation: fade 150ms ease-out; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .mv-select-wrap { position: relative; }
+    .mv-select-trigger { width: 100%; height: 42px; padding: 0 12px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .mv-select-trigger.is-open { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .mv-select-chev { transition: transform 160ms ease; color: var(--ink-faint); flex-shrink: 0; }
+    .mv-select-trigger.is-open .mv-select-chev { transform: rotate(180deg); color: var(--brand); }
+    .mv-select-menu { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; min-width: 100%; width: max-content; max-width: 260px; max-height: 230px; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 18px 44px -12px rgba(0,0,0,0.28); padding: 5px; z-index: 80; }
+    .mv-select-menu.drop-up { top: auto; bottom: calc(100% + 6px); }
+    .mv-sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 95; display: flex; align-items: flex-end; justify-content: center; }
+    .mv-sheet { width: 100%; max-height: 72%; overflow-y: auto; background: var(--bg-surface); border-top: 1px solid var(--border-strong); border-radius: 24px 24px 0 0; padding: 12px 14px 20px; }
+    .mv-select-opt { width: 100%; padding: 9px 11px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 500; color: var(--ink); text-align: start; cursor: pointer; }
+    .mv-select-opt:hover { background: var(--bg-hover); }
+    .mv-select-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- STUDIO BAR (Always Light) -->
+  <header class="sticky top-0 z-50 s-card border-x-0 border-t-0">
+    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 border-b s-border">
+      <div class="flex items-center gap-2.5">
+        <span class="text-[11px] font-bold s-soft">معاينة التصميم</span>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-[11px] overflow-x-auto">
+          <a href="./index.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 1</a>
+          <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 2</a>
+          <a href="./batch3.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 3</a>
+          <a href="./batch4.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 4</a>
+          <a href="./batch5.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 5</a>
+          <a href="./batch6.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 6</a>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="studio-role" class="w-48"></div>
+        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl s-subtle text-[11px]">
+          <span class="s-soft font-bold">اللون:</span>
+          <button id="sh-0" onclick="setShade(0,'#113B27','#0D2F1F','#092216','#EBF2EE','rgba(35,134,89,0.22)')" class="w-5 h-5 rounded-full transition" style="background:#113B27;border:1.5px solid rgba(255,255,255,0.7);box-shadow:0 0 0 2px #fff,0 0 0 4px #113B27;"></button>
+          <button id="sh-1" onclick="setShade(1,'#1F4A37','#173B2B','#0F291E','#ECF3EF','rgba(31,74,55,0.28)')" class="w-5 h-5 rounded-full transition" style="background:#1F4A37;border:1.5px solid rgba(255,255,255,0.7);"></button>
+          <button id="sh-2" onclick="setShade(2,'#2F4538','#24362B','#19261E','#EEF2EE','rgba(47,69,56,0.32)')" class="w-5 h-5 rounded-full transition" style="background:#2F4538;border:1.5px solid rgba(255,255,255,0.7);"></button>
+        </div>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-xs">
+          <button onclick="setVP('desktop')" id="vp-d" class="px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap">كمبيوتر</button>
+          <button onclick="setVP('mobile')" id="vp-m" class="px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap">موبايل (390px)</button>
+        </div>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-xs">
+          <button onclick="setTheme('light')" id="th-l" class="px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap">☀️ فاتح</button>
+          <button onclick="setTheme('dark')" id="th-d" class="px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap">🌙 غامق</button>
+        </div>
+      </div>
+    </div>
+    <div id="screen-strip" class="px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px]" style="background:var(--bg-app);"></div>
+  </header>
+
+  <!-- REAL MEDVO APP SHELL -->
+  <div id="app-shell" class="flex-1 flex min-h-[calc(100vh-92px)] relative" style="background:var(--bg-app);color:var(--ink);">
+    <aside id="medvo-sidebar" class="w-60 shrink-0 s-card border-y-0 border-l border-r-0 p-3.5 flex flex-col justify-between gap-4"></aside>
+    <main class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
+      <div id="phone-shell">
+        <div id="mob-status-bar"></div>
+        <div id="canvas" class="w-full max-w-[1320px] mx-auto fade"></div>
+        <div id="mob-bottom-bar"></div>
+        <div id="overlay-root"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl" style="background:#141619;border:1px solid rgba(255,255,255,0.12);"></div>
+
+  <script>
+    const ITEMS = [
+      { id: 's45', code: 'S45–S46', title: 'التقرير العام ورحلة المريض' },
+      { id: 's47', code: 'S47', title: 'تقييمات ما بعد الزيارة' },
+      { id: 's48', code: 'S48', title: 'مساعد ميدفو الذكي (Before/After)' },
+      { id: 's49', code: 'S49', title: 'المحفظة ودفتر الحركات' },
+      { id: 's50', code: 'S50', title: 'الباقات والترقية في نص الشهر' },
+      { id: 's51', code: 'S51–S53', title: 'الشحن والدفع وفواتير ميتا' },
+    ];
+
+    let cur = 's45';
+    let vp = 'desktop';
+    let appTheme = 'light';
+    let role = 'owner';
+    let openMenuId = null;
+    let openMenuDropUp = false;
+
+    const ROLES = {
+      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', canReports: true,  canBilling: true },
+      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', canReports: true,  canBilling: false },
+      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', canReports: false, canBilling: false },
+      reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', canReports: false, canBilling: false },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', canReports: false, canBilling: false },
+    };
+    const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
+
+    // S45-S46 Reports
+    let repRange = 'هذا الشهر';
+    const RANGE_OPTS = ['آخر ٧ أيام', 'هذا الشهر', 'الشهر الماضي'].map(x => ({ value: x, label: x }));
+
+    // S48 Medfo AI Diff Cards
+    let aiSuggestions = [
+      { id: 1, title: 'تحسين رد المساعد الذكي على سؤال الدفع', before: 'الدفع كاش في العيادة فقط.', after: 'متاح الدفع كاش وفيزا وإنستاباي في فرع المعادي ومدينة نصر.', status: 'pending' },
+      { id: 2, title: 'إضافة تذكير تحضير قبل جلسة الديرما بن', before: 'بدون تعليمات تحضير.', after: 'يُرجى الحضور بدون مكياج قبل الجلسة بساعتين.', status: 'pending' },
+    ];
+
+    // S49 Wallet
+    let walletBalance = 1250;
+    let walletHeld = 300;
+    let ledger = [
+      { type: 'credit', title: 'شحن محفظة (إنستاباي · إيصال #8841)', amount: '+1,500 ج.م', date: '١٨ ديسمبر · 03:20 م', bal: '1,550 ج.م' },
+      { type: 'hold',   title: 'حجز رصيد لحملة «عروض الشتاء» (400 رسالة)', amount: '-300 ج.م', date: '١٩ ديسمبر · 11:00 ص', bal: '1,250 ج.م' },
+      { type: 'debit',  title: 'تسوية رسائل واتساب مدفوعة (Meta)', amount: '-180 ج.م', date: '١٤ ديسمبر · 09:00 م', bal: '50 ج.م' },
+    ];
+
+    // S50 Plans & Mid-Cycle Upgrade
+    let currentPlan = 'pro'; // lite | pro | business
+    let upgradeTarget = 'business';
+    const PLANS = {
+      lite:     { name: 'ميدفو لايت',   price: 1500, replies: '2,500 رد AI / شهر',  features: ['فروع غير محدودة', 'مساعد ذكي واتساب', 'طابور شغلي والاستقبال'] },
+      pro:      { name: 'ميدفو برو',    price: 3000, replies: '10,000 رد AI / شهر', features: ['كل مميزات لايت', 'فيسبوك وإنستجرام + حملات', 'تقارير متقدمة + رحلة المريض'] },
+      business: { name: 'ميدفو بيزنس',  price: 5500, replies: '30,000 رد AI / شهر', features: ['كل مميزات برو', 'تقييمات ما بعد الزيارة', 'مدير حساب مخصص + أولوية دعم'] },
+    };
+    const REMAINING_DAYS = 14;
+
+    // S51-S53 Payment Tab
+    let payTab = 'paymob'; // paymob | receipt | meta
+    let topupAmount = 1000;
+
+    const ICONS = {
+      grid: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>`,
+      chart: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+      star: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      spark: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>`,
+      wallet: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
+      card: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>`,
+    };
+
+    function medvoLogo(h = 21) {
+      return `<span class="inline-flex items-center" style="color:var(--ink);" dir="ltr">
+        <svg height="${h}" viewBox="0 0 224 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MEDVO">
+          <g stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 56 V34 A9.5 10 0 0 1 31 34 V56 M31 34 A9.5 10 0 0 1 50 34 V56"/>
+            <path d="M84 24 H65 V56 H84 M65 40 H80"/>
+            <path d="M98 24 H109 C119.5 24 125 30.5 125 40 C125 49.5 119.5 56 109 56 H98 Z"/>
+            <path d="M135 24 L149 56 L163 24"/>
+            <path d="M185 24 C195.5 24 200.5 30.5 200.5 40 C200.5 49.5 195.5 56 185 56 C174.5 56 169.5 49.5 169.5 40 C169.5 30.5 174.5 24 185 24 Z"/>
+          </g>
+          <g stroke="var(--brand)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M203 7 L215 7.5 L214.5 19.5"/>
+            <path d="M196 14 L208 14.5 L207.5 26.5"/>
+          </g>
+        </svg>
+      </span>`;
+    }
+
+    function medvoSelect({ id, value, options, onSelectFn, title = 'اختر من القائمة' }) {
+      const selected = options.find(o => o.value === value) || options[0];
+      const isOpen = openMenuId === id;
+      const isMob = vp === 'mobile' && !id.startsWith('st-');
+      const optsHtml = options.map(o => `
+        <button type="button" onclick="${onSelectFn}('${o.value.replace(/'/g,"\\'")}');openMenuId=null;render()" class="mv-select-opt ${o.value === value ? 'is-selected' : ''}">
+          <span>${o.label}</span>${o.value === value ? '<span class="text-xs font-black">✓</span>' : ''}
+        </button>`).join('');
+      return `
+        <div class="mv-select-wrap" onclick="event.stopPropagation()">
+          <button type="button" onclick="toggleSelect('${id}', this)" class="mv-select-trigger ${isOpen ? 'is-open' : ''}">
+            <span class="truncate">${selected.label}</span>
+            <svg class="mv-select-chev w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          ${isOpen && !isMob ? `<div class="mv-select-menu ${openMenuDropUp ? 'drop-up' : ''}" dir="rtl">${optsHtml}</div>` : ''}
+          ${isOpen && isMob ? `
+            <div class="mv-sheet-overlay" onclick="openMenuId=null;render()">
+              <div class="mv-sheet" dir="rtl" onclick="event.stopPropagation()">
+                <div class="w-10 h-1 rounded-full mx-auto mb-3" style="background:var(--border-strong);"></div>
+                <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b s-border"><span class="text-xs font-bold s-ink">${title}</span><button type="button" onclick="openMenuId=null;render()" class="text-xs s-faint font-bold">إغلاق</button></div>
+                <div class="space-y-1">${optsHtml}</div>
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+    function toggleSelect(id, el) { if (openMenuId === id) { openMenuId = null; render(); return; } openMenuId = id; if (el) openMenuDropUp = (window.innerHeight - el.getBoundingClientRect().bottom) < 240; render(); }
+    document.addEventListener('click', () => { if (openMenuId) { openMenuId = null; render(); } });
+
+    function renderStudioControls() {
+      document.getElementById('studio-role').innerHTML = medvoSelect({ id: 'st-role', value: role, options: ROLE_OPTS, onSelectFn: 'setRole', title: 'اختار الصلاحية' });
+      document.getElementById('screen-strip').innerHTML = ITEMS.map(i => `
+        <button onclick="go('${i.id}')" class="px-2.5 py-1 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 ${cur===i.id?'s-btn font-bold':'s-card s-soft hover:s-ink'}">
+          <span class="opacity-75 font-mono text-[10px]">${i.code}</span><span>${i.title}</span>
+        </button>`).join('');
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById('medvo-sidebar');
+      if (vp === 'mobile') { sb.classList.add('hidden'); return; }
+      sb.classList.remove('hidden');
+      const rCfg = ROLES[role];
+      const repNav = [
+        { id: 's45', icon: 'chart', label: 'التقرير العام والرحلة' },
+        { id: 's47', icon: 'star', label: 'تقييمات ما بعد الزيارة' },
+        { id: 's48', icon: 'spark', label: 'مساعد ميدفو الذكي' },
+      ];
+      const billNav = [
+        { id: 's49', icon: 'wallet', label: 'المحفظة والحركات' },
+        { id: 's50', icon: 'card', label: 'الباقة والترقية' },
+        { id: 's51', icon: 'card', label: 'الشحن وفواتير ميتا' },
+      ];
+      sb.innerHTML = `
+        <div class="space-y-4">
+          <div class="px-1">${medvoLogo(21)}</div>
+          <div class="p-2.5 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
+            <div class="min-w-0"><div class="text-xs font-bold s-ink truncate">مجمع النور الطبي</div><div class="text-[10.5px] s-faint truncate">${role==='owner'?'كل الفروع':'فرع المعادي'}</div></div>
+          </div>
+
+          <a href="./batch3.html" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-[12.5px] s-soft hover:s-ink">${ICONS.grid}<span>الشغل النهارده</span></a>
+
+          ${rCfg.canReports ? `
+            <div class="space-y-1 pt-2 border-t s-border">
+              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">التقارير والتحليلات</div>
+              <nav class="space-y-0.5 text-[12.5px]">
+                ${repNav.map(n => `
+                  <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-right" style="${cur===n.id?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+                    ${cur===n.id?`<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>`:''}
+                    ${ICONS[n.icon]}<span class="truncate">${n.label}</span>
+                  </button>`).join('')}
+              </nav>
+            </div>` : ''}
+
+          ${rCfg.canBilling ? `
+            <div class="space-y-1 pt-2 border-t s-border">
+              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">المحفظة والباقة</div>
+              <nav class="space-y-0.5 text-[12.5px]">
+                ${billNav.map(n => `
+                  <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-right" style="${cur===n.id?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+                    ${cur===n.id?`<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>`:''}
+                    ${ICONS[n.icon]}<span class="truncate">${n.label}</span>
+                  </button>`).join('')}
+              </nav>
+            </div>` : ''}
+        </div>
+
+        <a href="./index.html" class="p-2 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+          <div class="w-8 h-8 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">${rCfg.initial}</div>
+          <div class="min-w-0 text-xs"><div class="font-bold s-ink truncate">${rCfg.name}</div><div class="text-[10px] s-faint truncate">${rCfg.label}</div></div>
+        </a>`;
+    }
+
+    function renderMobileChrome() {
+      const topBar = document.getElementById('mob-status-bar');
+      const botBar = document.getElementById('mob-bottom-bar');
+      if (vp !== 'mobile') { topBar.innerHTML = ''; botBar.innerHTML = ''; return; }
+      topBar.innerHTML = `<div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold s-ink shrink-0" dir="ltr" style="background:var(--bg-app);"><span class="tabular-nums">9:41</span><div class="w-20 h-4 rounded-full bg-black/85"></div><div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div></div>`;
+      const tabs = ROLES[role].canBilling
+        ? [['s45','chart','التقارير'],['s47','star','التقييمات'],['s49','wallet','المحفظة'],['s50','card','الباقة']]
+        : [['s45','chart','التقارير'],['s47','star','التقييمات'],['s48','spark','مساعد AI']];
+      botBar.innerHTML = `
+        <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);grid-template-columns:repeat(${tabs.length},minmax(0,1fr));">
+          ${tabs.map(([id, ic, lbl]) => `<button onclick="go('${id}')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 ${cur===id?'font-bold':'s-soft'}" style="${cur===id?'background:var(--brand-soft);color:var(--brand);':''}">${ICONS[ic]}<span>${lbl}</span></button>`).join('')}
+        </div>`;
+    }
+
+    function render() {
+      renderStudioControls();
+      renderSidebar();
+      renderMobileChrome();
+      const shell = document.getElementById('phone-shell');
+      const box = document.getElementById('canvas');
+      const isMob = vp === 'mobile';
+      shell.className = isMob ? 'mobile-frame flex flex-col' : '';
+      box.className = isMob ? 'flex-1 overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
+
+      const rCfg = ROLES[role];
+      const isBillingScreen = ['s49','s50','s51'].includes(cur);
+      if (!rCfg.canReports || (isBillingScreen && !rCfg.canBilling)) {
+        box.innerHTML = `
+          <div class="max-w-md mx-auto min-h-[520px] flex flex-col justify-center">
+            <div class="s-card rounded-3xl p-8 text-center space-y-3 text-xs">
+              <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+              <h2 class="text-base font-bold s-ink">هذه الصفحة خارج صلاحيات «${rCfg.label}»</h2>
+              <p class="s-soft">${isBillingScreen ? 'المحفظة والباقة متاحة لصاحب المركز فقط.' : 'التقارير متاحة لصاحب المركز ومدير المركز فقط.'}</p>
+              <a href="./batch2.html" class="inline-flex h-10 px-5 rounded-xl s-btn font-bold items-center">الذهاب لشغلي ←</a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // S45-S46: التقرير العام + رحلة المريض
+      if (cur === 's45') {
+        const funnel = [
+          { lbl: 'رسائل واستفسارات واردة', n: 420, pct: 100 },
+          { lbl: 'تم الرد عليها (AI + الفريق)', n: 392, pct: 93 },
+          { lbl: 'تحوّلت إلى حجز ميعاد', n: 186, pct: 44 },
+          { lbl: 'حضور فعلي داخل المركز', n: 154, pct: 37 },
+        ];
+        box.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">التقرير العام ورحلة المريض</h1>
+              <div class="w-36">${medvoSelect({ id: 'rep-r', value: repRange, options: RANGE_OPTS, onSelectFn: 'setRepRange', title: 'الفترة' })}</div>
+            </div>
+
+            <div class="grid ${isMob?'grid-cols-2':'grid-cols-3 lg:grid-cols-6'} gap-2.5">
+              ${[
+                ['إجمالي الرسائل', '420', '↑ 22%'],
+                ['الحجوزات', '186', 'منها 104 عبر AI'],
+                ['الحضور الفعلي', '154', '83% نسبة حضور'],
+                ['إيراد الحضور', '74,200', 'جنيه مصري'],
+                ['متوسط الرد', '3.5 د', 'هدف < 10 د'],
+                ['تقييم المرضى', '4.8 / 5', 'من 96 تقييم'],
+              ].map(([l,v,s]) => `
+                <div class="s-card rounded-2xl p-3.5 space-y-1">
+                  <div class="text-[11px] s-soft truncate">${l}</div>
+                  <div class="text-xl font-black tabular-nums s-ink">${v}</div>
+                  <div class="text-[10.5px] s-faint truncate">${s}</div>
+                </div>`).join('')}
+            </div>
+
+            <!-- Patient Journey Funnel (S46) -->
+            <div class="s-card rounded-3xl p-5 space-y-3.5">
+              <div class="font-bold text-sm s-ink">رحلة المريض (Patient Journey Funnel)</div>
+              <div class="space-y-2.5">
+                ${funnel.map(f => `
+                  <div class="space-y-1">
+                    <div class="flex justify-between font-bold">
+                      <span class="s-ink">${f.lbl}</span>
+                      <span class="tabular-nums s-soft">${f.n} (${f.pct}%)</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full s-subtle overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${f.pct}%;background:var(--brand);"></div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Ad Campaigns Attribution -->
+            <div class="s-card rounded-2xl overflow-hidden">
+              <div class="px-4 py-3 border-b s-border font-bold text-sm s-ink">أداء المصادر والحملات</div>
+              <div class="divide-y s-border">
+                ${[
+                  ['حملة العظام (فيسبوك)', '148 استفسار', '68 حجز', '59 حضر', '26,550 ج.م'],
+                  ['حملة الجلدية (إنستجرام)', '112 استفسار', '52 حجز', '44 حضر', '26,400 ج.م'],
+                  ['واتساب مباشر / ترشيحات', '160 استفسار', '66 حجز', '51 حضر', '21,250 ج.م'],
+                ].map(r => `
+                  <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold s-ink">${r[0]}</span>
+                    <div class="flex flex-wrap gap-3 tabular-nums s-soft">
+                      <span>${r[1]}</span><span>·</span><span>${r[2]}</span><span>·</span><span style="color:var(--positive);" class="font-bold">${r[3]}</span><span>·</span><span class="font-bold s-ink">${r[4]}</span>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // S47: تقييمات ما بعد الزيارة
+      else if (cur === 's47') {
+        box.innerHTML = `
+          <div class="max-w-4xl space-y-4 text-xs">
+            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">خدمة ما بعد الزيارة والتقييمات</h1>
+            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-3">
+              <div class="s-card rounded-2xl p-5 text-center space-y-1">
+                <div class="text-3xl font-black tabular-nums s-ink">4.8</div>
+                <div class="text-amber-500 text-sm">★★★★★</div>
+                <div class="s-faint">متوسط ٩٦ تقييم هذا الشهر</div>
+              </div>
+              <div class="s-card rounded-2xl p-5 text-center space-y-1">
+                <div class="text-3xl font-black tabular-nums" style="color:var(--positive);">91%</div>
+                <div class="font-bold s-ink">رضا المرضى</div>
+                <div class="s-faint">تقييم ٤ أو ٥ نجوم</div>
+              </div>
+              <div class="s-card rounded-2xl p-5 text-center space-y-1">
+                <div class="text-3xl font-black tabular-nums" style="color:var(--danger);">2</div>
+                <div class="font-bold s-ink">تقييمات تحتاج متابعة</div>
+                <div class="s-faint">أقل من ٣ نجوم</div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${[
+                { name: 'مريم خالد', stars: 5, text: 'د. سارة ممتازة والاستقبال سريع جداً بدون انتظار.', date: 'اليوم', low: false },
+                { name: 'أحمد سمير', stars: 5, text: 'الحجز على واتساب كان سهل والتذكير قبل الميعاد مفيد.', date: 'أمس', low: false },
+                { name: 'حسام علي', stars: 2, text: 'الانتظار في فرع مدينة نصر كان ٣٥ دقيقة.', date: 'من يومين', low: true },
+              ].map(rv => `
+                <div class="s-card rounded-2xl p-4 flex flex-wrap items-start justify-between gap-3" style="${rv.low?'border-color:var(--danger);':''}">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2"><span class="font-bold text-sm s-ink">${rv.name}</span><span class="text-amber-500">${'★'.repeat(rv.stars)}</span><span class="s-faint">${rv.date}</span></div>
+                    <div class="s-soft">${rv.text}</div>
+                  </div>
+                  <button onclick="toast('${rv.low?'تم فتح مهمة متابعة للشكوى ✓':'تم إرسال رسالة شكر على واتساب ✓'}')" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap ${rv.low?'s-btn':'s-subtle s-ink'}">${rv.low?'متابعة الشكوى':'إرسال شكر'}</button>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // S48: مساعد ميدفو الذكي (Before/After Diff Cards)
+      else if (cur === 's48') {
+        box.innerHTML = `
+          <div class="max-w-3xl space-y-4 text-xs">
+            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">مساعد ميدفو الذكي (تحسين تلقائي)</h1>
+            <div class="space-y-3">
+              ${aiSuggestions.map(sg => `
+                <div class="s-card rounded-3xl p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-sm s-ink">${sg.title}</span>
+                    ${sg.status!=='pending' ? `<span class="px-2.5 py-0.5 rounded-full font-bold" style="background:${sg.status==='applied'?'var(--positive-soft)':'var(--bg-subtle)'};color:${sg.status==='applied'?'var(--positive)':'var(--ink-faint)'};">${sg.status==='applied'?'تم التطبيق ✓':'مرفوض'}</span>` : ''}
+                  </div>
+                  <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2.5">
+                    <div class="p-3 rounded-2xl" style="background:var(--danger-soft);"><div class="text-[10px] font-bold mb-1" style="color:var(--danger);">قبل</div><div class="s-ink">${sg.before}</div></div>
+                    <div class="p-3 rounded-2xl" style="background:var(--positive-soft);"><div class="text-[10px] font-bold mb-1" style="color:var(--positive);">بعد (مقترح)</div><div class="s-ink font-semibold">${sg.after}</div></div>
+                  </div>
+                  ${sg.status==='pending' ? `
+                    <div class="flex justify-end gap-2">
+                      <button onclick="actAiSug(${sg.id},'rejected')" class="h-9 px-4 rounded-xl s-subtle font-bold s-soft">رفض</button>
+                      <button onclick="actAiSug(${sg.id},'applied')" class="h-9 px-5 rounded-xl s-btn font-bold">تطبيق التعديل ✓</button>
+                    </div>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // S49: المحفظة ودفتر الحركات
+      else if (cur === 's49') {
+        box.innerHTML = `
+          <div class="max-w-4xl space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">المحفظة ودفتر الحركات</h1>
+              <button onclick="go('s51')" class="h-9 px-4 rounded-xl s-btn font-bold whitespace-nowrap">+ شحن المحفظة</button>
+            </div>
+
+            <!-- MEDVO Signature Gradient Wallet Card -->
+            <div class="s-grad rounded-3xl p-6 text-white flex flex-wrap items-center justify-between gap-4 shadow-xl">
+              <div class="space-y-1">
+                <div class="text-xs opacity-80">الرصيد المتاح للاستخدام</div>
+                <div class="text-3xl font-black tabular-nums">${walletBalance.toLocaleString('en-US')} ج.م</div>
+                <div class="text-xs opacity-80">رصيد محجوز لحملات جارية: <strong class="tabular-nums">${walletHeld} ج.م</strong></div>
+              </div>
+              <button onclick="go('s51')" class="h-11 px-5 rounded-xl bg-white text-[#111D17] font-bold">شحن الآن</button>
+            </div>
+
+            <!-- Immutable Ledger -->
+            <div class="s-card rounded-2xl overflow-hidden">
+              <div class="px-4 py-3 border-b s-border font-bold text-sm s-ink">سجل الحركات المالية</div>
+              <div class="divide-y s-border">
+                ${ledger.map(tx => `
+                  <div class="p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div><div class="font-bold s-ink">${tx.title}</div><div class="s-faint mt-0.5 tabular-nums">${tx.date}</div></div>
+                    <div class="text-left tabular-nums">
+                      <div class="font-black" style="color:${tx.type==='credit'?'var(--positive)':tx.type==='hold'?'var(--warn)':'var(--danger)'};">${tx.amount}</div>
+                      <div class="text-[10.5px] s-faint">الرصيد: ${tx.bal}</div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // S50: الباقات والترقية في نص الشهر
+      else if (cur === 's50') {
+        const curP = PLANS[currentPlan];
+        const tgtP = PLANS[upgradeTarget];
+        const diffPerDay = Math.max(0, (tgtP.price - curP.price) / 30);
+        const payToday = Math.round(diffPerDay * REMAINING_DAYS);
+        box.innerHTML = `
+          <div class="max-w-5xl space-y-4 text-xs">
+            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">الباقات والترقية</h1>
+
+            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-3">
+              ${Object.entries(PLANS).map(([k, p]) => {
+                const isCur = k === currentPlan;
+                return `
+                  <div class="s-card rounded-3xl p-5 space-y-3.5 border-2 flex flex-col justify-between" style="border-color:${isCur?'var(--brand)':'var(--border-hair)'};">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between">
+                        <span class="text-base font-bold s-ink">${p.name}</span>
+                        ${isCur ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--brand-soft);color:var(--brand);">باقتك الحالية</span>` : ''}
+                      </div>
+                      <div class="text-2xl font-black tabular-nums s-ink">${p.price.toLocaleString('en-US')} <span class="text-xs font-medium s-faint">ج.م / شهر</span></div>
+                      <div class="font-bold" style="color:var(--brand);">${p.replies}</div>
+                      <ul class="space-y-1.5 pt-2 border-t s-border s-soft">
+                        ${p.features.map(ft => `<li>✓ ${ft}</li>`).join('')}
+                      </ul>
+                    </div>
+                    <button ${isCur?'disabled':''} onclick="upgradeTarget='${k}';render()" class="w-full h-10 rounded-xl font-bold ${isCur?'s-subtle s-faint':upgradeTarget===k?'s-btn':'s-subtle s-ink'}">${isCur?'الباقة الحالية':p.price>curP.price?'حساب فرق الترقية':'اختيار الباقة'}</button>
+                  </div>`;
+              }).join('')}
+            </div>
+
+            ${upgradeTarget !== currentPlan && tgtP.price > curP.price ? `
+              <div class="s-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4" style="border-color:var(--brand);">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm s-ink">حاسبة الترقية في نص الشهر ← ${tgtP.name}</div>
+                  <div class="s-soft">متبقي <strong>${REMAINING_DAYS} يوم</strong> في اشتراكك الحالي · بتدفع فرق الأيام المتبقية فقط</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="text-left"><div class="text-[11px] s-faint">المطلوب اليوم</div><div class="text-xl font-black tabular-nums" style="color:var(--brand);">${payToday.toLocaleString('en-US')} ج.م</div></div>
+                  <button onclick="currentPlan='${upgradeTarget}';render();toast('تمت الترقية إلى ${tgtP.name} فوراً ✓')" class="h-11 px-5 rounded-xl s-btn font-bold whitespace-nowrap">تأكيد الترقية ✓</button>
+                </div>
+              </div>` : ''}
+          </div>`;
+      }
+
+      // S51-S53: الشحن والدفع وفواتير ميتا
+      else if (cur === 's51') {
+        box.innerHTML = `
+          <div class="max-w-3xl space-y-4 text-xs">
+            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">شحن المحفظة والفواتير</h1>
+            <div class="flex gap-1.5 overflow-x-auto">
+              ${[['paymob','دفع فوري (Paymob)'],['receipt','تحويل / إنستاباي (إيصال)'],['meta','فواتير رسائل Meta']].map(([k,l]) => `
+                <button onclick="payTab='${k}';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${payTab===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('')}
+            </div>
+
+            ${payTab === 'paymob' ? `
+              <div class="s-card rounded-3xl p-5 space-y-4">
+                <div class="grid grid-cols-3 gap-2">
+                  ${[500, 1000, 2500].map(a => `<button onclick="topupAmount=${a};render()" class="h-11 rounded-xl border font-black tabular-nums ${topupAmount===a?'s-btn':'s-subtle s-ink'}" style="border-color:var(--border-hair);">${a.toLocaleString('en-US')} ج.م</button>`).join('')}
+                </div>
+                <button onclick="completeTopup()" class="w-full h-12 rounded-xl s-btn text-sm font-bold">دفع ${topupAmount.toLocaleString('en-US')} ج.م الآن عبر Paymob</button>
+              </div>` : payTab === 'receipt' ? `
+              <div class="s-card rounded-3xl p-5 space-y-3.5">
+                <div class="p-3.5 rounded-2xl s-subtle space-y-1">
+                  <div class="font-bold s-ink">حساب إنستاباي الرسمي</div>
+                  <div class="font-mono font-bold s-ink" dir="ltr">medvo@instapay</div>
+                </div>
+                <div><label class="font-bold block mb-1">المبلغ المحوّل (ج.م)</label><input type="number" value="1500" class="w-full h-11 px-3 rounded-xl s-input tabular-nums"/></div>
+                <button onclick="toast('تم رفع الإيصال وإرساله للمراجعة ✓')" class="w-full h-11 rounded-xl s-btn font-bold">رفع صورة الإيصال وإرسال للمراجعة</button>
+              </div>` : `
+              <div class="s-card rounded-2xl divide-y s-border">
+                ${[
+                  ['رسائل تسويقية (حملات)', '340 رسالة', '410 ج.م'],
+                  ['رسائل توثيق وتأكيد مواعيد', '520 رسالة', '165 ج.م'],
+                  ['ردود المساعد الذكي (ضمن نافذة ٢٤ ساعة)', '6,200 رد', 'مشمولة في الباقة'],
+                ].map(r => `<div class="p-4 flex items-center justify-between gap-2"><div><div class="font-bold s-ink">${r[0]}</div><div class="s-faint">${r[1]}</div></div><span class="font-bold tabular-nums s-ink">${r[2]}</span></div>`).join('')}
+              </div>`}
+          </div>`;
+      }
+    }
+
+    function setRole(v) { role = v; render(); }
+    function setRepRange(v) { repRange = v; }
+    function actAiSug(id, st) { const s = aiSuggestions.find(x => x.id === id); if (s) s.status = st; render(); toast(st==='applied'?'تم تطبيق التحسين في المخ الواحد ✓':'تم رفض المقترح'); }
+    function completeTopup() {
+      walletBalance += topupAmount;
+      ledger.unshift({ type: 'credit', title: 'شحن فوري (Paymob)', amount: '+' + topupAmount.toLocaleString('en-US') + ' ج.م', date: 'الآن', bal: walletBalance.toLocaleString('en-US') + ' ج.م' });
+      toast('تم شحن ' + topupAmount + ' ج.م بنجاح ✓'); go('s49');
+    }
+
+    function syncPreviewTheme() {
+      const appShell = document.getElementById('app-shell');
+      const phoneShell = document.getElementById('phone-shell');
+      if (vp === 'mobile') { appShell.setAttribute('data-theme', 'light'); phoneShell.setAttribute('data-theme', appTheme); }
+      else { appShell.setAttribute('data-theme', appTheme); phoneShell.removeAttribute('data-theme'); }
+      applyShade();
+    }
+    function go(id) { cur = id; openMenuId = null; render(); }
+    function setVP(m) {
+      vp = m;
+      document.getElementById('vp-d').className = m==='desktop' ? 'px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      document.getElementById('vp-m').className = m==='mobile' ? 'px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      syncPreviewTheme(); render();
+    }
+    let activeShade = { idx: 0, b: '#113B27', h: '#0D2F1F', d: '#092216', sLight: '#EBF2EE', sDark: 'rgba(35,134,89,0.22)' };
+    function applyShade() {
+      const isDark = appTheme === 'dark';
+      const target = vp === 'mobile' ? document.getElementById('phone-shell') : document.getElementById('app-shell');
+      const other = vp === 'mobile' ? document.getElementById('app-shell') : document.getElementById('phone-shell');
+      if (other) { ['--brand','--brand-hover','--brand-deep','--brand-soft'].forEach(p => other.style.removeProperty(p)); }
+      if (target) {
+        target.style.setProperty('--brand', isDark && activeShade.idx===0 ? '#238659' : activeShade.b);
+        target.style.setProperty('--brand-hover', isDark && activeShade.idx===0 ? '#2A9B67' : activeShade.h);
+        target.style.setProperty('--brand-deep', activeShade.d);
+        target.style.setProperty('--brand-soft', isDark ? activeShade.sDark : activeShade.sLight);
+      }
+      [0,1,2].forEach(i => { const el = document.getElementById('sh-' + i); if (el) el.style.boxShadow = i === activeShade.idx ? '0 0 0 2px #fff, 0 0 0 4px #113B27' : 'none'; });
+    }
+    function setShade(idx, b, h, d, sLight, sDark) { activeShade = { idx, b, h, d, sLight, sDark }; applyShade(); toast('تم تحديث درجة اللون'); }
+    function setTheme(next) {
+      appTheme = next;
+      document.getElementById('th-l').className = next==='light' ? 'px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap' : 'px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      document.getElementById('th-d').className = next==='dark' ? 'px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap' : 'px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      syncPreviewTheme(); render();
+    }
+    let tt;
+    function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hidden'), 2400); }
+
+    render();
+  </script>
+</body>
+</html>

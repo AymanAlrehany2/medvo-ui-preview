@@ -148,6 +148,8 @@
           <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 2</a>
           <a href="./batch3.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 3</a>
           <a href="./batch4.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 4</a>
+          <a href="./batch5.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 5</a>
+          <a href="./batch6.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 6</a>
         </div>
       </div>
 
@@ -386,8 +388,9 @@
         { id: 's31', icon: 'merge', label: 'دمج المكررين', badge: mergedDone ? 0 : 1, urgent: false },
       ];
       const navSetup = [
-        { icon: 'building', label: 'ملف المنشأة والفريق', soon: 'الدفعة 4', show: true },
-        { icon: 'wallet', label: 'المحفظة والباقة', soon: 'الدفعة 5', show: rm.canSeeBilling },
+        { icon: 'building', label: 'ملف المنشأة والفريق', href: './batch4.html', show: true },
+        { icon: 'chart', label: 'التقارير والباقة', href: './batch5.html', show: true },
+        { icon: 'wallet', label: 'الحملات والتسويق', href: './batch6.html', show: rm.canSeeBilling },
       ].filter(x => x.show);
 
       sb.innerHTML = `
@@ -438,9 +441,9 @@
             <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإعدادات والمالية</div>
             <nav class="space-y-0.5 text-[12.5px]">
               ${navSetup.map(m => `
-                <button onclick="toast('متاحة في ' + '${m.soon}')" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink text-right opacity-80">
+                <a href="${m.href}" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink text-right">
                   ${ICONS[m.icon]}<span class="truncate">${m.label}</span>
-                </button>`).join('')}
+                </a>`).join('')}
             </nav>
           </div>
 
