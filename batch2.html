@@ -199,10 +199,9 @@
 
   <script>
     const ITEMS = [
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + Soft-Lock + أرضي + Offline' },
+      { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + نتائج المكالمة في نفس الكارت' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'مريضين على نفس الرقم + تضارب الميعاد' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's12', code: 'S12', title: 'تسجيل نتيجة مكالمة', sub: 'رد / مردش / مشغول / مش مهتم' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's13', code: 'S13–S14', title: 'ملف الحالة وسجل AI', sub: 'سجل حديث المساعد (قراءة فقط) + المكالمات + إعادة الفتح' },
+      { group: 'القسم 2: شغلي (المتابعة)', id: 's13', code: 'S13–S14', title: 'ملف الحالة وسجل AI', sub: 'سجل حديث المساعد (قراءة فقط) + إعادة الفتح' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد المواعيد والغائبين', sub: 'مواعيد بكرة + متابعة No-Show' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر (Walk-in)', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
@@ -284,8 +283,8 @@
     let bookSlot = '06:30 م';
     const SLOTS = ['05:00 م', '05:30 م', '06:00 م', '06:30 م', '07:00 م', '07:30 م', '08:00 م', '08:30 م'];
 
-    // S12 Call Result State (Strict PRD Outcomes)
-    let callOutcome = 'agreed';
+    // S09 Inline Outcome Expansion (No separate S12 page!)
+    let inlineOutcome = null; // null | 'agreed' | 'close'
     let callFollowup = 'بكرة · 06:00 م';
     let callNote = '';
 
@@ -771,15 +770,33 @@
                   <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2">
                     <span>📞 اتصال بـ</span><span dir="ltr" class="tabular-nums">${activeCase.phone}</span>
                   </button>
-                  <div class="space-y-1.5">
+                  <div class="space-y-2">
                     <div class="text-[11px] font-bold s-faint">نتيجة المكالمة:</div>
                     <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
                       <button onclick="go('s11')" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
-                      <button onclick="nextQueueCase();toast('تم التسجيل: ماردش (محاولة ١ من ٣)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">ماردش</button>
-                      <button onclick="callOutcome='agreed';go('s12')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">متابعة متفق عليها</button>
-                      <button onclick="nextQueueCase();toast('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
-                      <button onclick="nextQueueCase();toast('تم الإقفال: مش مهتم')" class="h-11 rounded-xl s-subtle font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="color:var(--danger);">مش مهتم</button>
+                      <button onclick="inlineOutcome=null;nextQueueCase();toast('تم التسجيل: ماردش (محاولة ١ من ٣)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">ماردش</button>
+                      <button onclick="inlineOutcome=inlineOutcome==='agreed'?null:'agreed';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${inlineOutcome==='agreed'?'s-btn':'s-subtle s-ink'}">متابعة متفق عليها</button>
+                      <button onclick="inlineOutcome=null;nextQueueCase();toast('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
+                      <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
                     </div>
+                    ${inlineOutcome==='agreed' ? `
+                      <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
+                        <div class="font-bold s-ink text-xs">موعد المتابعة المتفق عليه</div>
+                        ${medvoSelect({ id: 'inl-fu', value: callFollowup, options: FOLLOWUP_OPTS, onSelectFn: 'setCallFollowup', title: 'موعد المتابعة المتفق عليه' })}
+                        <input id="inl-note" value="${callNote}" oninput="callNote=this.value" placeholder="ملاحظة سريعة (اختياري)" class="w-full h-10 px-3 rounded-xl s-input text-xs"/>
+                        <div class="flex justify-end gap-2">
+                          <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
+                          <button onclick="inlineOutcome=null;callNote='';nextQueueCase();toast('تمت جدولة المتابعة المتفق عليها ('+callFollowup+') ✓')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
+                        </div>
+                      </div>` : ''}
+                    ${inlineOutcome==='close' ? `
+                      <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="background:var(--danger-soft);border-color:var(--danger);">
+                        <span class="font-bold text-xs" style="color:var(--danger);">سبب الإقفال:</span>
+                        <div class="flex gap-2">
+                          <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال: مش مهتم')" class="h-9 px-3.5 rounded-xl s-card font-bold s-ink text-xs">مش مهتم</button>
+                          <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال وإيقاف التسويق (Opt-out)')" class="h-9 px-3.5 rounded-xl font-bold text-white text-xs" style="background:var(--danger);">قال «ماتبعتوليش» (Opt-out)</button>
+                        </div>
+                      </div>` : ''}
                   </div>
                 </div>`}
 
@@ -949,10 +966,9 @@
                   </div>`).join('')}
             </div>
 
-            <!-- Action Bar (Call / Book / Call Result — No Inbox Composer) -->
-            <div class="p-3 border-t s-border grid grid-cols-3 gap-2 text-xs">
+            <!-- Action Bar (Call / Book — No Inbox Composer) -->
+            <div class="p-3 border-t s-border grid grid-cols-2 gap-2 text-xs">
               <button onclick="toast('جاري الاتصال بـ 01028451920')" class="h-10 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
-              <button onclick="go('s12')" class="h-10 rounded-xl s-subtle font-bold s-ink">نتيجة مكالمة</button>
               <button onclick="go('s11')" class="h-10 rounded-xl s-btn font-bold">حجز ميعاد ✓</button>
             </div>
           </div>`;
