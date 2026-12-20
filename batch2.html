@@ -211,7 +211,7 @@
     // Core UI State
     let cur = 's09';
     let vp = 'desktop';
-    let role = 'owner'; // owner | manager | agent | reception
+    let role = 'agent'; // Default to Call Center on Batch 2; switchable to owner | manager | agent | reception | hybrid
     let openMenuId = null;
     let openMenuDropUp = false;
 
@@ -593,18 +593,6 @@
               }).join('')}
             </nav>
           </div>
-
-          <!-- Group 2: Management (Owner & Ops Manager only) -->
-          ${navMgmt.length ? `
-            <div class="space-y-1 pt-2 border-t s-border">
-              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والتقارير</div>
-              <nav class="space-y-0.5 text-[12.5px]">
-                ${navMgmt.map(m => `
-                  <button onclick="toast('متاحة في ' + '${m.soon}')" class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 s-soft hover:s-ink transition text-right opacity-75 hover:opacity-100">
-                    <span class="flex items-center gap-2.5 min-w-0">${ICONS[m.icon]}<span class="truncate">${m.label}</span></span>
-                  </button>`).join('')}
-              </nav>
-            </div>` : ''}
         </div>
 
         <!-- Bottom Staff Dock (Role-Aware) -->
@@ -750,8 +738,8 @@
                       <span>${activeCase.branch}</span>
                     </div>
                   </div>
-                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${isLocked?'var(--warn)':'var(--positive)'};">
-                    ${isLocked ? '🔒 عند سارة · 11 د' : '🔒 محجوزة لك · ' + activeCase.lockMin + ' د'}
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${(role==='owner'||role==='manager')?'var(--bg-subtle)':isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${(role==='owner'||role==='manager')?'var(--ink-soft)':isLocked?'var(--warn)':'var(--positive)'};">
+                    ${(role==='owner'||role==='manager') ? '👁 إشراف · المسؤول: سارة أحمد' : isLocked ? '🔒 عند سارة · 11 د' : '🔒 محجوزة لك · ' + activeCase.lockMin + ' د'}
                   </span>
                 </div>
 
@@ -780,15 +768,21 @@
                     <span class="font-bold">${activeCase.managerNote}</span>
                   </div>` : ''}
 
-                <!-- Primary Actions -->
-                <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-4'} gap-2 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
-                  <button onclick="go('s11')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">حجز ميعاد ✓</button>
-                  <button onclick="go('s12')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">نتيجة مكالمة</button>
-                  <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">📞 اتصال</button>
-                  ${activeCase.landline
-                    ? `<button disabled class="h-11 rounded-xl s-subtle text-xs font-bold s-faint opacity-50 whitespace-nowrap">بدون واتساب</button>`
-                    : `<button onclick="go('s13')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">💬 المحادثة</button>`}
-                </div>
+                <!-- Primary Actions (Call Center vs Owner/Manager Oversight) -->
+                ${(role === 'owner' || role === 'manager') ? `
+                  <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-3'} gap-2 pt-1">
+                    <button onclick="go('s13')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو فتح المحادثة</button>
+                    <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
+                    <button onclick="go('s11')" class="h-11 rounded-xl s-subtle text-xs font-bold s-soft hover:s-ink whitespace-nowrap ${isMob?'col-span-2':''}">تدخل مباشر (حجز)</button>
+                  </div>` : `
+                  <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-4'} gap-2 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
+                    <button onclick="go('s11')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">حجز ميعاد ✓</button>
+                    <button onclick="go('s12')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">نتيجة مكالمة</button>
+                    <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">📞 اتصال</button>
+                    ${activeCase.landline
+                      ? `<button disabled class="h-11 rounded-xl s-subtle text-xs font-bold s-faint opacity-50 whitespace-nowrap">بدون واتساب</button>`
+                      : `<button onclick="go('s13')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">💬 المحادثة</button>`}
+                  </div>`}
 
                 <!-- Bottom Skip / Next -->
                 <div class="pt-3 border-t s-border flex items-center justify-between text-xs">
