@@ -469,63 +469,119 @@
       renderSidebar();
     }
 
+    const ICONS = {
+      zap: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>`,
+      cal: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      check: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>`,
+      clock: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
+      home: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+      chart: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>`,
+      users: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      building: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>`,
+      search: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+      bell: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,
+      plus: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+    };
+
     function renderSidebar() {
       const sb = document.getElementById('medvo-sidebar');
       if (!sb) return;
       if (vp === 'mobile') { sb.classList.add('hidden'); return; }
       sb.classList.remove('hidden');
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
-      const navMain = [
-        { id: 's09', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
-        { id: 's17', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
-        { id: 's15', label: 'تأكيد المواعيد والغائبين', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
-        { id: 's22', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
-        { id: 's23', label: 'السحب المنزلي والأونلاين', badge: homeOrders.filter(h=>h.status!=='done').length, urgent: false },
+      const navOps = [
+        { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
+        { id: 's17', icon: 'cal', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
+        { id: 's15', icon: 'check', label: 'تأكيد المواعيد', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
+        { id: 's23', icon: 'home', label: 'السحب والأونلاين', badge: homeOrders.filter(h=>h.status!=='done').length, urgent: false },
+      ];
+      const navMgmt = [
+        { icon: 'chart', label: 'الشغل النهارده', soon: 'دفعة 3' },
+        { icon: 'users', label: 'المرضى', soon: 'دفعة 3' },
+        { icon: 'building', label: 'ملف المنشأة', soon: 'دفعة 4' },
       ];
       sb.innerHTML = `
         <div class="space-y-4">
-          <!-- Brand + Clinic -->
-          <div class="px-1.5 flex items-center justify-between">
-            <div>
-              ${medvoLogo(22)}
-              <div class="text-[11px] s-faint mt-1">عيادات النور · فرع المعادي</div>
-            </div>
+          <!-- Brand Header + Notification Bell -->
+          <div class="flex items-center justify-between px-1">
+            ${medvoLogo(21)}
+            <a href="./index.html" title="الإشعارات" class="relative w-8 h-8 rounded-xl s-subtle flex items-center justify-center s-soft hover:s-ink transition">
+              ${ICONS.bell}
+              <span class="w-2 h-2 rounded-full absolute top-1.5 right-1.5" style="background:var(--danger);"></span>
+            </a>
           </div>
 
-          <!-- Quick Search ⌘K -->
-          <button onclick="toast('البحث السريع (⌘K)')" class="w-full h-9 px-3 rounded-xl s-subtle flex items-center justify-between text-xs s-soft hover:s-ink">
-            <span>بحث سريع...</span>
-            <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded s-card s-faint">⌘K</kbd>
+          <!-- Active Workspace / Branch Card -->
+          <button onclick="toast('تبديل الفرع النشط')" class="w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2 text-right transition hover:border-emerald-700/40" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold s-ink truncate">عيادات النور</div>
+                <div class="text-[10.5px] s-faint truncate">فرع المعادي</div>
+              </div>
+            </div>
+            <svg class="w-3.5 h-3.5 s-faint shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
           </button>
 
-          <!-- Primary Navigation -->
-          <nav class="space-y-1 text-xs">
-            ${navMain.map(n => {
-              const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
-              return `
-                <button onclick="go('${n.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-right"
-                  style="${active ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
-                  <span class="truncate">${n.label}</span>
-                  ${n.badge > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:${n.urgent?'var(--danger-soft)':'var(--bg-subtle)'};color:${n.urgent?'var(--danger)':'var(--ink-soft)'};">${n.badge}</span>` : ''}
-                </button>`;
-            }).join('')}
-          </nav>
+          <!-- Quick Search ⌘K -->
+          <button onclick="toast('البحث السريع (⌘K)')" class="w-full h-9 px-3 rounded-xl border flex items-center justify-between text-xs s-soft hover:s-ink transition" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <span class="flex items-center gap-2">${ICONS.search}<span>بحث سريع...</span></span>
+            <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
+          </button>
 
-          <!-- Quick Actions -->
-          <div class="pt-3 border-t s-border space-y-1.5 text-xs">
-            <button onclick="go('s11')" class="w-full h-9 rounded-xl s-btn font-bold">+ حجز ميعاد</button>
-            <button onclick="go('s19')" class="w-full h-9 rounded-xl s-subtle font-bold s-ink">+ حجز مباشر</button>
+          <!-- Primary CTA -->
+          <div class="grid grid-cols-2 gap-1.5 text-[11.5px]">
+            <button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>
+            <button onclick="go('s19')" class="h-9 px-2.5 rounded-xl s-subtle font-bold s-ink hover:opacity-85 whitespace-nowrap">+ مباشر</button>
+          </div>
+
+          <!-- Group 1: Daily Operations -->
+          <div class="space-y-1">
+            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">التشغيل اليومي</div>
+            <nav class="space-y-0.5 text-[12.5px]">
+              ${navOps.map(n => {
+                const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
+                return `
+                  <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition text-right hover:bg-black/5 dark:hover:bg-white/5"
+                    style="${active ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
+                    ${active ? `<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>` : ''}
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <span class="${active?'':'opacity-75'}">${ICONS[n.icon]}</span>
+                      <span class="truncate">${n.label}</span>
+                    </span>
+                    ${n.badge > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums shrink-0" style="background:${n.urgent?'var(--danger-soft)':'var(--bg-subtle)'};color:${n.urgent?'var(--danger)':'var(--ink-soft)'};">${n.badge}</span>` : ''}
+                  </button>`;
+              }).join('')}
+            </nav>
+          </div>
+
+          <!-- Group 2: Management -->
+          <div class="space-y-1 pt-2 border-t s-border">
+            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والتقارير</div>
+            <nav class="space-y-0.5 text-[12.5px]">
+              ${navMgmt.map(m => `
+                <button onclick="toast('متاحة في ' + '${m.soon}')" class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 s-soft hover:s-ink transition text-right opacity-75 hover:opacity-100">
+                  <span class="flex items-center gap-2.5 min-w-0">${ICONS[m.icon]}<span class="truncate">${m.label}</span></span>
+                </button>`).join('')}
+            </nav>
           </div>
         </div>
 
-        <!-- Bottom Staff Profile -->
-        <div class="pt-3 border-t s-border flex items-center gap-2.5 px-1">
-          <div class="w-9 h-9 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">س</div>
-          <div class="min-w-0 text-xs">
-            <div class="font-bold s-ink truncate">سارة أحمد</div>
-            <div class="text-[11px] s-faint truncate">خدمة العملاء · متاح</div>
+        <!-- Bottom Staff Dock -->
+        <a href="./index.html" class="p-2 rounded-2xl border flex items-center justify-between gap-2 hover:opacity-90 transition" style="background:var(--bg-app);border-color:var(--border-hair);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="relative shrink-0">
+              <div class="w-8 h-8 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center">س</div>
+              <span class="w-2.5 h-2.5 rounded-full border-2 absolute -bottom-0.5 -left-0.5" style="background:var(--positive);border-color:var(--bg-app);"></span>
+            </div>
+            <div class="min-w-0 text-xs">
+              <div class="font-bold s-ink truncate">سارة أحمد</div>
+              <div class="text-[10px] s-faint truncate">خدمة العملاء</div>
+            </div>
           </div>
-        </div>`;
+          <svg class="w-3.5 h-3.5 s-faint shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </a>`;
     }
 
     function appHeader(title, rightHtml = '') {
@@ -550,18 +606,21 @@
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
       const tabs = [
-        ['s09', 'شغلي'],
-        ['s17', 'اليوم'],
-        ['s15', 'تأكيدات'],
-        ['s22', 'منسي'],
-        ['s23', 'منزلي'],
+        ['s09', 'zap', 'شغلي'],
+        ['s17', 'cal', 'اليوم'],
+        ['s15', 'check', 'تأكيدات'],
+        ['s22', 'clock', 'منسي'],
+        ['s23', 'home', 'منزلي'],
       ];
       botBar.innerHTML = `
-        <div class="px-2 py-2 border-t s-border grid grid-cols-5 gap-1 text-[10.5px] shrink-0" style="background:var(--bg-surface);">
-          ${tabs.map(([id, lbl]) => {
+        <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-5 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
+          ${tabs.map(([id, ic, lbl]) => {
             const active = cur === id || (id === 's09' && ['s11','s12','s13'].includes(cur)) || (id === 's17' && cur === 's19');
-            return `<button onclick="go('${id}')" class="py-1.5 rounded-xl text-center transition whitespace-nowrap ${active?'font-bold':'s-soft'}"
-              style="${active?'background:var(--brand-soft);color:var(--brand);':''}">${lbl}</button>`;
+            return `<button onclick="go('${id}')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${active?'font-bold':'s-soft'}"
+              style="${active?'background:var(--brand-soft);color:var(--brand);':''}">
+              ${ICONS[ic]}
+              <span>${lbl}</span>
+            </button>`;
           }).join('')}
         </div>`;
     }
