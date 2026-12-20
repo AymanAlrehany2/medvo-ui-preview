@@ -202,7 +202,7 @@
       { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + Soft-Lock + أرضي + Offline' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'مريضين على نفس الرقم + تضارب الميعاد' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's12', code: 'S12', title: 'تسجيل نتيجة مكالمة', sub: 'رد / مردش / مشغول / مش مهتم' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's13', code: 'S13–S14', title: 'ملف الحالة والمحادثة', sub: 'الشات + ملاحظة المدير + إعادة الفتح' },
+      { group: 'القسم 2: شغلي (المتابعة)', id: 's13', code: 'S13–S14', title: 'ملف الحالة وسجل AI', sub: 'سجل حديث المساعد (قراءة فقط) + المكالمات + إعادة الفتح' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد المواعيد والغائبين', sub: 'مواعيد بكرة + متابعة No-Show' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر (Walk-in)', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
@@ -773,7 +773,7 @@
                 <!-- Primary Actions (Call Center vs Owner/Manager Oversight) -->
                 ${(role === 'owner' || role === 'manager') ? `
                   <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-3'} gap-2 pt-1">
-                    <button onclick="go('s13')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو فتح المحادثة</button>
+                    <button onclick="go('s13')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو ملف الحالة</button>
                     <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
                     <button onclick="go('s11')" class="h-11 rounded-xl s-subtle text-xs font-bold s-soft hover:s-ink whitespace-nowrap ${isMob?'col-span-2':''}">تدخل مباشر (حجز)</button>
                   </div>` : `
@@ -781,9 +781,7 @@
                     <button onclick="go('s11')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">حجز ميعاد ✓</button>
                     <button onclick="go('s12')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">نتيجة مكالمة</button>
                     <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">📞 اتصال</button>
-                    ${activeCase.landline
-                      ? `<button disabled class="h-11 rounded-xl s-subtle text-xs font-bold s-faint opacity-50 whitespace-nowrap">بدون واتساب</button>`
-                      : `<button onclick="go('s13')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">💬 المحادثة</button>`}
+                    <button onclick="go('s13')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">📋 ملف الحالة</button>
                   </div>`}
 
                 <!-- Bottom Skip / Next -->
@@ -937,24 +935,21 @@
       }
 
       // ============================================================
-      // S13-S14: ملف الحالة والمحادثة الكاملة + إعادة فتح
+      // S13-S14: ملف الحالة وسجل حديث المساعد الذكي (للقراءة فقط — بدون إنبوكس)
       // ============================================================
       else if (cur === 's13') {
         const stages = ['جديد', 'متابعة', 'محجوز', 'حضر', 'مغلق'];
         const activeStageIdx = caseClosed ? 4 : 1;
 
-        const chatPanel = `
-          <div class="s-card rounded-3xl flex flex-col overflow-hidden" style="height:${isMob?'540px':'560px'};">
-            <!-- Chat Top -->
+        const transcriptPanel = `
+          <div class="s-card rounded-3xl flex flex-col overflow-hidden" style="height:${isMob?'520px':'540px'};">
+            <!-- Read-Only Header -->
             <div class="p-3.5 border-b s-border flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-bold text-sm s-ink truncate">محمود عبد الرحمن</div>
-                <div class="text-[11px] s-faint tabular-nums" dir="ltr">+20 102 845 1920 · واتساب</div>
+                <div class="text-[11px] s-faint tabular-nums" dir="ltr">+20 102 845 1920 · سجل حديث المساعد الذكي (قراءة فقط)</div>
               </div>
-              <button onclick="aiPaused=!aiPaused;render();toast(aiPaused?'تم إيقاف المساعد الذكي لهذه المحادثة':'تم تشغيل المساعد الذكي ✓')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap"
-                style="background:${aiPaused?'var(--warn-soft)':'var(--positive-soft)'};color:${aiPaused?'var(--warn)':'var(--positive)'};">
-                ${aiPaused ? 'AI متوقف · تشغيل' : 'AI شغال · إيقاف'}
-              </button>
+              <span class="px-2.5 py-1 rounded-full text-[10.5px] font-bold whitespace-nowrap" style="background:var(--brand-soft);color:var(--brand);">تقييم AI: فيه أمل</span>
             </div>
 
             ${caseClosed ? `
@@ -963,27 +958,22 @@
                 <button onclick="caseClosed=false;render();toast('تم إعادة فتح الحالة في طابورك ✓')" class="px-3 py-1 rounded-lg s-btn font-bold whitespace-nowrap">إعادة فتح الحالة</button>
               </div>` : ''}
 
-            <!-- Messages -->
-            <div id="case-chat-scroll" class="flex-1 p-3.5 space-y-2.5 overflow-y-auto text-xs" style="background:var(--bg-app);">
+            <!-- Read-Only AI Conversation Log -->
+            <div class="flex-1 p-3.5 space-y-2.5 overflow-y-auto text-xs" style="background:var(--bg-app);">
               ${chatMsgs.map(m => m.from === 'patient'
                 ? `<div class="max-w-[82%] p-3 rounded-2xl s-card"><div class="s-ink">${m.text}</div><div class="text-[10px] s-faint mt-1 tabular-nums">${m.time}</div></div>`
-                : `<div class="max-w-[82%] mr-auto p-3 rounded-2xl text-white ${m.from==='ai'?'s-grad':'s-btn'}">
-                    ${m.from==='ai'?'<div class="text-[10px] opacity-80 font-bold mb-0.5">المساعد الذكي</div>':''}
+                : `<div class="max-w-[82%] mr-auto p-3 rounded-2xl text-white s-grad">
+                    <div class="text-[10px] opacity-80 font-bold mb-0.5">المساعد الذكي</div>
                     <div>${m.text}</div>
                     <div class="text-[10px] opacity-75 mt-1 tabular-nums">${m.time}</div>
                   </div>`).join('')}
             </div>
 
-            <!-- Quick Replies + Composer -->
-            <div class="p-3 border-t s-border space-y-2">
-              <div class="flex gap-1.5 overflow-x-auto pb-0.5">
-                ${['العنوان واللوكيشن', 'تأكيد ميعاد ٧ م', 'طرق الدفع المتاحة'].map(q => `
-                  <button onclick="sendQuickReply('${q}')" class="px-2.5 py-1 rounded-full s-subtle text-[11px] font-bold s-soft whitespace-nowrap hover:s-ink">${q}</button>`).join('')}
-              </div>
-              <div class="flex gap-2">
-                <input id="case-chat-inp" ${caseClosed?'disabled':''} placeholder="${caseClosed?'أعد فتح الحالة للرد':'اكتب ردك على واتساب...'}" class="flex-1 h-10 px-3 rounded-xl s-input text-xs" onkeydown="if(event.key==='Enter')sendCaseMsg()"/>
-                <button ${caseClosed?'disabled':''} onclick="sendCaseMsg()" class="h-10 px-4 rounded-xl s-btn text-xs font-bold whitespace-nowrap">إرسال</button>
-              </div>
+            <!-- Action Bar (Call / Book / Call Result — No Inbox Composer) -->
+            <div class="p-3 border-t s-border grid grid-cols-3 gap-2 text-xs">
+              <button onclick="toast('جاري الاتصال بـ 01028451920')" class="h-10 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
+              <button onclick="go('s12')" class="h-10 rounded-xl s-subtle font-bold s-ink">نتيجة مكالمة</button>
+              <button onclick="go('s11')" class="h-10 rounded-xl s-btn font-bold">حجز ميعاد ✓</button>
             </div>
           </div>`;
 
@@ -1003,6 +993,7 @@
               <div class="flex justify-between"><span class="s-faint">المصدر</span><span class="font-bold s-ink">فورم فيسبوك · العظام</span></div>
               <div class="flex justify-between"><span class="s-faint">المسؤول</span><span class="font-bold s-ink">سارة أحمد</span></div>
               <div class="flex justify-between"><span class="s-faint">الفرع</span><span class="font-bold s-ink">فرع المعادي</span></div>
+              <div class="flex justify-between"><span class="s-faint">محاولات الاتصال</span><span class="font-bold s-ink tabular-nums">1 محاولة</span></div>
             </div>
             <div class="p-3 rounded-2xl border space-y-1.5" style="background:var(--warn-soft);border-color:var(--warn);">
               <div class="flex items-center justify-between">
@@ -1015,24 +1006,20 @@
                   <button type="button" onclick="saveManagerNote()" class="h-8 px-3 rounded-lg s-btn font-bold">حفظ الملاحظة ✓</button>
                 </div>` : `<div class="s-ink">${managerNoteText}</div>`}
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="go('s11')" class="h-10 rounded-xl s-btn font-bold">حجز ميعاد</button>
-              <button onclick="go('s12')" class="h-10 rounded-xl s-subtle font-bold s-ink">نتيجة مكالمة</button>
-            </div>
           </div>`;
 
         box.innerHTML = `
-          ${appHeader('ملف الحالة والمحادثة', `<button onclick="go('s09')" class="text-xs font-bold s-soft">→ شغلي</button>`)}
+          ${appHeader('ملف الحالة وسجل AI', `<button onclick="go('s09')" class="text-xs font-bold s-soft">→ شغلي</button>`)}
           ${isMob ? `
             <div class="space-y-3">
               <div class="grid grid-cols-2 s-subtle p-1 rounded-xl text-xs">
-                <button onclick="chatTab='chat';render()" class="py-1.5 rounded-lg ${chatTab==='chat'?'s-card s-ink font-bold':'s-soft'}">المحادثة</button>
-                <button onclick="chatTab='details';render()" class="py-1.5 rounded-lg ${chatTab==='details'?'s-card s-ink font-bold':'s-soft'}">تفاصيل الحالة</button>
+                <button onclick="chatTab='chat';render()" class="py-1.5 rounded-lg ${chatTab==='chat'?'s-card s-ink font-bold':'s-soft'}">سجل المساعد الذكي</button>
+                <button onclick="chatTab='details';render()" class="py-1.5 rounded-lg ${chatTab==='details'?'s-card s-ink font-bold':'s-soft'}">بيانات الحالة</button>
               </div>
-              ${chatTab==='chat' ? chatPanel : detailsPanel}
+              ${chatTab==='chat' ? transcriptPanel : detailsPanel}
             </div>` : `
             <div class="grid grid-cols-3 gap-4">
-              <div class="col-span-2">${chatPanel}</div>
+              <div class="col-span-2">${transcriptPanel}</div>
               <div>${detailsPanel}</div>
             </div>`}`;
       }
