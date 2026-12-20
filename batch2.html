@@ -151,6 +151,7 @@
         <div class="flex items-center s-subtle p-1 rounded-xl text-[11px]">
           <a href="./index.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 1</a>
           <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 2</a>
+          <a href="./batch3.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 3</a>
         </div>
       </div>
 
@@ -214,10 +215,10 @@
     let openMenuDropUp = false;
 
     const ROLES = {
-      owner:     { label: 'مالك المنشأة', name: 'د. أحمد الشريف', initial: 'أ', title: 'مالك المنشأة · كل الفروع', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      manager:   { label: 'مدير التشغيل', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير التشغيل · المعادي',   canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      agent:     { label: 'كول سنتر',     name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة',         canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
-      reception: { label: 'استقبال',      name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي',    canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
+      owner:     { label: 'صاحب ومدير المركز', name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب ومدير المركز · كل الفروع', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      manager:   { label: 'مدير تشغيل المركز', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير تشغيل المركز · المعادي',   canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      agent:     { label: 'كول سنتر',           name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة',              canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
+      reception: { label: 'استقبال',            name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي',         canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
@@ -556,15 +557,24 @@
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
 
-          <!-- Primary CTA (Role-Aware) -->
-          <div class="grid ${role==='agent'||role==='reception'?'grid-cols-1':'grid-cols-2'} gap-1.5 text-[11.5px]">
-            ${role !== 'reception' ? `<button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>` : ''}
-            ${role !== 'agent' ? `<button onclick="go('s19')" class="h-9 px-2.5 rounded-xl ${role==='reception'?'s-btn':'s-subtle s-ink'} font-bold hover:opacity-85 whitespace-nowrap">+ حجز مباشر</button>` : ''}
-          </div>
+          <!-- Primary CTA (Only for Staff roles; Owner/Manager see Management first!) -->
+          ${role==='agent' || role==='reception' ? `
+            <div class="grid grid-cols-1 gap-1.5 text-[11.5px]">
+              ${role === 'agent' ? `<button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>` : ''}
+              ${role === 'reception' ? `<button onclick="go('s19')" class="h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر</button>` : ''}
+            </div>` : `
+            <div class="space-y-1">
+              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والمتابعة</div>
+              <nav class="space-y-0.5 text-[12.5px]">
+                <a href="./batch3.html" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink text-right">${ICONS.chart}<span>الشغل النهارده</span></a>
+                <a href="./batch3.html" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink text-right">${ICONS.users}<span>المرضى</span></a>
+                ${role==='owner' ? `<button onclick="toast('متاحة في الدفعة 4')" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink text-right">${ICONS.building}<span>ملف المنشأة</span></button>` : ''}
+              </nav>
+            </div>`}
 
-          <!-- Group 1: Daily Operations -->
-          <div class="space-y-1">
-            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">التشغيل اليومي</div>
+          <!-- Operations Group (Primary for Staff, Secondary Oversight for Owner/Manager) -->
+          <div class="space-y-1 ${role==='owner'||role==='manager'?'pt-2 border-t s-border':''}">
+            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">${role==='owner'||role==='manager'?'إشراف سريع':'شغلك اليومي'}</div>
             <nav class="space-y-0.5 text-[12.5px]">
               ${navOps.map(n => {
                 const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
