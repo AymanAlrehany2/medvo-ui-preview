@@ -141,36 +141,22 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- STUDIO BAR -->
-  <header class="sticky top-0 z-50 s-card border-x-0 border-t-0 px-4 py-2.5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div style="color:var(--brand);" class="flex items-center">
-            <svg height="26" viewBox="0 0 224 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MEDVO">
-              <g stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 56 V34 A9.5 10 0 0 1 31 34 V56 M31 34 A9.5 10 0 0 1 50 34 V56"/>
-                <path d="M84 24 H65 V56 H84 M65 40 H80"/>
-                <path d="M98 24 H109 C119.5 24 125 30.5 125 40 C125 49.5 119.5 56 109 56 H98 Z"/>
-                <path d="M135 24 L149 56 L163 24"/>
-                <path d="M185 24 C195.5 24 200.5 30.5 200.5 40 C200.5 49.5 195.5 56 185 56 C174.5 56 169.5 49.5 169.5 40 C169.5 30.5 174.5 24 185 24 Z"/>
-              </g>
-              <g stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M203 7 L215 7.5 L214.5 19.5"/>
-                <path d="M196 14 L208 14.5 L207.5 26.5"/>
-              </g>
-            </svg>
-          </div>
-          <div class="flex items-center s-subtle p-1 rounded-xl text-[11px]">
-            <a href="./index.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 1</a>
-            <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 2</a>
-          </div>
+  <!-- STUDIO BAR (Outside End-User App) -->
+  <header class="sticky top-0 z-50 s-card border-x-0 border-t-0">
+    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 border-b s-border">
+      <div class="flex items-center gap-2.5">
+        <span class="text-[11px] font-bold s-soft">معاينة التصميم</span>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-[11px]">
+          <a href="./index.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 1</a>
+          <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 2</a>
         </div>
+      </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <div id="studio-states" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl s-subtle text-[11px]">
           <span class="s-soft font-bold">اللون:</span>
-          <button id="sh-0" onclick="setShade(0,'#113B27','#0D2F1F','#092216','#EBF2EE','rgba(30,122,80,0.2)')" class="w-5 h-5 rounded-full ring-2 ring-offset-1 ring-emerald-700 transition" style="background:#113B27;border:1.5px solid rgba(255,255,255,0.7);" title="#113B27 (الأصلي)"></button>
+          <button id="sh-0" onclick="setShade(0,'#113B27','#0D2F1F','#092216','#EBF2EE','rgba(35,134,89,0.22)')" class="w-5 h-5 rounded-full transition" style="background:#113B27;border:1.5px solid rgba(255,255,255,0.7);box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--brand);" title="#113B27 (الأصلي)"></button>
           <button id="sh-1" onclick="setShade(1,'#1F4A37','#173B2B','#0F291E','#ECF3EF','rgba(31,74,55,0.28)')" class="w-5 h-5 rounded-full transition" style="background:#1F4A37;border:1.5px solid rgba(255,255,255,0.7);" title="#1F4A37 (أهدى)"></button>
           <button id="sh-2" onclick="setShade(2,'#2F4538','#24362B','#19261E','#EEF2EE','rgba(47,69,56,0.32)')" class="w-5 h-5 rounded-full transition" style="background:#2F4538;border:1.5px solid rgba(255,255,255,0.7);" title="#2F4538 (زيتي)"></button>
         </div>
@@ -184,22 +170,20 @@
         </div>
       </div>
     </div>
+    <!-- Compact Studio Screen Strip -->
+    <div id="screen-strip" class="px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px]" style="background:var(--bg-app);"></div>
   </header>
 
-  <div class="flex-1 flex min-h-[calc(100vh-56px)]">
-    <!-- Left Screen List -->
-    <aside class="w-64 shrink-0 s-card border-y-0 border-r-0 p-3 space-y-1.5 hidden md:block overflow-y-auto" id="side-list"></aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <div class="md:hidden p-3 s-card border-x-0 border-t-0">
-        <div id="mob-sel"></div>
+  <!-- REAL MEDVO APP SHELL (Sidebar shown automatically on in-app screens S63/S64 on Desktop) -->
+  <div class="flex-1 flex min-h-[calc(100vh-92px)]">
+    <aside id="medvo-sidebar" class="hidden w-60 shrink-0 s-card border-y-0 border-l border-r-0 p-3.5 flex flex-col justify-between gap-4"></aside>
+    <main class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
+      <div id="phone-shell">
+        <div id="mob-status-bar"></div>
+        <div id="canvas" class="w-full max-w-[1320px] mx-auto fade"></div>
+        <div id="mob-bottom-bar"></div>
       </div>
-      <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto" style="background-image: var(--glow);">
-        <div id="phone-shell">
-          <div id="canvas" class="max-w-5xl mx-auto fade"></div>
-        </div>
-      </main>
-    </div>
+    </main>
   </div>
 
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl" style="background:#0F1713;"></div>
@@ -484,24 +468,68 @@
     function mark(sz = 36) { return medvoLogo(sz); }
 
     function renderList() {
-      document.getElementById('side-list').innerHTML = ITEMS.map(i => `
-        <button onclick="go('${i.id}')" class="w-full text-right px-3 py-2.5 rounded-xl transition flex flex-col gap-0.5"
-          style="${cur===i.id ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
-          <div class="flex items-center justify-between text-xs">
+      const strip = document.getElementById('screen-strip');
+      if (strip) {
+        strip.innerHTML = ITEMS.map(i => `
+          <button onclick="go('${i.id}')" class="px-2.5 py-1 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 ${cur===i.id?'s-btn font-bold':'s-card s-soft hover:s-ink'}">
+            <span class="opacity-75 font-mono text-[10px]">${i.code}</span>
             <span>${i.title}</span>
-            <span class="text-[10px] font-mono opacity-75">${i.code}</span>
+          </button>`).join('');
+      }
+    }
+
+    function renderAppShellChrome() {
+      const isInApp = cur === 's63' || cur === 's64';
+      const sb = document.getElementById('medvo-sidebar');
+      const topBar = document.getElementById('mob-status-bar');
+      const botBar = document.getElementById('mob-bottom-bar');
+      const unreadCnt = notifs.filter(n => n.unread).length;
+
+      if (vp === 'desktop' && isInApp) {
+        sb.classList.remove('hidden');
+        sb.innerHTML = `
+          <div class="space-y-4">
+            <div class="px-1.5">${medvoLogo(22)}<div class="text-[11px] s-faint mt-1">عيادات النور · فرع المعادي</div></div>
+            <nav class="space-y-1 text-xs">
+              <a href="./batch2.html" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>شغلي</span><span class="text-[10px] px-2 py-0.5 rounded-full s-subtle">3</span></a>
+              <a href="./batch2.html" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>حجوزات النهارده</span><span class="text-[10px] px-2 py-0.5 rounded-full s-subtle">5</span></a>
+              <button onclick="go('s63')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-right" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+                <span>الإشعارات</span>
+                ${unreadCnt ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--danger-soft);color:var(--danger);">${unreadCnt}</span>` : ''}
+              </button>
+              <button onclick="go('s64')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-right" style="${cur==='s64'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+                <span>حسابي وتفضيلاتي</span>
+              </button>
+            </nav>
           </div>
-          <span class="text-[10px] font-normal opacity-75 truncate">${i.sub}</span>
-        </button>`).join('');
-      const ms = document.getElementById('mob-sel');
-      if (ms) {
-        ms.innerHTML = medvoSelect({
-          id: 'studio-mob-sel',
-          value: cur,
-          options: ITEMS.map(i => ({ value: i.id, label: i.code + ' · ' + i.title })),
-          onSelectFn: 'go',
-          title: 'اختار الشاشة',
-        });
+          <div class="pt-3 border-t s-border flex items-center gap-2.5 px-1">
+            <div class="w-9 h-9 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">أ</div>
+            <div class="min-w-0 text-xs">
+              <div class="font-bold s-ink truncate">د. أحمد الشريف</div>
+              <div class="text-[11px] s-faint truncate">مالك ومدير</div>
+            </div>
+          </div>`;
+      } else {
+        sb.classList.add('hidden');
+      }
+
+      if (vp === 'mobile') {
+        topBar.innerHTML = `
+          <div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold s-ink shrink-0" dir="ltr" style="background:var(--bg-app);">
+            <span class="tabular-nums">9:41</span>
+            <div class="w-20 h-4 rounded-full bg-black/85"></div>
+            <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
+          </div>`;
+        botBar.innerHTML = isInApp ? `
+          <div class="px-2 py-2 border-t s-border grid grid-cols-4 gap-1 text-[10.5px] shrink-0" style="background:var(--bg-surface);">
+            <a href="./batch2.html" class="py-1.5 rounded-xl text-center s-soft">شغلي</a>
+            <a href="./batch2.html" class="py-1.5 rounded-xl text-center s-soft">اليوم</a>
+            <button onclick="go('s63')" class="py-1.5 rounded-xl text-center ${cur==='s63'?'font-bold':'s-soft'}" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);':''}">الإشعارات</button>
+            <button onclick="go('s64')" class="py-1.5 rounded-xl text-center ${cur==='s64'?'font-bold':'s-soft'}" style="${cur==='s64'?'background:var(--brand-soft);color:var(--brand);':''}">حسابي</button>
+          </div>` : '';
+      } else {
+        topBar.innerHTML = '';
+        botBar.innerHTML = '';
       }
     }
 
@@ -530,10 +558,11 @@
 
     function render() {
       renderStudioStates();
+      renderAppShellChrome();
       const shell = document.getElementById('phone-shell');
       const box = document.getElementById('canvas');
-      shell.className = vp === 'mobile' ? 'mobile-frame' : '';
-      box.className = vp === 'mobile' ? 'h-full overflow-y-auto p-4 fade' : 'max-w-5xl mx-auto fade';
+      shell.className = vp === 'mobile' ? 'mobile-frame flex flex-col' : '';
+      box.className = vp === 'mobile' ? 'flex-1 overflow-y-auto p-4 fade' : 'w-full max-w-[1320px] mx-auto fade';
 
       if (cur === 's01') {
         const isMob = vp === 'mobile';
