@@ -254,7 +254,7 @@
         stage: 'بانتظار الرد', branch: 'فرع المعادي', service: 'كشف عظام',
         aiSummary: 'يسأل عن سعر كشف د. طارق ومواعيد النهارده مساءً.',
         managerNote: 'د. أحمد: قدمله ميعاد الساعة ٧ م لو مناسب.',
-        lockOwner: null, lockMin: 14,
+        lockOwner: null, lockMin: 10,
       },
       {
         id: 'L-1043', name: 'ندى حسين محمود', phone: '01149023118', landline: false,
@@ -262,7 +262,7 @@
         stage: 'متابعة', branch: 'فرع المعادي', service: 'جلسة جلدية',
         aiSummary: 'عايزة تحجز جلسة ديرما بن الأسبوع ده وسألت عن الدفع إنستاباي.',
         managerNote: '',
-        lockOwner: null, lockMin: 15,
+        lockOwner: null, lockMin: 10,
       },
       {
         id: 'L-1044', name: 'أحمد سمير عبد الله', phone: '0225194420', landline: true,
@@ -270,7 +270,7 @@
         stage: 'جديد', branch: 'فرع مدينة نصر', service: 'كشف باطنة',
         aiSummary: 'اتصل من رقم أرضي يسأل عن مواعيد الباطنة بكرة.',
         managerNote: '',
-        lockOwner: null, lockMin: 15,
+        lockOwner: null, lockMin: 10,
       },
     ];
 
@@ -284,9 +284,9 @@
     let bookSlot = '06:30 م';
     const SLOTS = ['05:00 م', '05:30 م', '06:00 م', '06:30 م', '07:00 م', '07:30 م', '08:00 م', '08:30 م'];
 
-    // S12 Call Result State
-    let callOutcome = 'no_answer';
-    let callFollowup = 'بعد ساعتين';
+    // S12 Call Result State (Strict PRD Outcomes)
+    let callOutcome = 'agreed';
+    let callFollowup = 'بكرة · 06:00 م';
     let callNote = '';
 
     // S13–S14 Full Case & Chat State
@@ -301,9 +301,9 @@
     // S15–S16 Confirmations & No-Show State
     let followTab = 'confirm'; // confirm | noshow
     let confirmList = [
-      { id: 1, name: 'سلمى طارق', phone: '01061239841', service: 'كشف عظام', doctor: 'د. طارق منصور', time: 'غداً · 05:00 م', status: 'pending' },
-      { id: 2, name: 'كريم مجدي', phone: '01223348901', service: 'جلسة جلدية', doctor: 'د. سارة علي', time: 'غداً · 06:00 م', status: 'confirmed' },
-      { id: 3, name: 'هالة إبراهيم', phone: '01098812340', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', time: 'غداً · 07:30 م', status: 'pending' },
+      { id: 1, name: 'سلمى طارق', phone: '01061239841', service: 'كشف عظام', doctor: 'د. طارق منصور', time: 'اليوم · 05:00 م', status: 'pending' },
+      { id: 2, name: 'كريم مجدي', phone: '01223348901', service: 'جلسة جلدية', doctor: 'د. سارة علي', time: 'اليوم · 06:00 م', status: 'confirmed' },
+      { id: 3, name: 'هالة إبراهيم', phone: '01098812340', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', time: 'اليوم · 07:30 م', status: 'pending' },
     ];
     let noShowList = [
       { id: 11, name: 'يوسف شريف', phone: '01015547820', service: 'كشف عظام', time: 'أمس · 07:00 م', status: 'pending' },
@@ -376,10 +376,10 @@
       { value: 'الثلاثاء ٢٢ ديسمبر', label: 'الثلاثاء ٢٢ ديسمبر' },
     ];
     const FOLLOWUP_OPTS = [
-      { value: 'بعد ساعة', label: 'بعد ساعة' },
-      { value: 'بعد ساعتين', label: 'بعد ساعتين' },
-      { value: 'بكرة الصبح (10:00 ص)', label: 'بكرة الصبح (10:00 ص)' },
-      { value: 'بكرة بالليل (07:00 م)', label: 'بكرة بالليل (07:00 م)' },
+      { value: 'اليوم · 08:00 م', label: 'اليوم · 08:00 م' },
+      { value: 'بكرة · 12:00 م', label: 'بكرة · 12:00 م' },
+      { value: 'بكرة · 06:00 م', label: 'بكرة · 06:00 م' },
+      { value: 'الخميس · 05:00 م', label: 'الخميس · 05:00 م' },
     ];
     const TECH_OPTS = [
       { value: 'كريم (فني سحب)', label: 'كريم (فني سحب)' },
@@ -772,12 +772,13 @@
                     <span>📞 اتصال بـ</span><span dir="ltr" class="tabular-nums">${activeCase.phone}</span>
                   </button>
                   <div class="space-y-1.5">
-                    <div class="text-[11px] font-bold s-faint">بعد المكالمة، سجّل النتيجة بضغطة واحدة:</div>
-                    <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-4'} gap-2 text-xs">
+                    <div class="text-[11px] font-bold s-faint">نتيجة المكالمة:</div>
+                    <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
                       <button onclick="go('s11')" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
-                      <button onclick="nextQueueCase();toast('تم التسجيل: مردش · جدولة محاولة تانية')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">مردش</button>
-                      <button onclick="go('s12')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">مشغول / لاحقاً</button>
-                      <button onclick="nextQueueCase();toast('تم إغلاق الحالة: مش مهتم')" class="h-11 rounded-xl s-subtle font-bold whitespace-nowrap" style="color:var(--danger);">مش مهتم</button>
+                      <button onclick="nextQueueCase();toast('تم التسجيل: ماردش (محاولة ١ من ٣)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">ماردش</button>
+                      <button onclick="callOutcome='agreed';go('s12')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">متابعة متفق عليها</button>
+                      <button onclick="nextQueueCase();toast('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
+                      <button onclick="nextQueueCase();toast('تم الإقفال: مش مهتم')" class="h-11 rounded-xl s-subtle font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="color:var(--danger);">مش مهتم</button>
                     </div>
                   </div>
                 </div>`}
@@ -868,24 +869,25 @@
       }
 
       // ============================================================
-      // S12: تسجيل نتيجة مكالمة
+      // S12: تسجيل نتيجة مكالمة (طبقاً للـ PRD)
       // ============================================================
       else if (cur === 's12') {
         const outcomes = [
-          ['no_answer', 'مردش', 'جدولة محاولة تانية'],
-          ['busy', 'مشغول · أتصل تاني', 'تحديد وقت متابعة'],
-          ['booked', 'وافق على الحجز', 'فتح شاشة الحجز'],
-          ['not_interested', 'مش مهتم', 'إغلاق الحالة'],
+          ['agreed', 'متابعة متفق عليها', 'تحديد اليوم والساعة (أولوية أعلى)'],
+          ['no_answer', 'ماردش', 'تُحسب محاولة تلقائياً (حتى ٣ محاولات)'],
+          ['will_call', 'هيكلمنا هو', 'رسالة + مكالمة تلقائياً بعد أسبوع'],
+          ['not_interested', 'مش مهتم', 'إقفال الحالة فوراً'],
+          ['opt_out', 'قال «ماتبعتوليش»', 'إقفال + إيقاف التسويق (Opt-out)'],
         ];
         box.innerHTML = `
-          ${appHeader('نتيجة مكالمة', `<button onclick="go('s09')" class="text-xs font-bold s-soft">→ رجوع</button>`)}
+          ${appHeader('نتيجة المكالمة', `<button onclick="go('s09')" class="text-xs font-bold s-soft">→ رجوع</button>`)}
           <div class="max-w-lg mx-auto s-card rounded-3xl p-5 space-y-4 text-xs">
             <div class="flex items-center justify-between pb-3 border-b s-border">
               <div><div class="text-sm font-bold s-ink">محمود عبد الرحمن</div><div class="s-faint tabular-nums" dir="ltr">01028451920</div></div>
               <span class="px-2.5 py-1 rounded-full font-bold" style="background:var(--brand-soft);color:var(--brand);">كشف عظام</span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2">
               ${outcomes.map(([k, l, s]) => `
                 <button type="button" onclick="callOutcome='${k}';render()" class="p-3 rounded-2xl border text-right transition"
                   style="${callOutcome===k?'background:var(--brand-soft);border-color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);'}">
@@ -894,20 +896,20 @@
                 </button>`).join('')}
             </div>
 
-            ${callOutcome === 'no_answer' || callOutcome === 'busy' ? `
+            ${callOutcome === 'agreed' ? `
               <div>
-                <label class="font-bold block mb-1">ميعاد المتابعة الجاية</label>
-                ${medvoSelect({ id: 'call-fu', value: callFollowup, options: FOLLOWUP_OPTS, onSelectFn: 'setCallFollowup', title: 'ميعاد المتابعة' })}
+                <label class="font-bold block mb-1">موعد المتابعة المتفق عليه</label>
+                ${medvoSelect({ id: 'call-fu', value: callFollowup, options: FOLLOWUP_OPTS, onSelectFn: 'setCallFollowup', title: 'موعد المتابعة المتفق عليه' })}
               </div>` : ''}
 
             <div>
-              <label class="font-bold block mb-1">ملاحظة سريعة (اختياري)</label>
-              <textarea id="call-note-inp" rows="2" placeholder="اكتب ملخص المكالمة..." class="w-full p-3 rounded-xl s-input resize-none">${callNote}</textarea>
+              <label class="font-bold block mb-1">ملاحظة (اختياري)</label>
+              <textarea id="call-note-inp" rows="2" placeholder="ملخص سريع..." class="w-full p-3 rounded-xl s-input resize-none">${callNote}</textarea>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
               <button onclick="go('s09')" class="h-11 px-4 rounded-xl s-subtle font-bold s-soft">إلغاء</button>
-              <button onclick="saveCallResult()" class="h-11 px-6 rounded-xl s-btn font-bold">${callOutcome==='booked'?'متابعة للحجز ←':'حفظ والتالية ✓'}</button>
+              <button onclick="saveCallResult()" class="h-11 px-6 rounded-xl s-btn font-bold">حفظ والتالية ✓</button>
             </div>
           </div>`;
       }
@@ -1010,7 +1012,7 @@
           ${appHeader('تأكيد المواعيد والغائبين')}
           <div class="space-y-3 text-xs">
             <div class="flex gap-1.5">
-              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد بكرة (${confirmList.length})</button>
+              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد النهارده (${confirmList.length})</button>
               <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة الغائبين (${noShowList.length})</button>
             </div>
 
