@@ -153,6 +153,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <div id="studio-role" class="w-40"></div>
         <div id="studio-states" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl s-subtle text-[11px]">
           <span class="s-soft font-bold">اللون:</span>
@@ -202,6 +203,20 @@
 
     let cur = 's01';
     let vp = 'desktop';
+    let role = 'owner'; // owner | manager | agent | reception
+    const ROLES = {
+      owner:     { label: 'مالك المنشأة', name: 'د. أحمد الشريف', initial: 'أ', title: 'مالك المنشأة · عيادات النور' },
+      manager:   { label: 'مدير التشغيل', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير التشغيل · فرع المعادي' },
+      agent:     { label: 'كول سنتر',     name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة · المعادي' },
+      reception: { label: 'استقبال',      name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي' },
+    };
+    const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
+    function setRole(r) {
+      role = r;
+      if (cur === 's08') lockMode = r === 'owner' ? 'expired_owner' : 'expired_staff';
+      render();
+      toast('تم التبديل إلى صلاحية: ' + ROLES[r].label);
+    }
     let loginTab = 'phone';
     let loginErr = false;
     let showLoginPw = false;
@@ -484,29 +499,37 @@
       const topBar = document.getElementById('mob-status-bar');
       const botBar = document.getElementById('mob-bottom-bar');
       const unreadCnt = notifs.filter(n => n.unread).length;
+      const rCfg = ROLES[role];
 
       if (vp === 'desktop' && isInApp) {
         sb.classList.remove('hidden');
         sb.innerHTML = `
           <div class="space-y-4">
-            <div class="px-1.5">${medvoLogo(22)}<div class="text-[11px] s-faint mt-1">عيادات النور · فرع المعادي</div></div>
+            <div class="px-1">${medvoLogo(21)}</div>
+            <div class="p-2.5 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+              <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold s-ink truncate">عيادات النور</div>
+                <div class="text-[10.5px] s-faint truncate">${role==='owner'?'كل الفروع':'فرع المعادي'}</div>
+              </div>
+            </div>
             <nav class="space-y-1 text-xs">
-              <a href="./batch2.html" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>شغلي</span><span class="text-[10px] px-2 py-0.5 rounded-full s-subtle">3</span></a>
-              <a href="./batch2.html" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>حجوزات النهارده</span><span class="text-[10px] px-2 py-0.5 rounded-full s-subtle">5</span></a>
-              <button onclick="go('s63')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-right" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+              ${role !== 'reception' ? `<a href="./batch2.html" class="w-full px-3 py-2 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>شغلي</span><span class="text-[10px] px-1.5 py-0.5 rounded-md s-subtle">3</span></a>` : ''}
+              ${role !== 'agent' ? `<a href="./batch2.html" class="w-full px-3 py-2 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>حجوزات النهارده</span><span class="text-[10px] px-1.5 py-0.5 rounded-md s-subtle">5</span></a>` : ''}
+              <button onclick="go('s63')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between text-right" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
                 <span>الإشعارات</span>
-                ${unreadCnt ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--danger-soft);color:var(--danger);">${unreadCnt}</span>` : ''}
+                ${unreadCnt ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums" style="background:var(--danger-soft);color:var(--danger);">${unreadCnt}</span>` : ''}
               </button>
-              <button onclick="go('s64')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-right" style="${cur==='s64'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+              <button onclick="go('s64')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between text-right" style="${cur==='s64'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
                 <span>حسابي وتفضيلاتي</span>
               </button>
             </nav>
           </div>
-          <div class="pt-3 border-t s-border flex items-center gap-2.5 px-1">
-            <div class="w-9 h-9 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">أ</div>
+          <div class="p-2 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <div class="w-8 h-8 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">${rCfg.initial}</div>
             <div class="min-w-0 text-xs">
-              <div class="font-bold s-ink truncate">د. أحمد الشريف</div>
-              <div class="text-[11px] s-faint truncate">مالك ومدير</div>
+              <div class="font-bold s-ink truncate">${rCfg.name}</div>
+              <div class="text-[10px] s-faint truncate">${rCfg.label}</div>
             </div>
           </div>`;
       } else {
@@ -534,6 +557,10 @@
     }
 
     function renderStudioStates() {
+      const rEl = document.getElementById('studio-role');
+      if (rEl) {
+        rEl.innerHTML = medvoSelect({ id: 'st-role-sel', value: role, options: ROLE_OPTS, onSelectFn: 'setRole', title: 'اختار الصلاحية للمعاينة' });
+      }
       const el = document.getElementById('studio-states');
       if (!el) return;
       if (cur === 's01') {
@@ -942,8 +969,8 @@
             <div><h1 class="text-xl font-bold s-ink">حسابي وتفضيلاتي</h1></div>
             <div class="s-card rounded-2xl p-5 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl s-grad text-white font-bold text-base flex items-center justify-center">أ</div>
-                <div><div class="text-sm font-bold s-ink">د. أحمد الشريف</div><div class="s-soft">مالك ومدير • عيادات النور التخصصية</div></div>
+                <div class="w-12 h-12 rounded-2xl s-grad text-white font-bold text-base flex items-center justify-center">${ROLES[role].initial}</div>
+                <div><div class="text-sm font-bold s-ink">${ROLES[role].name}</div><div class="s-soft">${ROLES[role].title}</div></div>
               </div>
               <span class="px-3 py-1 rounded-full font-bold" style="background:var(--brand-soft);color:var(--brand);">نشط</span>
             </div>

@@ -155,6 +155,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <div id="studio-role" class="w-40"></div>
         <div id="studio-states" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl s-subtle text-[11px]">
           <span class="s-soft font-bold">اللون:</span>
@@ -208,8 +209,26 @@
     // Core UI State
     let cur = 's09';
     let vp = 'desktop';
+    let role = 'owner'; // owner | manager | agent | reception
     let openMenuId = null;
     let openMenuDropUp = false;
+
+    const ROLES = {
+      owner:     { label: 'مالك المنشأة', name: 'د. أحمد الشريف', initial: 'أ', title: 'مالك المنشأة · كل الفروع', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      manager:   { label: 'مدير التشغيل', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير التشغيل · المعادي',   canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      agent:     { label: 'كول سنتر',     name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة',         canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
+      reception: { label: 'استقبال',      name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي',    canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
+    };
+    const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
+    function setRole(r) {
+      role = r;
+      const cfg = ROLES[r];
+      if (!cfg.nav.includes(cur) && !(r === 'agent' && ['s11','s12','s13'].includes(cur)) && !(r === 'reception' && cur === 's19')) {
+        cur = cfg.nav[0];
+      }
+      renderList(); render();
+      toast('تم التبديل إلى صلاحية: ' + cfg.label);
+    }
 
     // Studio State Toggles (Outside Canvas)
     let workMode = 'normal'; // normal | locked | landline | offline | conflict | empty
@@ -434,6 +453,10 @@
     }
 
     function renderStudioStates() {
+      const rEl = document.getElementById('studio-role');
+      if (rEl) {
+        rEl.innerHTML = medvoSelect({ id: 'st-role-sel', value: role, options: ROLE_OPTS, onSelectFn: 'setRole', title: 'اختار الصلاحية للمعاينة' });
+      }
       const el = document.getElementById('studio-states');
       if (!el) return;
       if (cur === 's09') {
@@ -489,18 +512,21 @@
       if (vp === 'mobile') { sb.classList.add('hidden'); return; }
       sb.classList.remove('hidden');
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
-      const navOps = [
+      const rCfg = ROLES[role];
+      const allOps = [
         { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
         { id: 's17', icon: 'cal', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
         { id: 's15', icon: 'check', label: 'تأكيد المواعيد', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
         { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
         { id: 's23', icon: 'home', label: 'السحب والأونلاين', badge: homeOrders.filter(h=>h.status!=='done').length, urgent: false },
       ];
+      const navOps = allOps.filter(x => rCfg.nav.includes(x.id));
       const navMgmt = [
-        { icon: 'chart', label: 'الشغل النهارده', soon: 'دفعة 3' },
-        { icon: 'users', label: 'المرضى', soon: 'دفعة 3' },
-        { icon: 'building', label: 'ملف المنشأة', soon: 'دفعة 4' },
-      ];
+        { icon: 'chart', label: 'الشغل النهارده', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
+        { icon: 'users', label: 'المرضى', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
+        { icon: 'building', label: 'ملف المنشأة', soon: 'دفعة 4', show: role === 'owner' },
+        { icon: 'chart', label: 'المحفظة والباقة', soon: 'دفعة 5', show: rCfg.canSeeBilling },
+      ].filter(x => x.show);
       sb.innerHTML = `
         <div class="space-y-4">
           <!-- Brand Header + Notification Bell -->
@@ -530,10 +556,10 @@
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
 
-          <!-- Primary CTA -->
-          <div class="grid grid-cols-2 gap-1.5 text-[11.5px]">
-            <button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>
-            <button onclick="go('s19')" class="h-9 px-2.5 rounded-xl s-subtle font-bold s-ink hover:opacity-85 whitespace-nowrap">+ مباشر</button>
+          <!-- Primary CTA (Role-Aware) -->
+          <div class="grid ${role==='agent'||role==='reception'?'grid-cols-1':'grid-cols-2'} gap-1.5 text-[11.5px]">
+            ${role !== 'reception' ? `<button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>` : ''}
+            ${role !== 'agent' ? `<button onclick="go('s19')" class="h-9 px-2.5 rounded-xl ${role==='reception'?'s-btn':'s-subtle s-ink'} font-bold hover:opacity-85 whitespace-nowrap">+ حجز مباشر</button>` : ''}
           </div>
 
           <!-- Group 1: Daily Operations -->
@@ -556,28 +582,29 @@
             </nav>
           </div>
 
-          <!-- Group 2: Management -->
-          <div class="space-y-1 pt-2 border-t s-border">
-            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والتقارير</div>
-            <nav class="space-y-0.5 text-[12.5px]">
-              ${navMgmt.map(m => `
-                <button onclick="toast('متاحة في ' + '${m.soon}')" class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 s-soft hover:s-ink transition text-right opacity-75 hover:opacity-100">
-                  <span class="flex items-center gap-2.5 min-w-0">${ICONS[m.icon]}<span class="truncate">${m.label}</span></span>
-                </button>`).join('')}
-            </nav>
-          </div>
+          <!-- Group 2: Management (Owner & Ops Manager only) -->
+          ${navMgmt.length ? `
+            <div class="space-y-1 pt-2 border-t s-border">
+              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والتقارير</div>
+              <nav class="space-y-0.5 text-[12.5px]">
+                ${navMgmt.map(m => `
+                  <button onclick="toast('متاحة في ' + '${m.soon}')" class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 s-soft hover:s-ink transition text-right opacity-75 hover:opacity-100">
+                    <span class="flex items-center gap-2.5 min-w-0">${ICONS[m.icon]}<span class="truncate">${m.label}</span></span>
+                  </button>`).join('')}
+              </nav>
+            </div>` : ''}
         </div>
 
-        <!-- Bottom Staff Dock -->
+        <!-- Bottom Staff Dock (Role-Aware) -->
         <a href="./index.html" class="p-2 rounded-2xl border flex items-center justify-between gap-2 hover:opacity-90 transition" style="background:var(--bg-app);border-color:var(--border-hair);">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="relative shrink-0">
-              <div class="w-8 h-8 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center">س</div>
+              <div class="w-8 h-8 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center">${rCfg.initial}</div>
               <span class="w-2.5 h-2.5 rounded-full border-2 absolute -bottom-0.5 -left-0.5" style="background:var(--positive);border-color:var(--bg-app);"></span>
             </div>
             <div class="min-w-0 text-xs">
-              <div class="font-bold s-ink truncate">سارة أحمد</div>
-              <div class="text-[10px] s-faint truncate">خدمة العملاء</div>
+              <div class="font-bold s-ink truncate">${rCfg.name}</div>
+              <div class="text-[10px] s-faint truncate">${rCfg.title}</div>
             </div>
           </div>
           <svg class="w-3.5 h-3.5 s-faint shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -605,15 +632,16 @@
           <div class="w-20 h-4 rounded-full bg-black/85"></div>
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
-      const tabs = [
+      const allTabs = [
         ['s09', 'zap', 'شغلي'],
         ['s17', 'cal', 'اليوم'],
         ['s15', 'check', 'تأكيدات'],
         ['s22', 'clock', 'منسي'],
         ['s23', 'home', 'منزلي'],
       ];
+      const tabs = allTabs.filter(([id]) => ROLES[role].nav.includes(id));
       botBar.innerHTML = `
-        <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-5 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
+        <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);grid-template-columns:repeat(${tabs.length},minmax(0,1fr));">
           ${tabs.map(([id, ic, lbl]) => {
             const active = cur === id || (id === 's09' && ['s11','s12','s13'].includes(cur)) || (id === 's17' && cur === 's19');
             return `<button onclick="go('${id}')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${active?'font-bold':'s-soft'}"
@@ -715,11 +743,11 @@
                   </span>
                 </div>
 
-                <!-- Soft-Lock Banner if locked by colleague -->
+                <!-- Soft-Lock Banner if locked by colleague (RBAC: Override only for Owner/Ops Manager) -->
                 ${isLocked ? `
                   <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--warn-soft);border-color:var(--warn);">
                     <div class="font-bold" style="color:var(--warn);">سارة أحمد شغالة على الحالة دي دلوقتي (متبقي ١١ دقيقة)</div>
-                    <button onclick="workMode='normal';render();toast('تم سحب القفل وتحويل الحالة إليك ✓')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">سحب القفل (صلاحية مدير)</button>
+                    ${ROLES[role].canOverrideLock ? `<button onclick="workMode='normal';render();toast('تم سحب القفل وتحويل الحالة إليك ✓')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">سحب القفل</button>` : `<span class="text-[11px] font-bold" style="color:var(--warn);">للقراءة فقط</span>`}
                   </div>` : ''}
 
                 <!-- Landline Notice (No WhatsApp) -->
@@ -971,9 +999,9 @@
             <div class="p-3 rounded-2xl border space-y-1.5" style="background:var(--warn-soft);border-color:var(--warn);">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold" style="color:var(--warn);">ملاحظة المدير</span>
-                <button type="button" onclick="editingManagerNote=!editingManagerNote;render()" class="text-[11px] font-bold underline" style="color:var(--warn);">${editingManagerNote?'إلغاء':'تعديل'}</button>
+                ${ROLES[role].canEditNote ? `<button type="button" onclick="editingManagerNote=!editingManagerNote;render()" class="text-[11px] font-bold underline" style="color:var(--warn);">${editingManagerNote?'إلغاء':'تعديل'}</button>` : ''}
               </div>
-              ${editingManagerNote ? `
+              ${editingManagerNote && ROLES[role].canEditNote ? `
                 <div class="space-y-1.5">
                   <input id="mgr-note-inp" value="${managerNoteText}" class="w-full h-9 px-2.5 rounded-lg s-input text-xs"/>
                   <button type="button" onclick="saveManagerNote()" class="h-8 px-3 rounded-lg s-btn font-bold">حفظ الملاحظة ✓</button>
@@ -1255,9 +1283,9 @@
                   <button onclick="setApptStatus(${a.id},'cancelled','تم إلغاء الحجز')" class="h-9 px-2.5 rounded-xl s-subtle font-bold" style="color:var(--danger);" title="إلغاء">✕</button>
                 ` : a.status === 'cancelled' ? `
                   <button onclick="setApptStatus(${a.id},'waiting','تمت استعادة الحجز ✓')" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">استعادة الحجز</button>
-                ` : `
+                ` : ROLES[role].canCorrectAppt ? `
                   <button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>
-                `}
+                ` : `<span class="text-[11px] s-faint font-bold px-2">تم التسجيل</span>`}
               </div>
             </div>
             ${isCorr ? `
