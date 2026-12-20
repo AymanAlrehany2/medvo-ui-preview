@@ -143,25 +143,11 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- STUDIO BAR (Outside End-User Canvas) -->
-  <header class="sticky top-0 z-50 s-card border-x-0 border-t-0 px-4 py-2.5">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+  <!-- STUDIO BAR (Outside End-User App) -->
+  <header class="sticky top-0 z-50 s-card border-x-0 border-t-0">
+    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 border-b s-border">
       <div class="flex items-center gap-2.5">
-        <div style="color:var(--brand);" class="flex items-center">
-          <svg height="24" viewBox="0 0 224 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MEDVO">
-            <g stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 56 V34 A9.5 10 0 0 1 31 34 V56 M31 34 A9.5 10 0 0 1 50 34 V56"/>
-              <path d="M84 24 H65 V56 H84 M65 40 H80"/>
-              <path d="M98 24 H109 C119.5 24 125 30.5 125 40 C125 49.5 119.5 56 109 56 H98 Z"/>
-              <path d="M135 24 L149 56 L163 24"/>
-              <path d="M185 24 C195.5 24 200.5 30.5 200.5 40 C200.5 49.5 195.5 56 185 56 C174.5 56 169.5 49.5 169.5 40 C169.5 30.5 174.5 24 185 24 Z"/>
-            </g>
-            <g stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M203 7 L215 7.5 L214.5 19.5"/>
-              <path d="M196 14 L208 14.5 L207.5 26.5"/>
-            </g>
-          </svg>
-        </div>
+        <span class="text-[11px] font-bold s-soft">معاينة التصميم</span>
         <div class="flex items-center s-subtle p-1 rounded-xl text-[11px]">
           <a href="./index.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 1</a>
           <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 2</a>
@@ -186,22 +172,20 @@
         </div>
       </div>
     </div>
+    <!-- Compact Studio Screen Strip (jump to any screen S09-S23) -->
+    <div id="screen-strip" class="px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px]" style="background:var(--bg-app);"></div>
   </header>
 
-  <div class="flex-1 flex min-h-[calc(100vh-56px)]">
-    <!-- Left Screen List (Studio Navigation) -->
-    <aside class="w-64 shrink-0 s-card border-y-0 border-r-0 p-3 space-y-1 hidden md:block overflow-y-auto" id="side-list"></aside>
+  <!-- REAL MEDVO APP SHELL -->
+  <div id="app-shell" class="flex-1 flex min-h-[calc(100vh-92px)]">
+    <!-- REAL MEDVO DESKTOP SIDEBAR (Hidden in Mobile Simulator) -->
+    <aside id="medvo-sidebar" class="w-60 shrink-0 s-card border-y-0 border-l border-r-0 p-3.5 flex flex-col justify-between gap-4"></aside>
 
-    <div class="flex-1 flex flex-col min-w-0">
-      <div class="md:hidden p-3 s-card border-x-0 border-t-0">
-        <div id="mob-screen-picker"></div>
+    <main id="app-main" class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
+      <div id="phone-shell">
+        <div id="canvas" class="w-full max-w-[1320px] mx-auto fade"></div>
       </div>
-      <main class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
-        <div id="phone-shell">
-          <div id="canvas" class="w-full max-w-[1400px] mx-auto fade"></div>
-        </div>
-      </main>
-    </div>
+    </main>
   </div>
 
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl" style="background:#141619;border:1px solid rgba(255,255,255,0.12);"></div>
@@ -472,50 +456,83 @@
     }
 
     function renderList() {
-      let lastG = '';
-      document.getElementById('side-list').innerHTML = ITEMS.map(i => {
-        const hdr = i.group !== lastG ? `<div class="text-[10px] font-bold s-faint px-2 pt-3 pb-1">${i.group}</div>` : '';
-        lastG = i.group;
-        return hdr + `
-          <button onclick="go('${i.id}')" class="w-full text-right px-3 py-2.5 rounded-xl transition flex flex-col gap-0.5"
-            style="${cur===i.id ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
-            <div class="flex items-center justify-between text-xs gap-2">
-              <span class="truncate">${i.title}</span>
-              <span class="text-[10px] font-mono opacity-75 shrink-0">${i.code}</span>
-            </div>
-            <span class="text-[10px] font-normal opacity-75 truncate">${i.sub}</span>
-          </button>`;
-      }).join('');
-      const mp = document.getElementById('mob-screen-picker');
-      if (mp) {
-        mp.innerHTML = medvoSelect({
-          id: 'studio-mob-screen',
-          value: cur,
-          options: ITEMS.map(i => ({ value: i.id, label: i.code + ' · ' + i.title })),
-          onSelectFn: 'go',
-          title: 'اختار الشاشة',
-        });
+      const strip = document.getElementById('screen-strip');
+      if (strip) {
+        strip.innerHTML = ITEMS.map(i => `
+          <button onclick="go('${i.id}')" class="px-2.5 py-1 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 ${cur===i.id?'s-btn font-bold':'s-card s-soft hover:s-ink'}">
+            <span class="opacity-75 font-mono text-[10px]">${i.code}</span>
+            <span>${i.title}</span>
+          </button>`).join('');
       }
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById('medvo-sidebar');
+      if (!sb) return;
+      if (vp === 'mobile') { sb.classList.add('hidden'); return; }
+      sb.classList.remove('hidden');
+      const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
+      const navMain = [
+        { id: 's09', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
+        { id: 's17', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
+        { id: 's15', label: 'تأكيد المواعيد والغائبين', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's22', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
+        { id: 's23', label: 'السحب المنزلي والأونلاين', badge: homeOrders.filter(h=>h.status!=='done').length, urgent: false },
+      ];
+      sb.innerHTML = `
+        <div class="space-y-4">
+          <!-- Brand + Clinic -->
+          <div class="px-1.5 flex items-center justify-between">
+            <div>
+              ${medvoLogo(22)}
+              <div class="text-[11px] s-faint mt-1">عيادات النور · فرع المعادي</div>
+            </div>
+          </div>
+
+          <!-- Quick Search ⌘K -->
+          <button onclick="toast('البحث السريع (⌘K)')" class="w-full h-9 px-3 rounded-xl s-subtle flex items-center justify-between text-xs s-soft hover:s-ink">
+            <span>بحث سريع...</span>
+            <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded s-card s-faint">⌘K</kbd>
+          </button>
+
+          <!-- Primary Navigation -->
+          <nav class="space-y-1 text-xs">
+            ${navMain.map(n => {
+              const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
+              return `
+                <button onclick="go('${n.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-right"
+                  style="${active ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
+                  <span class="truncate">${n.label}</span>
+                  ${n.badge > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:${n.urgent?'var(--danger-soft)':'var(--bg-subtle)'};color:${n.urgent?'var(--danger)':'var(--ink-soft)'};">${n.badge}</span>` : ''}
+                </button>`;
+            }).join('')}
+          </nav>
+
+          <!-- Quick Actions -->
+          <div class="pt-3 border-t s-border space-y-1.5 text-xs">
+            <button onclick="go('s11')" class="w-full h-9 rounded-xl s-btn font-bold">+ حجز ميعاد</button>
+            <button onclick="go('s19')" class="w-full h-9 rounded-xl s-subtle font-bold s-ink">+ حجز مباشر</button>
+          </div>
+        </div>
+
+        <!-- Bottom Staff Profile -->
+        <div class="pt-3 border-t s-border flex items-center gap-2.5 px-1">
+          <div class="w-9 h-9 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">س</div>
+          <div class="min-w-0 text-xs">
+            <div class="font-bold s-ink truncate">سارة أحمد</div>
+            <div class="text-[11px] s-faint truncate">خدمة العملاء · متاح</div>
+          </div>
+        </div>`;
     }
 
     function appHeader(title, rightHtml = '') {
       const isMob = vp === 'mobile';
-      const navItems = [
-        ['s09', 'شغلي'],
-        ['s17', 'حجوزات اليوم'],
-        ['s15', 'التأكيدات'],
-        ['s22', 'المنسي'],
-        ['s23', 'السحب / أونلاين'],
-      ];
       return `
-        <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b s-border">
-          <div class="flex items-center gap-3 min-w-0">
-            ${medvoLogo(18)}
-            ${!isMob ? `
-              <nav class="flex items-center gap-1 text-xs">
-                ${navItems.map(([id, lbl]) => `
-                  <button onclick="go('${id}')" class="px-2.5 py-1.5 rounded-lg whitespace-nowrap transition ${cur===id?'font-bold s-ink':'s-soft hover:s-ink'}" style="${cur===id?'background:var(--brand-soft);color:var(--brand);':''}">${lbl}</button>`).join('')}
-              </nav>` : `<span class="s-faint">/</span><h1 class="text-sm font-bold s-ink truncate">${title}</h1>`}
+        <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b s-border">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${isMob ? `${medvoLogo(17)}<span class="s-faint">/</span>` : ''}
+            <h1 class="${isMob?'text-sm':'text-lg'} font-bold s-ink truncate">${title}</h1>
           </div>
           <div class="flex items-center gap-2 shrink-0">${rightHtml}</div>
         </div>`;
@@ -539,11 +556,12 @@
 
     function render() {
       renderStudioStates();
+      renderSidebar();
       const shell = document.getElementById('phone-shell');
       const box = document.getElementById('canvas');
       const isMob = vp === 'mobile';
       shell.className = isMob ? 'mobile-frame' : '';
-      box.className = isMob ? 'h-full overflow-y-auto p-3.5 fade' : 'w-full max-w-[1400px] mx-auto fade';
+      box.className = isMob ? 'h-full overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
 
       // ============================================================
       // S09-S10: شغلي (Sequential Agent Focus Queue)
