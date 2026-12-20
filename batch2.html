@@ -152,6 +152,7 @@
           <a href="./index.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 1</a>
           <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 2</a>
           <a href="./batch3.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 3</a>
+          <a href="./batch4.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 4</a>
         </div>
       </div>
 
@@ -215,8 +216,8 @@
     let openMenuDropUp = false;
 
     const ROLES = {
-      owner:     { label: 'صاحب ومدير المركز', name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب ومدير المركز · كل الفروع', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      manager:   { label: 'مدير تشغيل المركز', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير تشغيل المركز · المعادي',   canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      owner:     { label: 'صاحب المركز', name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      manager:   { label: 'مدير المركز', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
       agent:     { label: 'كول سنتر',           name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة',              canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
       reception: { label: 'استقبال',            name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي',         canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
     };

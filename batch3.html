@@ -147,6 +147,7 @@
           <a href="./index.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 1</a>
           <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 2</a>
           <a href="./batch3.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 3</a>
+          <a href="./batch4.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 4</a>
         </div>
       </div>
 
@@ -207,11 +208,11 @@
     let openMenuDropUp = false;
 
     const FACILITY_MAP = {
-      clinic:    { label: 'عيادة خاصة',  name: 'عيادة د. أحمد منصور', ownerTitle: 'صاحب ومدير العيادة',       mgrTitle: 'مدير العيادة',        book: 'حجوزات اليوم',  attend: 'نسبة الحضور' },
-      center:    { label: 'مركز طبي',    name: 'مجمع النور الطبي',    ownerTitle: 'صاحب ومدير المركز',        mgrTitle: 'مدير تشغيل المركز',   book: 'حجوزات اليوم',  attend: 'نسبة الحضور' },
-      hospital:  { label: 'مستشفى',      name: 'مستشفى الشفاء التخصصي', ownerTitle: 'إدارة المستشفى',          mgrTitle: 'مدير تشغيل المستشفى', book: 'حجوزات اليوم',  attend: 'نسبة الحضور' },
-      lab:       { label: 'معمل تحاليل', name: 'معمل الشفاء للتحاليل', ownerTitle: 'صاحب ومدير المعمل',        mgrTitle: 'مدير تشغيل المعمل',   book: 'طلبات اليوم',   attend: 'نسبة إتمام السحب' },
-      radiology: { label: 'مركز أشعة',   name: 'مركز النور للأشعة',   ownerTitle: 'صاحب ومدير مركز الأشعة',   mgrTitle: 'مدير تشغيل الأشعة',   book: 'فحوصات اليوم',  attend: 'نسبة التصوير' },
+      clinic:    { label: 'عيادة خاصة',  name: 'عيادة د. أحمد منصور', ownerTitle: 'صاحب العيادة',     mgrTitle: 'مدير العيادة',     book: 'حجوزات اليوم',  attend: 'نسبة الحضور' },
+      center:    { label: 'مركز طبي',    name: 'مجمع النور الطبي',    ownerTitle: 'صاحب المركز',      mgrTitle: 'مدير المركز',      book: 'حجوزات اليوم',  attend: 'نسبة الحضور' },
+      hospital:  { label: 'مستشفى',      name: 'مستشفى الشفاء التخصصي', ownerTitle: 'صاحب المستشفى',   mgrTitle: 'مدير المستشفى',    book: 'حجوزات اليوم',  attend: 'نسبة الحضور' },
+      lab:       { label: 'معمل تحاليل', name: 'معمل الشفاء للتحاليل', ownerTitle: 'صاحب المعمل',      mgrTitle: 'مدير المعمل',      book: 'طلبات اليوم',   attend: 'نسبة إتمام السحب' },
+      radiology: { label: 'مركز أشعة',   name: 'مركز النور للأشعة',   ownerTitle: 'صاحب مركز الأشعة', mgrTitle: 'مدير مركز الأشعة', book: 'فحوصات اليوم',  attend: 'نسبة التصوير' },
     };
 
     // S24-S25 State

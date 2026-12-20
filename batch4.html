@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDVO UI/UX: الدفعة 4 (ملف المنشأة بالمخ الواحد + الفريق والصلاحيات)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+
+    :root, [data-theme="light"] {
+      --bg-app: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFEEE8;
+      --bg-hover: #F4F3EE;
+      --bg-input: #F7F6F2;
+      --border-hair: rgba(25, 38, 30, 0.085);
+      --border-strong: rgba(25, 38, 30, 0.16);
+      --ink: #111D17;
+      --ink-soft: #526159;
+      --ink-faint: #84928B;
+      --brand: #113B27;
+      --brand-hover: #0D2F1F;
+      --brand-deep: #092216;
+      --brand-soft: #EBF2EE;
+      --positive: #156B45;
+      --positive-soft: #E8F4EE;
+      --danger: #B83A3A;
+      --danger-soft: #FBECEC;
+      --warn: #A36818;
+      --warn-soft: #FBF3E4;
+      --shadow-sm: 0 1px 2px rgba(17, 29, 23, 0.03), 0 8px 24px -10px rgba(17, 29, 23, 0.06);
+      --glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(17, 59, 39, 0.07) 0%, transparent 72%);
+    }
+    [data-theme="dark"] {
+      --bg-app: #17191C;
+      --bg-surface: #1F2227;
+      --bg-subtle: #282C33;
+      --bg-hover: #30353D;
+      --bg-input: #242830;
+      --border-hair: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --ink: #F3F4F6;
+      --ink-soft: #B4BAC5;
+      --ink-faint: #848C99;
+      --brand: #238659;
+      --brand-hover: #2A9B67;
+      --brand-deep: #113B27;
+      --brand-soft: rgba(35, 134, 89, 0.22);
+      --positive: #34D399;
+      --positive-soft: rgba(52, 211, 153, 0.15);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --shadow-sm: 0 1px 0 rgba(255,255,255,0.05) inset, 0 14px 32px -12px rgba(0,0,0,0.42);
+      --glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 72%);
+    }
+
+    * { box-sizing: border-box; }
+    body { font-family: 'ThmanyahSans', 'Segoe UI', Tahoma, sans-serif; background: var(--bg-app); color: var(--ink); margin: 0; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .s-card { background: var(--bg-surface); border: 1px solid var(--border-hair); box-shadow: var(--shadow-sm); }
+    .s-subtle { background: var(--bg-subtle); }
+    .s-border { border-color: var(--border-hair); }
+    .s-ink { color: var(--ink); }
+    .s-soft { color: var(--ink-soft); }
+    .s-faint { color: var(--ink-faint); }
+    .s-btn { background: var(--brand); color: #fff; transition: 150ms ease; }
+    .s-btn:hover { background: var(--brand-hover); }
+    .s-grad { background: linear-gradient(145deg, var(--brand-deep) 0%, var(--brand-hover) 48%, var(--brand) 100%); }
+    .s-input { background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--ink); transition: 150ms ease; }
+    .s-input:focus, .s-input:focus-within { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    input:-webkit-autofill { -webkit-box-shadow: 0 0 0px 1000px var(--bg-input) inset !important; -webkit-text-fill-color: var(--ink) !important; }
+
+    .mobile-frame {
+      position: relative; transform: translateZ(0); max-width: 392px; height: 760px; margin: 8px auto;
+      border-radius: 38px; border: 8px solid #1E2024; box-shadow: 0 28px 70px -16px rgba(0,0,0,0.34); overflow: hidden; background: var(--bg-app);
+    }
+    .fade { animation: fade 150ms ease-out; }
+    @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .mv-select-wrap { position: relative; }
+    .mv-select-trigger {
+      width: 100%; height: 42px; padding: 0 12px; border-radius: 12px;
+      background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 150ms ease;
+    }
+    .mv-select-trigger:hover { border-color: var(--brand); }
+    .mv-select-trigger.is-open { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .mv-select-chev { transition: transform 160ms ease; color: var(--ink-faint); flex-shrink: 0; }
+    .mv-select-trigger.is-open .mv-select-chev { transform: rotate(180deg); color: var(--brand); }
+    .mv-select-menu {
+      position: absolute; top: calc(100% + 6px); inset-inline-start: 0; min-width: 100%; width: max-content; max-width: 280px; max-height: 230px; overflow-y: auto;
+      background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 14px;
+      box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.08);
+      padding: 5px; z-index: 80; animation: fade 130ms ease-out;
+    }
+    .mv-select-menu.drop-up { top: auto; bottom: calc(100% + 6px); }
+    .mv-sheet-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.52); z-index: 95;
+      display: flex; align-items: flex-end; justify-content: center; animation: fade 140ms ease-out;
+    }
+    .mv-sheet {
+      width: 100%; max-height: 72%; overflow-y: auto; background: var(--bg-surface); border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0; padding: 12px 14px 20px; box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.28);
+    }
+    .mv-select-opt {
+      width: 100%; padding: 9px 11px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px; font-weight: 500; color: var(--ink); text-align: start; cursor: pointer; transition: 120ms ease;
+    }
+    .mv-select-opt:hover { background: var(--bg-hover); }
+    .mv-select-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- STUDIO BAR (Always Light) -->
+  <header class="sticky top-0 z-50 s-card border-x-0 border-t-0">
+    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 border-b s-border">
+      <div class="flex items-center gap-2.5">
+        <span class="text-[11px] font-bold s-soft">معاينة التصميم</span>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-[11px]">
+          <a href="./index.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 1</a>
+          <a href="./batch2.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 2</a>
+          <a href="./batch3.html" class="px-2.5 py-1 rounded-lg font-medium s-soft hover:s-ink whitespace-nowrap">الدفعة 3</a>
+          <a href="./batch4.html" class="px-2.5 py-1 rounded-lg font-bold s-btn whitespace-nowrap">الدفعة 4</a>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="studio-facility" class="w-36"></div>
+        <div id="studio-role" class="w-40"></div>
+        <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl s-subtle text-[11px]">
+          <span class="s-soft font-bold">اللون:</span>
+          <button id="sh-0" onclick="setShade(0,'#113B27','#0D2F1F','#092216','#EBF2EE','rgba(35,134,89,0.22)')" class="w-5 h-5 rounded-full transition" style="background:#113B27;border:1.5px solid rgba(255,255,255,0.7);box-shadow:0 0 0 2px #fff,0 0 0 4px #113B27;" title="#113B27"></button>
+          <button id="sh-1" onclick="setShade(1,'#1F4A37','#173B2B','#0F291E','#ECF3EF','rgba(31,74,55,0.28)')" class="w-5 h-5 rounded-full transition" style="background:#1F4A37;border:1.5px solid rgba(255,255,255,0.7);" title="#1F4A37"></button>
+          <button id="sh-2" onclick="setShade(2,'#2F4538','#24362B','#19261E','#EEF2EE','rgba(47,69,56,0.32)')" class="w-5 h-5 rounded-full transition" style="background:#2F4538;border:1.5px solid rgba(255,255,255,0.7);" title="#2F4538"></button>
+        </div>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-xs">
+          <button onclick="setVP('desktop')" id="vp-d" class="px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap">كمبيوتر</button>
+          <button onclick="setVP('mobile')" id="vp-m" class="px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap">موبايل (390px)</button>
+        </div>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-xs">
+          <button onclick="setTheme('light')" id="th-l" class="px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap">☀️ فاتح</button>
+          <button onclick="setTheme('dark')" id="th-d" class="px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap">🌙 غامق</button>
+        </div>
+      </div>
+    </div>
+    <div id="screen-strip" class="px-4 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px]" style="background:var(--bg-app);"></div>
+  </header>
+
+  <!-- REAL MEDVO APP SHELL (Scoped Dark Mode Target) -->
+  <div id="app-shell" class="flex-1 flex min-h-[calc(100vh-92px)] relative" style="background:var(--bg-app);color:var(--ink);">
+    <aside id="medvo-sidebar" class="w-60 shrink-0 s-card border-y-0 border-l border-r-0 p-3.5 flex flex-col justify-between gap-4"></aside>
+    <main class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
+      <div id="phone-shell">
+        <div id="mob-status-bar"></div>
+        <div id="canvas" class="w-full max-w-[1320px] mx-auto fade"></div>
+        <div id="mob-bottom-bar"></div>
+        <div id="overlay-root"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl" style="background:#141619;border:1px solid rgba(255,255,255,0.12);"></div>
+
+  <script>
+    const ITEMS = [
+      { id: 's32', code: 'S32–S33', title: 'ملف المنشأة والفروع' },
+      { id: 's34', code: 'S34–S36', title: 'الخدمات والأطباء' },
+      { id: 's37', code: 'S37–S38', title: 'المساعد الذكي وتجربة الشات' },
+      { id: 's39', code: 'S39–S39b', title: 'القنوات (واتساب وفيسبوك)' },
+      { id: 's40', code: 'S40–S42', title: 'الفريق والصلاحيات + التسليم' },
+      { id: 's43', code: 'S43–S44', title: 'توزيع الحالات وسجل التعديلات' },
+    ];
+
+    let cur = 's32';
+    let vp = 'desktop';
+    let appTheme = 'light';
+    let facilityType = 'center';
+    let role = 'owner'; // owner | manager
+    let openMenuId = null;
+    let openMenuDropUp = false;
+
+    const FACILITY_MAP = {
+      clinic:    { label: 'عيادة خاصة',  name: 'عيادة د. أحمد منصور', ownerTitle: 'صاحب العيادة',     mgrTitle: 'مدير العيادة',     hasDept: false, hasDoctor: false, hasPrep: false, srvTitle: 'الخدمات والأسعار' },
+      center:    { label: 'مركز طبي',    name: 'مجمع النور الطبي',    ownerTitle: 'صاحب المركز',      mgrTitle: 'مدير المركز',      hasDept: true,  hasDoctor: true,  hasPrep: false, srvTitle: 'الأقسام والخدمات والأطباء' },
+      hospital:  { label: 'مستشفى',      name: 'مستشفى الشفاء التخصصي', ownerTitle: 'صاحب المستشفى',   mgrTitle: 'مدير المستشفى',    hasDept: true,  hasDoctor: true,  hasPrep: false, srvTitle: 'الأقسام والعيادات والأطباء' },
+      lab:       { label: 'معمل تحاليل', name: 'معمل الشفاء للتحاليل', ownerTitle: 'صاحب المعمل',      mgrTitle: 'مدير المعمل',      hasDept: false, hasDoctor: false, hasPrep: true,  srvTitle: 'التحاليل والباقات' },
+      radiology: { label: 'مركز أشعة',   name: 'مركز النور للأشعة',   ownerTitle: 'صاحب مركز الأشعة', mgrTitle: 'مدير مركز الأشعة', hasDept: false, hasDoctor: false, hasPrep: true,  srvTitle: 'فحوصات الأشعة والأسعار' },
+    };
+
+    // S32-S33 Branches & Hours
+    let branches = [
+      { id: 1, name: 'فرع المعادي', address: 'شارع ٩، بجوار مترو المعادي', mode: 'مواعيد محددة', hours: 'السبت إلى الخميس · 10:00 ص - 10:00 م', active: true, staffCount: 3 },
+      { id: 2, name: 'فرع مدينة نصر', address: 'عباس العقاد، برج النور', mode: 'أسبقية الحضور', hours: 'السبت إلى الخميس · 12:00 م - 10:00 م', active: true, staffCount: 2 },
+    ];
+    let showAddBranch = false;
+
+    // S34-S36 Services
+    let srvList = [
+      { id: 1, name: 'كشف عظام', dept: 'العظام', doctor: 'د. طارق منصور', type: 'في المركز', price: 450, prep: '' },
+      { id: 2, name: 'جلسة جلدية ديرما بن', dept: 'الجلدية', doctor: 'د. سارة علي', type: 'في المركز', price: 600, prep: '' },
+      { id: 3, name: 'استشارة فيديو أونلاين', dept: 'الباطنة', doctor: 'د. محمد عبد الله', type: 'أونلاين', price: 350, prep: '' },
+    ];
+    let showAddSrv = false;
+    let newSrvDept = 'العظام';
+    const DEPT_OPTS = ['العظام', 'الجلدية', 'الأسنان', 'الباطنة', 'الأطفال', 'أخرى'].map(d => ({ value: d, label: d }));
+
+    // S37-S38 AI Identity, FAQs & Live Test Chat
+    let aiEnabled = true;
+    let aiTone = 'eg';
+    let faqs = [
+      { q: 'هل متاح الدفع بإنستاباي أو فيزا؟', a: 'أيوه يا فندم، متاح كاش وفيزا وإنستاباي في كل الفروع.' },
+      { q: 'هل فيه جراج للعربيات؟', a: 'متاح جراج أسفل البرج في فرع المعادي.' },
+    ];
+    let showAddFaq = false;
+    let testMsgs = [
+      { from: 'user', text: 'السلام عليكم، بكام كشف العظام في المعادي؟' },
+      { from: 'ai', text: 'وعليكم السلام يا فندم، كشف العظام مع د. طارق منصور في فرع المعادي بـ ٤٥٠ ج.م. تحب نحجزلك النهارده ولا بكرة؟' },
+    ];
+
+    // S39 Channels
+    let waConnected = true;
+    let fbConnected = true;
+    let igConnected = false;
+
+    // S40-S42 Team & Safe Deactivation Handover
+    let team = [
+      { id: 1, name: 'أ. كريم طارق', role: 'مدير', scope: 'كل الفروع', phone: '01001122334', openCases: 0, active: true },
+      { id: 2, name: 'سارة أحمد', role: 'كول سنتر', scope: 'فرع المعادي', phone: '01028451920', openCases: 6, active: true },
+      { id: 3, name: 'ندى محسن', role: 'كول سنتر', scope: 'فرع مدينة نصر', phone: '01149023118', openCases: 4, active: true },
+      { id: 4, name: 'مريم عادل', role: 'استقبال', scope: 'فرع المعادي', phone: '01287765120', openCases: 0, active: true },
+    ];
+    let staffDrawerId = null;
+    let showInviteModal = false;
+    let invRole = 'كول سنتر';
+    let invScope = 'فرع المعادي';
+    let handoverStaffId = null;
+    let handoverTarget = 'ندى محسن';
+
+    // S43-S44 Distribution & Audit Log
+    let distMode = 'round_robin'; // round_robin | shared_queue
+    let auditFilter = 'all';
+    const auditLogs = [
+      { type: 'attendance', actor: 'أ. كريم طارق', action: 'تصحيح حالة حضور دينا سمير من «لم يحضر» إلى «حضر»', time: 'اليوم · 02:15 م' },
+      { type: 'lock', actor: 'د. أحمد الشريف', action: 'سحب قفل حالة محمود عبد الرحمن من سارة أحمد', time: 'اليوم · 01:40 م' },
+      { type: 'settings', actor: 'د. أحمد الشريف', action: 'تعديل سعر كشف العظام من 400 إلى 450 ج.م', time: 'أمس · 09:10 م' },
+      { type: 'team', actor: 'د. أحمد الشريف', action: 'إضافة مريم عادل بصلاحية «استقبال · فرع المعادي»', time: 'أمس · 11:00 ص' },
+    ];
+
+    const FAC_OPTS = Object.entries(FACILITY_MAP).map(([k, v]) => ({ value: k, label: v.label }));
+    const INV_ROLE_OPTS = [
+      { value: 'مدير', label: 'مدير', sub: 'إدارة ومتابعة بدون الماليات' },
+      { value: 'كول سنتر', label: 'كول سنتر', sub: 'شغلي والتأكيدات فقط' },
+      { value: 'استقبال', label: 'استقبال', sub: 'حجوزات اليوم والحضور فقط' },
+    ];
+    const SCOPE_OPTS = [
+      { value: 'كل الفروع', label: 'كل الفروع' },
+      { value: 'فرع المعادي', label: 'فرع المعادي فقط' },
+      { value: 'فرع مدينة نصر', label: 'فرع مدينة نصر فقط' },
+    ];
+    const HANDOVER_OPTS = [
+      { value: 'ندى محسن', label: 'ندى محسن (٤ حالات مفتوحة)' },
+      { value: 'توزيع تلقائي', label: 'توزيع تلقائي بالتساوي على الفريق' },
+    ];
+
+    const ICONS = {
+      grid: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>`,
+      building: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01"/></svg>`,
+      list: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>`,
+      spark: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>`,
+      link: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+      users: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      shield: `<svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+    };
+
+    function medvoLogo(h = 21) {
+      return `<span class="inline-flex items-center" style="color:var(--ink);" dir="ltr">
+        <svg height="${h}" viewBox="0 0 224 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MEDVO">
+          <g stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 56 V34 A9.5 10 0 0 1 31 34 V56 M31 34 A9.5 10 0 0 1 50 34 V56"/>
+            <path d="M84 24 H65 V56 H84 M65 40 H80"/>
+            <path d="M98 24 H109 C119.5 24 125 30.5 125 40 C125 49.5 119.5 56 109 56 H98 Z"/>
+            <path d="M135 24 L149 56 L163 24"/>
+            <path d="M185 24 C195.5 24 200.5 30.5 200.5 40 C200.5 49.5 195.5 56 185 56 C174.5 56 169.5 49.5 169.5 40 C169.5 30.5 174.5 24 185 24 Z"/>
+          </g>
+          <g stroke="var(--brand)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M203 7 L215 7.5 L214.5 19.5"/>
+            <path d="M196 14 L208 14.5 L207.5 26.5"/>
+          </g>
+        </svg>
+      </span>`;
+    }
+
+    function medvoSelect({ id, value, options, onSelectFn, title = 'اختر من القائمة' }) {
+      const selected = options.find(o => o.value === value) || options[0];
+      const isOpen = openMenuId === id;
+      const isMob = vp === 'mobile' && !id.startsWith('st-');
+      const optsHtml = options.map(o => `
+        <button type="button" onclick="${onSelectFn}('${o.value.replace(/'/g,"\\'")}');openMenuId=null;render()" class="mv-select-opt ${o.value === value ? 'is-selected' : ''}">
+          <div><div>${o.label}</div>${o.sub ? `<div class="text-[10px] opacity-70 font-normal">${o.sub}</div>` : ''}</div>
+          ${o.value === value ? '<span class="text-xs font-black">✓</span>' : ''}
+        </button>`).join('');
+      return `
+        <div class="mv-select-wrap" onclick="event.stopPropagation()">
+          <button type="button" onclick="toggleSelect('${id}', this)" class="mv-select-trigger ${isOpen ? 'is-open' : ''}">
+            <span class="truncate">${selected.label}</span>
+            <svg class="mv-select-chev w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          ${isOpen && !isMob ? `<div class="mv-select-menu ${openMenuDropUp ? 'drop-up' : ''}" dir="rtl">${optsHtml}</div>` : ''}
+          ${isOpen && isMob ? `
+            <div class="mv-sheet-overlay" onclick="openMenuId=null;render()">
+              <div class="mv-sheet" dir="rtl" onclick="event.stopPropagation()">
+                <div class="w-10 h-1 rounded-full mx-auto mb-3" style="background:var(--border-strong);"></div>
+                <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b s-border">
+                  <span class="text-xs font-bold s-ink">${title}</span>
+                  <button type="button" onclick="openMenuId=null;render()" class="text-xs s-faint font-bold">إغلاق</button>
+                </div>
+                <div class="space-y-1">${optsHtml}</div>
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+    function toggleSelect(id, el) {
+      if (openMenuId === id) { openMenuId = null; render(); return; }
+      openMenuId = id;
+      if (el) { openMenuDropUp = (window.innerHeight - el.getBoundingClientRect().bottom) < 240; }
+      render();
+    }
+    document.addEventListener('click', () => { if (openMenuId) { openMenuId = null; render(); } });
+
+    function renderStudioControls() {
+      const f = FACILITY_MAP[facilityType];
+      document.getElementById('studio-facility').innerHTML = medvoSelect({ id: 'st-fac', value: facilityType, options: FAC_OPTS, onSelectFn: 'setFacility', title: 'نوع المنشأة' });
+      document.getElementById('studio-role').innerHTML = medvoSelect({
+        id: 'st-role', value: role,
+        options: [{ value: 'owner', label: f.ownerTitle }, { value: 'manager', label: f.mgrTitle }],
+        onSelectFn: 'setRole', title: 'الصلاحية'
+      });
+      document.getElementById('screen-strip').innerHTML = ITEMS.map(i => `
+        <button onclick="go('${i.id}')" class="px-2.5 py-1 rounded-lg whitespace-nowrap transition flex items-center gap-1.5 ${cur===i.id?'s-btn font-bold':'s-card s-soft hover:s-ink'}">
+          <span class="opacity-75 font-mono text-[10px]">${i.code}</span>
+          <span>${i.title}</span>
+        </button>`).join('');
+    }
+
+    function renderSidebar() {
+      const sb = document.getElementById('medvo-sidebar');
+      if (vp === 'mobile') { sb.classList.add('hidden'); return; }
+      sb.classList.remove('hidden');
+      const f = FACILITY_MAP[facilityType];
+      const rName = role === 'owner' ? 'د. أحمد الشريف' : 'أ. كريم طارق';
+      const rLabel = role === 'owner' ? f.ownerTitle : f.mgrTitle;
+      const brainNav = [
+        { id: 's32', icon: 'building', label: 'الهوية والفروع' },
+        { id: 's34', icon: 'list', label: f.srvTitle.split(' ')[0] + ' والأسعار' },
+        { id: 's37', icon: 'spark', label: 'المساعد الذكي' },
+        { id: 's39', icon: 'link', label: 'القنوات والربط' },
+      ];
+      const teamNav = [
+        { id: 's40', icon: 'users', label: 'الفريق والصلاحيات' },
+        { id: 's43', icon: 'shield', label: 'التوزيع وسجل التعديلات' },
+      ];
+      sb.innerHTML = `
+        <div class="space-y-4">
+          <div class="px-1">${medvoLogo(21)}</div>
+          <div class="p-2.5 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold s-ink truncate">${f.name}</div>
+              <div class="text-[10.5px] s-faint truncate">${role==='owner'?'كل الفروع':'فرع المعادي'}</div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <a href="./batch3.html" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-[12.5px] s-soft hover:s-ink">${ICONS.grid}<span>الشغل النهارده</span></a>
+          </div>
+
+          <div class="space-y-1 pt-2 border-t s-border">
+            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">ملف المنشأة (المخ الواحد)</div>
+            <nav class="space-y-0.5 text-[12.5px]">
+              ${brainNav.map(n => `
+                <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 transition text-right"
+                  style="${cur===n.id?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+                  ${cur===n.id?`<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>`:''}
+                  ${ICONS[n.icon]}<span class="truncate">${n.label}</span>
+                </button>`).join('')}
+            </nav>
+          </div>
+
+          <div class="space-y-1 pt-2 border-t s-border">
+            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الفريق والرقابة</div>
+            <nav class="space-y-0.5 text-[12.5px]">
+              ${teamNav.map(n => `
+                <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 transition text-right"
+                  style="${cur===n.id?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
+                  ${cur===n.id?`<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>`:''}
+                  ${ICONS[n.icon]}<span class="truncate">${n.label}</span>
+                </button>`).join('')}
+            </nav>
+          </div>
+        </div>
+
+        <a href="./index.html" class="p-2 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+          <div class="w-8 h-8 rounded-xl s-grad text-white font-bold text-xs flex items-center justify-center shrink-0">${rName[0]}</div>
+          <div class="min-w-0 text-xs">
+            <div class="font-bold s-ink truncate">${rName}</div>
+            <div class="text-[10px] s-faint truncate">${rLabel}</div>
+          </div>
+        </a>`;
+    }
+
+    function renderMobileChrome() {
+      const topBar = document.getElementById('mob-status-bar');
+      const botBar = document.getElementById('mob-bottom-bar');
+      if (vp !== 'mobile') { topBar.innerHTML = ''; botBar.innerHTML = ''; return; }
+      topBar.innerHTML = `
+        <div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold s-ink shrink-0" dir="ltr" style="background:var(--bg-app);">
+          <span class="tabular-nums">9:41</span>
+          <div class="w-20 h-4 rounded-full bg-black/85"></div>
+          <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
+        </div>`;
+      const tabs = [['s32','building','الفروع'],['s34','list','الخدمات'],['s37','spark','AI'],['s39','link','القنوات'],['s40','users','الفريق']];
+      botBar.innerHTML = `
+        <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-5 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
+          ${tabs.map(([id, ic, lbl]) => {
+            const active = cur === id || (id === 's40' && cur === 's43');
+            return `<button onclick="go('${id}')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 whitespace-nowrap ${active?'font-bold':'s-soft'}" style="${active?'background:var(--brand-soft);color:var(--brand);':''}">${ICONS[ic]}<span>${lbl}</span></button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderOverlays() {
+      const root = document.getElementById('overlay-root');
+      let html = '';
+
+      // S41: Staff Slide-Over Drawer
+      if (staffDrawerId) {
+        const m = team.find(x => x.id === staffDrawerId);
+        if (m) {
+          html += `
+            <div class="fixed inset-0 z-[90] flex justify-end" style="background:rgba(0,0,0,0.48);" onclick="staffDrawerId=null;render()">
+              <div class="w-full ${vp==='mobile'?'max-w-full':'max-w-md'} h-full s-card border-y-0 border-l-0 p-5 overflow-y-auto space-y-4 text-xs" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between pb-3 border-b s-border">
+                  <div><div class="text-base font-bold s-ink">${m.name}</div><div class="s-faint tabular-nums" dir="ltr">${m.phone}</div></div>
+                  <button onclick="staffDrawerId=null;render()" class="w-8 h-8 rounded-xl s-subtle font-bold s-soft">✕</button>
+                </div>
+                <div class="space-y-3">
+                  <div><label class="font-bold block mb-1">الصلاحية</label>${medvoSelect({ id: 'ed-role', value: m.role, options: INV_ROLE_OPTS, onSelectFn: 'updateStaffRole', title: 'اختار الصلاحية' })}</div>
+                  <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'ed-scope', value: m.scope, options: SCOPE_OPTS, onSelectFn: 'updateStaffScope', title: 'اختار نطاق الفروع' })}</div>
+                </div>
+                <div class="p-3 rounded-2xl s-subtle flex items-center justify-between">
+                  <span class="s-soft">حالات مفتوحة حالياً</span>
+                  <span class="font-bold tabular-nums s-ink">${m.openCases} حالات</span>
+                </div>
+                <div class="pt-3 border-t s-border space-y-2">
+                  <button onclick="toast('تم إرسال رابط تعيين كلمة مرور جديدة ✓')" class="w-full h-10 rounded-xl s-subtle font-bold s-ink">إعادة تعيين كلمة المرور</button>
+                  <button onclick="triggerDeactivate(${m.id})" class="w-full h-10 rounded-xl font-bold" style="background:var(--danger-soft);color:var(--danger);">${m.active?'إيقاف الحساب':'إعادة تفعيل الحساب'}</button>
+                </div>
+              </div>
+            </div>`;
+        }
+      }
+
+      // S42: Safe Deactivation Handover Modal (409 Guard)
+      if (handoverStaffId) {
+        const m = team.find(x => x.id === handoverStaffId);
+        if (m) {
+          html += `
+            <div class="fixed inset-0 z-[96] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.52);" onclick="handoverStaffId=null;render()">
+              <div class="w-full max-w-md s-card rounded-3xl p-5 space-y-4 text-xs" onclick="event.stopPropagation()">
+                <div class="space-y-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full font-bold" style="background:var(--warn-soft);color:var(--warn);">تسليم الحالات مطلوب قبل الإيقاف</span>
+                  <div class="text-base font-bold s-ink">«${m.name}» عندها ${m.openCases} حالات مفتوحة</div>
+                </div>
+                <div>
+                  <label class="font-bold block mb-1">نقل الحالات المفتوحة إلى:</label>
+                  ${medvoSelect({ id: 'ho-target', value: handoverTarget, options: HANDOVER_OPTS, onSelectFn: 'setHandoverTarget', title: 'اختار المستلم' })}
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button onclick="handoverStaffId=null;render()" class="h-10 px-4 rounded-xl s-subtle font-bold s-soft">إلغاء</button>
+                  <button onclick="confirmHandoverDeactivate(${m.id})" class="h-10 px-5 rounded-xl font-bold text-white" style="background:var(--danger);">نقل الحالات وإيقاف الحساب</button>
+                </div>
+              </div>
+            </div>`;
+        }
+      }
+
+      // Invite Staff Modal
+      if (showInviteModal) {
+        html += `
+          <div class="fixed inset-0 z-[95] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.5);" onclick="showInviteModal=false;render()">
+            <div class="w-full max-w-md s-card rounded-3xl p-5 space-y-3.5 text-xs" onclick="event.stopPropagation()">
+              <div class="flex items-center justify-between"><span class="text-sm font-bold s-ink">إضافة عضو جديد للفريق</span><button onclick="showInviteModal=false;render()" class="s-faint font-bold">✕</button></div>
+              <div><label class="font-bold block mb-1">الاسم الكامل *</label><input id="inv-name" placeholder="مثلاً: يوسف طارق" class="w-full h-11 px-3 rounded-xl s-input"/></div>
+              <div><label class="font-bold block mb-1">رقم الموبايل *</label><input id="inv-phone" dir="ltr" placeholder="01012345678" class="w-full h-11 px-3 rounded-xl s-input tabular-nums"/></div>
+              <div><label class="font-bold block mb-1">الصلاحية</label>${medvoSelect({ id: 'inv-r', value: invRole, options: INV_ROLE_OPTS, onSelectFn: 'setInvRole', title: 'الصلاحية' })}</div>
+              <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'inv-s', value: invScope, options: SCOPE_OPTS, onSelectFn: 'setInvScope', title: 'نطاق الفروع' })}</div>
+              <button onclick="saveInvite()" class="w-full h-11 rounded-xl s-btn font-bold">إرسال الدعوة ✓</button>
+            </div>
+          </div>`;
+      }
+
+      root.innerHTML = html;
+    }
+
+    function render() {
+      renderStudioControls();
+      renderSidebar();
+      renderMobileChrome();
+      const shell = document.getElementById('phone-shell');
+      const box = document.getElementById('canvas');
+      const isMob = vp === 'mobile';
+      shell.className = isMob ? 'mobile-frame flex flex-col' : '';
+      box.className = isMob ? 'flex-1 overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
+      const f = FACILITY_MAP[facilityType];
+
+      // S32-S33: الهوية والفروع
+      if (cur === 's32') {
+        box.innerHTML = `
+          <div class="max-w-4xl space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">الهوية والفروع</h1>
+              <button onclick="showAddBranch=!showAddBranch;render()" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">+ إضافة فرع</button>
+            </div>
+
+            <div class="s-card rounded-2xl p-4 sm:p-5 grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-3">
+              <div><label class="font-bold block mb-1">اسم المنشأة</label><input value="${f.name}" class="w-full h-10 px-3 rounded-xl s-input"/></div>
+              <div><label class="font-bold block mb-1">نوع المنشأة</label><input value="${f.label}" disabled class="w-full h-10 px-3 rounded-xl s-input opacity-70"/></div>
+              <div><label class="font-bold block mb-1">العملة والمنطقة الزمنية</label><input value="جنيه مصري (EGP) · القاهرة" disabled class="w-full h-10 px-3 rounded-xl s-input opacity-70"/></div>
+            </div>
+
+            ${showAddBranch ? `
+              <div class="s-card rounded-2xl p-4 space-y-3" style="border-color:var(--brand);">
+                <div class="font-bold s-ink">فرع جديد</div>
+                <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2.5">
+                  <input id="nb-name" placeholder="اسم الفرع (مثلاً: فرع التجمع الخامس)" class="h-10 px-3 rounded-xl s-input"/>
+                  <input id="nb-addr" placeholder="العنوان التفصيلي" class="h-10 px-3 rounded-xl s-input"/>
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="showAddBranch=false;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft">إلغاء</button>
+                  <button onclick="addNewBranch()" class="h-9 px-4 rounded-xl s-btn font-bold">حفظ الفرع ✓</button>
+                </div>
+              </div>` : ''}
+
+            <div class="space-y-2.5">
+              ${branches.map(b => `
+                <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 ${b.active?'':'opacity-65'}">
+                  <div class="space-y-0.5">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-sm s-ink">${b.name}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${b.active?'var(--positive-soft)':'var(--warn-soft)'};color:${b.active?'var(--positive)':'var(--warn)'};">${b.active?'شغال':'متوقف مؤقتاً'}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full s-subtle s-soft">${b.mode}</span>
+                    </div>
+                    <div class="s-soft">${b.address}</div>
+                    <div class="s-faint">${b.hours} · ${b.staffCount} موظفين</div>
+                  </div>
+                  <button onclick="toggleBranchActive(${b.id})" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap ${b.active?'s-subtle s-ink':'s-btn'}">${b.active?'إيقاف مؤقت':'تشغيل الفرع'}</button>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // S34-S36: الخدمات والأطباء (Context-Aware)
+      else if (cur === 's34') {
+        box.innerHTML = `
+          <div class="max-w-4xl space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">${f.srvTitle}</h1>
+              <button onclick="showAddSrv=!showAddSrv;render()" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">${showAddSrv?'إغلاق':'+ إضافة'}</button>
+            </div>
+
+            ${showAddSrv ? `
+              <div class="s-card rounded-2xl p-4 space-y-3" style="border-color:var(--brand);">
+                <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2.5">
+                  <input id="ns-name" placeholder="الاسم *" class="h-10 px-3 rounded-xl s-input"/>
+                  <input id="ns-price" type="number" placeholder="السعر (ج.م) *" class="h-10 px-3 rounded-xl s-input tabular-nums"/>
+                  ${f.hasDept ? medvoSelect({ id: 'ns-dept', value: newSrvDept, options: DEPT_OPTS, onSelectFn: 'setNewSrvDept', title: 'اختار القسم' }) : ''}
+                  ${f.hasDoctor ? `<input id="ns-doc" placeholder="اسم الدكتور" class="h-10 px-3 rounded-xl s-input"/>` : ''}
+                  ${f.hasPrep ? `<input id="ns-prep" placeholder="تعليمات التحضير (مثلاً: صيام ٨ ساعات)" class="h-10 px-3 rounded-xl s-input"/>` : ''}
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="showAddSrv=false;render()" class="h-9 px-4 rounded-xl s-subtle font-bold s-soft">إلغاء</button>
+                  <button onclick="saveSrv()" class="h-9 px-5 rounded-xl s-btn font-bold">حفظ ✓</button>
+                </div>
+              </div>` : ''}
+
+            <div class="s-card rounded-2xl divide-y s-border">
+              ${srvList.map(s => `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-sm s-ink flex flex-wrap items-center gap-1.5">
+                      <span>${s.name}</span>
+                      ${f.hasDept ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${s.dept}</span>` : ''}
+                      <span class="text-[10px] px-2 py-0.5 rounded-full s-subtle s-soft">${s.type}</span>
+                    </div>
+                    ${f.hasDoctor && s.doctor ? `<div class="s-faint mt-0.5">${s.doctor}</div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2.5 shrink-0">
+                    <span class="font-bold tabular-nums s-ink">${s.price.toLocaleString('en-US')} ج.م</span>
+                    <button onclick="srvList=srvList.filter(x=>x.id!==${s.id});render()" class="w-7 h-7 rounded-lg s-subtle s-faint hover:text-red-500">✕</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // S37-S38: المساعد الذكي + الأسئلة الشائعة + تجربة الشات
+      else if (cur === 's37') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 ${isMob?'':'lg:grid-cols-2'} gap-4 text-xs">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">المساعد الذكي (AI)</h1>
+                <button onclick="aiEnabled=!aiEnabled;render();toast(aiEnabled?'تم تشغيل المساعد الذكي ✓':'تم إيقاف الرد التلقائي مؤقتاً')" class="px-3 py-1.5 rounded-xl font-bold" style="background:${aiEnabled?'var(--positive-soft)':'var(--warn-soft)'};color:${aiEnabled?'var(--positive)':'var(--warn)'};">${aiEnabled?'شغال ✓':'متوقف'}</button>
+              </div>
+
+              <div class="s-card rounded-2xl p-4 space-y-2.5">
+                <div class="font-bold s-ink">أسلوب الكلام</div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${[['eg','مصري ودود'],['gulf','خليجي رسمي'],['calm','طبي مختصر']].map(([k,l]) => `
+                    <button onclick="aiTone='${k}';render()" class="py-2.5 px-2 rounded-xl border font-bold transition" style="${aiTone===k?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink-soft);'}">${l}</button>`).join('')}
+                </div>
+              </div>
+
+              <div class="s-card rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold s-ink">الأسئلة الشائعة (${faqs.length})</span>
+                  <button onclick="showAddFaq=!showAddFaq;render()" class="font-bold" style="color:var(--brand);">+ إضافة سؤال</button>
+                </div>
+                ${showAddFaq ? `
+                  <div class="p-3 rounded-xl border space-y-2" style="background:var(--bg-app);border-color:var(--brand);">
+                    <input id="fq-q" placeholder="السؤال" class="w-full h-9 px-3 rounded-lg s-input"/>
+                    <input id="fq-a" placeholder="الإجابة" class="w-full h-9 px-3 rounded-lg s-input"/>
+                    <div class="flex justify-end gap-2"><button onclick="showAddFaq=false;render()" class="px-3 py-1 rounded-lg s-subtle s-soft font-bold">إلغاء</button><button onclick="addFaq()" class="px-3.5 py-1 rounded-lg s-btn font-bold">حفظ</button></div>
+                  </div>` : ''}
+                ${faqs.map((fq,i) => `<div class="p-3 rounded-xl s-subtle space-y-0.5"><div class="font-bold s-ink flex justify-between"><span>س: ${fq.q}</span><button onclick="faqs.splice(${i},1);render()" class="s-faint">✕</button></div><div class="s-soft">ج: ${fq.a}</div></div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Live Test Chat -->
+            <div class="s-card rounded-3xl flex flex-col overflow-hidden" style="height:${isMob?'440px':'520px'};">
+              <div class="p-4 border-b s-border flex items-center justify-between">
+                <span class="font-bold text-sm s-ink">تجربة المساعد الذكي</span>
+                <button onclick="testMsgs=testMsgs.slice(0,2);render()" class="text-[11px] s-faint hover:s-ink font-bold">مسح المحادثة</button>
+              </div>
+              <div id="ai-test-scroll" class="flex-1 p-4 space-y-2.5 overflow-y-auto" style="background:var(--bg-app);">
+                ${testMsgs.map(m => m.from==='user'
+                  ? `<div class="max-w-[85%] p-3 rounded-2xl s-card">${m.text}</div>`
+                  : `<div class="max-w-[85%] mr-auto p-3 rounded-2xl text-white s-grad">${m.text}</div>`).join('')}
+              </div>
+              <div class="p-3 border-t s-border flex gap-2">
+                <input id="ai-test-inp" placeholder="جرّب تسأل زي المريض..." class="flex-1 h-10 px-3 rounded-xl s-input" onkeydown="if(event.key==='Enter')sendAiTest()"/>
+                <button onclick="sendAiTest()" class="h-10 px-4 rounded-xl s-btn font-bold">إرسال</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // S39-S39b: القنوات والربط
+      else if (cur === 's39') {
+        box.innerHTML = `
+          <div class="max-w-3xl space-y-4 text-xs">
+            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">القنوات والربط</h1>
+
+            <!-- WhatsApp Business API Card -->
+            <div class="s-card rounded-3xl p-5 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-white" style="background:#25D366;">W</div>
+                  <div>
+                    <div class="text-sm font-bold s-ink">واتساب الرسمي (WhatsApp Business API)</div>
+                    <div class="s-faint">يفضّل إتمام الربط من اللابتوب</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full font-bold" style="background:${waConnected?'var(--positive-soft)':'var(--warn-soft)'};color:${waConnected?'var(--positive)':'var(--warn)'};">${waConnected?'مربوط · جودة ممتازة 🟢':'غير مربوط'}</span>
+              </div>
+              ${waConnected ? `
+                <div class="p-3.5 rounded-2xl s-subtle flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold s-ink tabular-nums" dir="ltr">+20 100 555 8899 · ${f.name}</span>
+                  <button onclick="waConnected=false;render();toast('تم فصل رقم واتساب')" class="font-bold" style="color:var(--danger);">فصل الرقم</button>
+                </div>` : `
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="waConnected=true;render();toast('تم ربط واتساب بنجاح ✓')" class="h-10 px-5 rounded-xl s-btn font-bold">ربط واتساب الآن (Meta)</button>
+                  <button onclick="toast('تم نسخ رابط الربط لفريق التسويق (/connect/whatsapp) ✓')" class="h-10 px-4 rounded-xl s-subtle font-bold s-ink">🔗 نسخ رابط الربط لفريق التسويق</button>
+                </div>`}
+            </div>
+
+            <!-- Facebook & Instagram -->
+            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
+              <div class="s-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div><div class="font-bold text-sm s-ink">صفحة فيسبوك وإعلانات Lead Ads</div><div class="s-faint mt-0.5">${fbConnected?'مربوطة · '+f.name:'غير مربوطة'}</div></div>
+                <button onclick="fbConnected=!fbConnected;render();toast(fbConnected?'تم ربط فيسبوك ✓':'تم فصل فيسبوك')" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap ${fbConnected?'s-subtle s-ink':'s-btn'}">${fbConnected?'فصل':'ربط'}</button>
+              </div>
+              <div class="s-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div><div class="font-bold text-sm s-ink">رسائل وتعليقات إنستجرام</div><div class="s-faint mt-0.5">${igConnected?'مربوط · @alnoor.med':'غير مربوط'}</div></div>
+                <button onclick="igConnected=!igConnected;render();toast(igConnected?'تم ربط إنستجرام ✓':'تم فصل إنستجرام')" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap ${igConnected?'s-subtle s-ink':'s-btn'}">${igConnected?'فصل':'ربط'}</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      // S40-S42: الفريق والصلاحيات
+      else if (cur === 's40') {
+        box.innerHTML = `
+          <div class="max-w-4xl space-y-4 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">الفريق والصلاحيات (${team.length})</h1>
+              <button onclick="showInviteModal=true;render()" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">+ إضافة عضو</button>
+            </div>
+
+            <div class="s-card rounded-2xl divide-y s-border">
+              ${team.map(m => `
+                <div onclick="staffDrawerId=${m.id};render()" class="p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.025] transition ${m.active?'':'opacity-60'}">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl s-subtle font-bold s-ink flex items-center justify-center shrink-0">${m.name[0]}</div>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm s-ink">${m.name}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${m.role}</span>
+                        ${!m.active ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--danger-soft);color:var(--danger);">موقوف</span>` : ''}
+                      </div>
+                      <div class="s-faint mt-0.5">${m.scope} · <span dir="ltr" class="tabular-nums">${m.phone}</span></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    ${m.openCases > 0 ? `<span class="text-[11px] font-bold tabular-nums s-soft">${m.openCases} حالات مفتوحة</span>` : ''}
+                    <span class="s-faint font-bold">تعديل ←</span>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      // S43-S44: توزيع الحالات وسجل التعديلات
+      else if (cur === 's43') {
+        const logs = auditLogs.filter(l => auditFilter === 'all' || l.type === auditFilter);
+        box.innerHTML = `
+          <div class="max-w-4xl space-y-5 text-xs">
+            <div class="space-y-2.5">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">نظام توزيع الحالات الجديدة</h1>
+              <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
+                ${[
+                  ['round_robin', 'توزيع تلقائي بالتساوي (Round-Robin)', 'كل حالة جديدة بتروح تلقائياً للموظف اللي عليه الدور'],
+                  ['shared_queue', 'طابور مشترك (أول موظف يفتح الحالة)', 'الحالات بتظهر للفريق وأول موظف يفتحها بتتقفل باسمه ١٥ دقيقة'],
+                ].map(([k, t, s]) => `
+                  <button onclick="distMode='${k}';render();toast('تم تحديث نظام التوزيع ✓')" class="s-card rounded-2xl p-4 text-right border-2 space-y-1 transition" style="border-color:${distMode===k?'var(--brand)':'var(--border-hair)'};">
+                    <div class="font-bold text-sm" style="color:${distMode===k?'var(--brand)':'var(--ink)'};">${t}</div>
+                    <div class="s-soft">${s}</div>
+                  </button>`).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold s-ink">سجل التعديلات (Audit Log)</h2>
+                <div class="flex gap-1.5 overflow-x-auto">
+                  ${[['all','الكل'],['attendance','الحضور'],['lock','الأقفال'],['settings','الإعدادات'],['team','الفريق']].map(([k,l]) => `
+                    <button onclick="auditFilter='${k}';render()" class="px-3 py-1 rounded-xl font-bold whitespace-nowrap ${auditFilter===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('')}
+                </div>
+              </div>
+              <div class="s-card rounded-2xl divide-y s-border">
+                ${logs.map(l => `
+                  <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div><div class="font-bold s-ink">${l.action}</div><div class="s-faint mt-0.5">بواسطة: ${l.actor}</div></div>
+                    <span class="text-[11px] s-faint tabular-nums">${l.time}</span>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      renderOverlays();
+    }
+
+    // Actions
+    function setFacility(v) { facilityType = v; render(); }
+    function setRole(v) { role = v; render(); }
+    function addNewBranch() {
+      const n = document.getElementById('nb-name')?.value?.trim();
+      const a = document.getElementById('nb-addr')?.value?.trim() || 'القاهرة';
+      if (!n) { toast('اكتب اسم الفرع'); return; }
+      branches.push({ id: Date.now(), name: n, address: a, mode: 'مواعيد محددة', hours: 'السبت إلى الخميس · 10:00 ص - 10:00 م', active: true, staffCount: 0 });
+      showAddBranch = false; render(); toast('تمت إضافة «' + n + '» ✓');
+    }
+    function toggleBranchActive(id) {
+      const b = branches.find(x => x.id === id);
+      if (b) b.active = !b.active;
+      render(); toast(b.active ? 'تم تشغيل الفرع ✓' : 'تم إيقاف الفرع مؤقتاً');
+    }
+    function setNewSrvDept(v) { newSrvDept = v; }
+    function saveSrv() {
+      const n = document.getElementById('ns-name')?.value?.trim();
+      const p = Number(document.getElementById('ns-price')?.value || 0);
+      const d = document.getElementById('ns-doc')?.value?.trim() || '';
+      if (!n || !p) { toast('اكتب الاسم والسعر'); return; }
+      srvList.unshift({ id: Date.now(), name: n, dept: newSrvDept, doctor: d, type: 'في المركز', price: p, prep: '' });
+      showAddSrv = false; render(); toast('تمت الإضافة ✓');
+    }
+    function addFaq() {
+      const q = document.getElementById('fq-q')?.value?.trim();
+      const a = document.getElementById('fq-a')?.value?.trim();
+      if (!q || !a) return;
+      faqs.unshift({ q, a }); showAddFaq = false; render(); toast('تم حفظ السؤال ✓');
+    }
+    function sendAiTest() {
+      const inp = document.getElementById('ai-test-inp');
+      const v = inp?.value?.trim();
+      if (!v) return;
+      testMsgs.push({ from: 'user', text: v });
+      testMsgs.push({ from: 'ai', text: 'تحت أمرك يا فندم، متاح الحجز النهارده في فرع المعادي. تحب نأكدلك ميعاد الساعة ٦:٣٠ م؟' });
+      render();
+      const sc = document.getElementById('ai-test-scroll');
+      if (sc) sc.scrollTop = sc.scrollHeight;
+    }
+    function setInvRole(v) { invRole = v; }
+    function setInvScope(v) { invScope = v; }
+    function saveInvite() {
+      const n = document.getElementById('inv-name')?.value?.trim();
+      const p = document.getElementById('inv-phone')?.value?.trim();
+      if (!n || !p) { toast('اكتب الاسم ورقم الموبايل'); return; }
+      team.push({ id: Date.now(), name: n, role: invRole, scope: invScope, phone: p, openCases: 0, active: true });
+      showInviteModal = false; render(); toast('تمت إضافة «' + n + '» ✓');
+    }
+    function updateStaffRole(v) { const m = team.find(x => x.id === staffDrawerId); if (m) m.role = v; toast('تم تحديث الصلاحية ✓'); }
+    function updateStaffScope(v) { const m = team.find(x => x.id === staffDrawerId); if (m) m.scope = v; toast('تم تحديث نطاق الفروع ✓'); }
+    function triggerDeactivate(id) {
+      const m = team.find(x => x.id === id);
+      if (!m) return;
+      if (!m.active) { m.active = true; staffDrawerId = null; render(); toast('تم إعادة تفعيل الحساب ✓'); return; }
+      if (m.openCases > 0) { handoverStaffId = id; render(); return; }
+      m.active = false; staffDrawerId = null; render(); toast('تم إيقاف الحساب ✓');
+    }
+    function setHandoverTarget(v) { handoverTarget = v; }
+    function confirmHandoverDeactivate(id) {
+      const m = team.find(x => x.id === id);
+      if (m) { m.openCases = 0; m.active = false; }
+      handoverStaffId = null; staffDrawerId = null;
+      render(); toast('تم نقل الحالات وإيقاف الحساب بأمان ✓');
+    }
+
+    function syncPreviewTheme() {
+      const appShell = document.getElementById('app-shell');
+      const phoneShell = document.getElementById('phone-shell');
+      if (vp === 'mobile') { appShell.setAttribute('data-theme', 'light'); phoneShell.setAttribute('data-theme', appTheme); }
+      else { appShell.setAttribute('data-theme', appTheme); phoneShell.removeAttribute('data-theme'); }
+      applyShade();
+    }
+    function go(id) { cur = id; openMenuId = null; staffDrawerId = null; render(); }
+    function setVP(m) {
+      vp = m;
+      document.getElementById('vp-d').className = m==='desktop' ? 'px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      document.getElementById('vp-m').className = m==='mobile' ? 'px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-3 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      syncPreviewTheme(); render();
+    }
+    let activeShade = { idx: 0, b: '#113B27', h: '#0D2F1F', d: '#092216', sLight: '#EBF2EE', sDark: 'rgba(35,134,89,0.22)' };
+    function applyShade() {
+      const isDark = appTheme === 'dark';
+      const target = vp === 'mobile' ? document.getElementById('phone-shell') : document.getElementById('app-shell');
+      const other = vp === 'mobile' ? document.getElementById('app-shell') : document.getElementById('phone-shell');
+      if (other) { ['--brand','--brand-hover','--brand-deep','--brand-soft'].forEach(p => other.style.removeProperty(p)); }
+      if (target) {
+        target.style.setProperty('--brand', isDark && activeShade.idx===0 ? '#238659' : activeShade.b);
+        target.style.setProperty('--brand-hover', isDark && activeShade.idx===0 ? '#2A9B67' : activeShade.h);
+        target.style.setProperty('--brand-deep', activeShade.d);
+        target.style.setProperty('--brand-soft', isDark ? activeShade.sDark : activeShade.sLight);
+      }
+      [0,1,2].forEach(i => { const el = document.getElementById('sh-' + i); if (el) el.style.boxShadow = i === activeShade.idx ? '0 0 0 2px #fff, 0 0 0 4px #113B27' : 'none'; });
+    }
+    function setShade(idx, b, h, d, sLight, sDark) { activeShade = { idx, b, h, d, sLight, sDark }; applyShade(); toast('تم تحديث درجة اللون'); }
+    function setTheme(next) {
+      appTheme = next;
+      document.getElementById('th-l').className = next==='light' ? 'px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap' : 'px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      document.getElementById('th-d').className = next==='dark' ? 'px-2.5 py-1 rounded-lg font-bold s-card s-ink whitespace-nowrap' : 'px-2.5 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      syncPreviewTheme(); render();
+    }
+    let tt;
+    function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hidden'), 2400); }
+
+    render();
+  </script>
+</body>
+</html>
