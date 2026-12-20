@@ -384,7 +384,10 @@
 
             <!-- Patient Journey Funnel (S46) -->
             <div class="s-card rounded-3xl p-5 space-y-3.5">
-              <div class="font-bold text-sm s-ink">رحلة المريض (Patient Journey Funnel)</div>
+              <div>
+                <div class="font-bold text-sm s-ink">رحلة المريض</div>
+                <div class="text-[11px] s-faint" dir="ltr">Patient Journey Funnel</div>
+              </div>
               <div class="space-y-2.5">
                 ${funnel.map(f => `
                   <div class="space-y-1">
@@ -585,7 +588,7 @@
                 <div class="grid grid-cols-3 gap-2">
                   ${[500, 1000, 2500].map(a => `<button onclick="topupAmount=${a};render()" class="h-11 rounded-xl border font-black tabular-nums ${topupAmount===a?'s-btn':'s-subtle s-ink'}" style="border-color:var(--border-hair);">${a.toLocaleString('en-US')} ج.م</button>`).join('')}
                 </div>
-                <button onclick="completeTopup()" class="w-full h-12 rounded-xl s-btn text-sm font-bold">دفع ${topupAmount.toLocaleString('en-US')} ج.م الآن عبر <span dir="ltr">Paymob</span></button>
+                <button onclick="completeTopup()" class="w-full h-12 rounded-xl s-btn text-sm font-bold flex items-center justify-center gap-1.5"><span>دفع ${topupAmount.toLocaleString('en-US')} ج.م الآن عبر بوابة:</span><span dir="ltr">Paymob</span></button>
               </div>` : payTab === 'receipt' ? `
               <div class="s-card rounded-3xl p-5 space-y-3.5">
                 <div class="p-3.5 rounded-2xl s-subtle space-y-1">
@@ -621,7 +624,7 @@
     function actAiSug(id, st) { const s = aiSuggestions.find(x => x.id === id); if (s) s.status = st; render(); toast(st==='applied'?'تم تطبيق التحسين في المخ الواحد ✓':'تم رفض المقترح'); }
     function completeTopup() {
       walletBalance += topupAmount;
-      ledger.unshift({ type: 'credit', title: 'شحن فوري (Paymob)', amount: '+' + topupAmount.toLocaleString('en-US') + ' ج.م', date: 'الآن', bal: walletBalance.toLocaleString('en-US') + ' ج.م' });
+      ledger.unshift({ type: 'credit', title: 'شحن فوري: Paymob', amount: '+' + topupAmount.toLocaleString('en-US') + ' ج.م', date: 'الآن', bal: walletBalance.toLocaleString('en-US') + ' ج.م' });
       toast('تم شحن ' + topupAmount + ' ج.م بنجاح ✓'); go('s49');
     }
 

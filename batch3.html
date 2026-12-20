@@ -383,35 +383,6 @@
       sb.classList.remove('hidden');
       const f = FACILITY_MAP[facilityType];
       const rm = getRoleMeta();
-
-      function renderRoleLock(title, desc) {
-        const isRec = role === 'reception';
-        const ctaLabel = isRec ? 'الذهاب لحجوزات النهارده' : (rm.canSeeMgmt ? 'الذهاب للشغل النهارده' : 'الذهاب لشغلي');
-        const ctaHref = rm.canSeeMgmt ? null : './batch2.html';
-        return `
-          <div class="max-w-md mx-auto my-12 s-card rounded-3xl p-8 text-center space-y-3">
-            <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
-            <div class="text-base font-bold s-ink">${title}</div>
-            <p class="text-xs s-soft">${desc}</p>
-            ${ctaHref
-              ? `<a href="${ctaHref}" class="inline-flex items-center justify-center h-10 px-5 rounded-xl s-btn text-xs font-bold">${ctaLabel}</a>`
-              : `<button onclick="go('s24')" class="h-10 px-5 rounded-xl s-btn text-xs font-bold">${ctaLabel}</button>`}
-          </div>`;
-      }
-
-      if ((cur === 's24' || cur === 's26') && !rm.canSeeMgmt) {
-        box.innerHTML = renderRoleLock('شاشة «الشغل النهارده» للإدارة فقط', 'متابعة المؤشرات وكل حالات المنشأة متاحة لصاحب المركز ومدير المركز فقط.');
-        return;
-      }
-      if (cur === 's27' && !rm.canSeeMgmt) {
-        box.innerHTML = renderRoleLock('أداء الفريق للإدارة فقط', 'مقارنة سرعة الرد ونسب الحجز بين الموظفين متاحة لصاحب المركز ومدير المركز فقط.');
-        return;
-      }
-      if (cur === 's31' && !rm.canSeeMgmt) {
-        box.innerHTML = renderRoleLock('دمج المرضى المكررين للإدارة فقط', 'صلاحية دمج سجلات المرضى متاحة لصاحب المركز ومدير المركز فقط.');
-        return;
-      }
-      const rm = getRoleMeta();
       const urgentCnt = todayCases.filter(c => c.urgent).length;
 
       const navMgmt = [
