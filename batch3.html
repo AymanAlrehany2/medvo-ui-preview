@@ -152,8 +152,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div id="studio-facility" class="w-36"></div>
-        <div id="studio-role" class="w-44"></div>
+        <div id="studio-role" class="w-48"></div>
         <div id="studio-states" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
         <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl s-subtle text-[11px]">
           <span class="s-soft font-bold">اللون:</span>
@@ -347,23 +346,19 @@
       if (e.key === 'Escape') { cmdOpen = false; drawerCaseId = null; exportModalOpen = false; render(); }
     });
 
-    function getRoleMeta() {
-      const f = FACILITY_MAP[facilityType];
-      return role === 'owner'
-        ? { label: f.ownerTitle, name: 'د. أحمد الشريف', initial: 'أ', branch: 'كل الفروع', canSeeBilling: true }
-        : { label: f.mgrTitle,   name: 'أ. كريم طارق',   initial: 'ك', branch: 'فرع المعادي', canSeeBilling: false };
-    }
+    const ROLES = {
+      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', branch: 'كل الفروع', canSeeBilling: true,  canSeeMgmt: true },
+      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', branch: 'فرع المعادي', canSeeBilling: false, canSeeMgmt: true },
+      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', branch: 'فرع المعادي', canSeeBilling: false, canSeeMgmt: false },
+      reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', branch: 'فرع المعادي', canSeeBilling: false, canSeeMgmt: false },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', branch: 'فرع المعادي', canSeeBilling: false, canSeeMgmt: false },
+    };
+    const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
+    function getRoleMeta() { return ROLES[role] || ROLES.owner; }
 
     function renderStudioControls() {
-      const f = FACILITY_MAP[facilityType];
-      document.getElementById('studio-facility').innerHTML = medvoSelect({ id: 'st-fac', value: facilityType, options: FAC_OPTS, onSelectFn: 'setFacility', title: 'نوع المنشأة' });
       document.getElementById('studio-role').innerHTML = medvoSelect({
-        id: 'st-role', value: role,
-        options: [
-          { value: 'owner', label: f.ownerTitle },
-          { value: 'manager', label: f.mgrTitle },
-        ],
-        onSelectFn: 'setRole', title: 'الصلاحية'
+        id: 'st-role', value: role, options: ROLE_OPTS, onSelectFn: 'setRole', title: 'اختار الصلاحية'
       });
       const st = document.getElementById('studio-states');
       if (cur === 's24') {

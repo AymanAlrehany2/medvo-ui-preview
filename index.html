@@ -207,10 +207,11 @@
     let vp = 'desktop';
     let role = 'owner'; // owner | manager | agent | reception
     const ROLES = {
-      owner:     { label: 'مالك المنشأة', name: 'د. أحمد الشريف', initial: 'أ', title: 'مالك المنشأة · عيادات النور' },
-      manager:   { label: 'مدير التشغيل', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير التشغيل · فرع المعادي' },
-      agent:     { label: 'كول سنتر',     name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة · المعادي' },
-      reception: { label: 'استقبال',      name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي' },
+      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · عيادات النور' },
+      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي' },
+      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي' },
+      reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي' },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي' },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {

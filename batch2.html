@@ -216,10 +216,11 @@
     let openMenuDropUp = false;
 
     const ROLES = {
-      owner:     { label: 'صاحب المركز', name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      manager:   { label: 'مدير المركز', name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي', canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      agent:     { label: 'كول سنتر',           name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر ومتابعة',              canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
-      reception: { label: 'استقبال',            name: 'مريم عادل',      initial: 'م', title: 'استقبال · فرع المعادي',         canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
+      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي',    canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
+      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
+      reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s17','s15','s22','s23'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
@@ -559,10 +560,10 @@
           </button>
 
           <!-- Primary CTA (Only for Staff roles; Owner/Manager see Management first!) -->
-          ${role==='agent' || role==='reception' ? `
-            <div class="grid grid-cols-1 gap-1.5 text-[11.5px]">
-              ${role === 'agent' ? `<button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>` : ''}
-              ${role === 'reception' ? `<button onclick="go('s19')" class="h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر</button>` : ''}
+          ${role==='agent' || role==='reception' || role==='hybrid' ? `
+            <div class="grid ${role==='hybrid'?'grid-cols-2':'grid-cols-1'} gap-1.5 text-[11.5px]">
+              ${role !== 'reception' ? `<button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>` : ''}
+              ${role !== 'agent' ? `<button onclick="go('s19')" class="h-9 px-2.5 rounded-xl ${role==='reception'?'s-btn':'s-subtle s-ink'} font-bold whitespace-nowrap">+ مباشر</button>` : ''}
             </div>` : `
             <div class="space-y-1">
               <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والمتابعة</div>
