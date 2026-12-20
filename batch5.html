@@ -162,15 +162,16 @@
       { type: 'debit',  title: 'تسوية رسائل واتساب مدفوعة (Meta)', amount: '-180 ج.م', date: '١٤ ديسمبر · 09:00 م', bal: '50 ج.م' },
     ];
 
-    // S50 Plans & Mid-Cycle Upgrade
-    let currentPlan = 'pro'; // lite | pro | business
-    let upgradeTarget = 'business';
+    // S50 Plans & Mid-Cycle Upgrade (Strict Frozen PRD)
+    let currentPlan = 'pro'; // lite | pro | max
+    let upgradeTarget = 'max';
     const PLANS = {
-      lite:     { name: 'ميدفو لايت',   price: 1500, replies: '2,500 رد AI / شهر',  features: ['فروع غير محدودة', 'مساعد ذكي واتساب', 'طابور شغلي والاستقبال'] },
-      pro:      { name: 'ميدفو برو',    price: 3000, replies: '10,000 رد AI / شهر', features: ['كل مميزات لايت', 'فيسبوك وإنستجرام + حملات', 'تقارير متقدمة + رحلة المريض'] },
-      business: { name: 'ميدفو بيزنس',  price: 5500, replies: '30,000 رد AI / شهر', features: ['كل مميزات برو', 'تقييمات ما بعد الزيارة', 'مدير حساب مخصص + أولوية دعم'] },
+      lite: { name: 'ميدفو لايت', price: 3000,  replies: '10,000 رد AI / شهر', credit: 'بدون رصيد رسائل مدفوعة', features: ['منصة واحدة فقط (واتساب أو فيسبوك أو إنستجرام)', 'شاشة «الطلبات» فقط', 'فروع وموظفين غير محدودين'] },
+      pro:  { name: 'ميدفو برو',  price: 7000,  replies: '10,000 رد AI / شهر', credit: '700 ج رصيد رسائل مدفوعة', features: ['واتساب + السيستم الكامل', 'طابور شغلي والاستقبال والتذكيرات', 'التقارير الكاملة ورحلة المريض'] },
+      max:  { name: 'ميدفو ماكس', price: 11000, replies: '30,000 رد AI / شهر', credit: '1,100 ج رصيد رسائل مدفوعة', features: ['الـ 3 منصات (واتساب + فيسبوك + إنستجرام)', 'السيستم الكامل + الحملات التسويقية', 'فروع وموظفين غير محدودين'] },
     };
     const REMAINING_DAYS = 14;
+    let metaBillingMode = 'wallet'; // wallet | clinic_card
 
     // S51-S53 Payment Tab
     let payTab = 'paymob'; // paymob | receipt | meta
@@ -504,15 +505,18 @@
           </div>`;
       }
 
-      // S50: الباقات والترقية في نص الشهر
+      // S50: الباقات والترقية في نص الشهر (طبقاً للـ PRD: سعر الجديدة كاملاً - قيمة الأيام المتبقية من القديمة + دورة 30 يوم جديدة)
       else if (cur === 's50') {
         const curP = PLANS[currentPlan];
         const tgtP = PLANS[upgradeTarget];
-        const diffPerDay = Math.max(0, (tgtP.price - curP.price) / 30);
-        const payToday = Math.round(diffPerDay * REMAINING_DAYS);
+        const oldRemainingCredit = Math.round((curP.price / 30) * REMAINING_DAYS);
+        const payToday = Math.max(0, tgtP.price - oldRemainingCredit);
         box.innerHTML = `
           <div class="max-w-5xl space-y-4 text-xs">
-            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">الباقات والترقية</h1>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">الباقات والترقية</h1>
+              <span class="s-faint">الاشتراك السنوي بسعر ١٠ شهور · ردود إضافية: 1,000 رد = 300 ج</span>
+            </div>
 
             <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-3">
               ${Object.entries(PLANS).map(([k, p]) => {
@@ -524,13 +528,14 @@
                         <span class="text-base font-bold s-ink">${p.name}</span>
                         ${isCur ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--brand-soft);color:var(--brand);">باقتك الحالية</span>` : ''}
                       </div>
-                      <div class="text-2xl font-black tabular-nums s-ink">${p.price.toLocaleString('en-US')} <span class="text-xs font-medium s-faint">ج.م / شهر</span></div>
+                      <div class="text-2xl font-black tabular-nums s-ink">${p.price.toLocaleString('en-US')} <span class="text-xs font-medium s-faint">ج / شهر</span></div>
                       <div class="font-bold" style="color:var(--brand);">${p.replies}</div>
+                      <div class="text-[11px] s-soft font-semibold">${p.credit}</div>
                       <ul class="space-y-1.5 pt-2 border-t s-border s-soft">
                         ${p.features.map(ft => `<li>✓ ${ft}</li>`).join('')}
                       </ul>
                     </div>
-                    <button ${isCur?'disabled':''} onclick="upgradeTarget='${k}';render()" class="w-full h-10 rounded-xl font-bold ${isCur?'s-subtle s-faint':upgradeTarget===k?'s-btn':'s-subtle s-ink'}">${isCur?'الباقة الحالية':p.price>curP.price?'حساب فرق الترقية':'اختيار الباقة'}</button>
+                    <button ${isCur?'disabled':''} onclick="upgradeTarget='${k}';render()" class="w-full h-10 rounded-xl font-bold ${isCur?'s-subtle s-faint':upgradeTarget===k?'s-btn':'s-subtle s-ink'}">${isCur?'الباقة الحالية':p.price>curP.price?'حساب الترقية':'اختيار الباقة'}</button>
                   </div>`;
               }).join('')}
             </div>
@@ -539,11 +544,11 @@
               <div class="s-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4" style="border-color:var(--brand);">
                 <div class="space-y-1">
                   <div class="font-bold text-sm s-ink">حاسبة الترقية في نص الشهر ← ${tgtP.name}</div>
-                  <div class="s-soft">متبقي <strong>${REMAINING_DAYS} يوم</strong> في اشتراكك الحالي · بتدفع فرق الأيام المتبقية فقط</div>
+                  <div class="s-soft">سعر الجديدة (<strong class="tabular-nums">${tgtP.price.toLocaleString('en-US')} ج</strong>) ناقص قيمة الـ <strong>${REMAINING_DAYS} يوم</strong> المتبقية من الحالية (<strong class="tabular-nums">-${oldRemainingCredit.toLocaleString('en-US')} ج</strong>) · وتبدأ دورة شهرية جديدة ٣٠ يوم من النهارده</div>
                 </div>
                 <div class="flex items-center gap-3">
                   <div class="text-left"><div class="text-[11px] s-faint">المطلوب اليوم</div><div class="text-xl font-black tabular-nums" style="color:var(--brand);">${payToday.toLocaleString('en-US')} ج.م</div></div>
-                  <button onclick="currentPlan='${upgradeTarget}';render();toast('تمت الترقية إلى ${tgtP.name} فوراً ✓')" class="h-11 px-5 rounded-xl s-btn font-bold whitespace-nowrap">تأكيد الترقية ✓</button>
+                  <button onclick="currentPlan='${upgradeTarget}';render();toast('تمت الترقية إلى ${tgtP.name} وبدأت دورة جديدة ٣٠ يوم ✓')" class="h-11 px-5 rounded-xl s-btn font-bold whitespace-nowrap">تأكيد الترقية ✓</button>
                 </div>
               </div>` : ''}
           </div>`;
@@ -574,12 +579,21 @@
                 <div><label class="font-bold block mb-1">المبلغ المحوّل (ج.م)</label><input type="number" value="1500" class="w-full h-11 px-3 rounded-xl s-input tabular-nums"/></div>
                 <button onclick="toast('تم رفع الإيصال وإرساله للمراجعة ✓')" class="w-full h-11 rounded-xl s-btn font-bold">رفع صورة الإيصال وإرسال للمراجعة</button>
               </div>` : `
-              <div class="s-card rounded-2xl divide-y s-border">
-                ${[
-                  ['رسائل تسويقية (حملات)', '340 رسالة', '410 ج.م'],
-                  ['رسائل توثيق وتأكيد مواعيد', '520 رسالة', '165 ج.م'],
-                  ['ردود المساعد الذكي (ضمن نافذة ٢٤ ساعة)', '6,200 رد', 'مشمولة في الباقة'],
-                ].map(r => `<div class="p-4 flex items-center justify-between gap-2"><div><div class="font-bold s-ink">${r[0]}</div><div class="s-faint">${r[1]}</div></div><span class="font-bold tabular-nums s-ink">${r[2]}</span></div>`).join('')}
+              <div class="space-y-3">
+                <div class="s-card rounded-2xl p-4 space-y-2.5">
+                  <div class="font-bold s-ink">طريقة دفع رسائل ميتا (Meta Billing)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button onclick="metaBillingMode='wallet';render()" class="p-3 rounded-xl border text-right ${metaBillingMode==='wallet'?'font-bold':''}" style="${metaBillingMode==='wallet'?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);'}">محفظة ميدفو (افتراضي) · 6 ج للرسالة التسويقية</button>
+                    <button onclick="metaBillingMode='clinic_card';render()" class="p-3 rounded-xl border text-right ${metaBillingMode==='clinic_card'?'font-bold':''}" style="${metaBillingMode==='clinic_card'?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);'}">كارت العيادة على واتساب (لا يُخصم من ميدفو)</button>
+                  </div>
+                </div>
+                <div class="s-card rounded-2xl divide-y s-border">
+                  ${[
+                    ['رسائل تسويقية (حملات)', '100 رسالة × 6 ج', '600 ج.م'],
+                    ['ردود إضافية بعد نفاد الباقة', '1,000 رد = 300 ج', '0 ج.م'],
+                    ['ردود المساعد الذكي (ضمن الباقة)', '6,200 / 10,000 رد', 'مشمولة في الباقة'],
+                  ].map(r => `<div class="p-4 flex items-center justify-between gap-2"><div><div class="font-bold s-ink">${r[0]}</div><div class="s-faint">${r[1]}</div></div><span class="font-bold tabular-nums s-ink">${r[2]}</span></div>`).join('')}
+                </div>
               </div>`}
           </div>`;
       }

@@ -277,6 +277,7 @@
     let bookPhone = '01002223344';
     let bookPatient = 'p1'; // p1 | p2 | new
     let bookBranch = 'فرع المعادي';
+    let bookVisitType = 'كشف'; // كشف | استشارة
     let bookService = 'كشف عظام (450 ج.م)';
     let bookDoctor = 'د. طارق منصور';
     let bookDay = 'اليوم · الأحد';
@@ -285,6 +286,8 @@
 
     // S09 Inline Outcome Expansion (No separate S12 page!)
     let inlineOutcome = null; // null | 'agreed' | 'close'
+    let closeReason = 'السعر';
+    const CLOSE_REASONS = ['السعر', 'المكان بعيد', 'اتعالج في مكان تاني', 'سبب آخر'].map(r => ({ value: r, label: r }));
     let callFollowup = 'بكرة · 06:00 م';
     let callNote = '';
 
@@ -790,10 +793,11 @@
                         </div>
                       </div>` : ''}
                     ${inlineOutcome==='close' ? `
-                      <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="background:var(--danger-soft);border-color:var(--danger);">
-                        <span class="font-bold text-xs" style="color:var(--danger);">سبب الإقفال:</span>
-                        <div class="flex gap-2">
-                          <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال: مش مهتم')" class="h-9 px-3.5 rounded-xl s-card font-bold s-ink text-xs">مش مهتم</button>
+                      <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--danger-soft);border-color:var(--danger);">
+                        <div class="font-bold text-xs" style="color:var(--danger);">سبب الإقفال (إجباري):</div>
+                        ${medvoSelect({ id: 'cls-rsn', value: closeReason, options: CLOSE_REASONS, onSelectFn: 'setCloseReason', title: 'اختار سبب الإقفال' })}
+                        <div class="flex flex-wrap justify-end gap-2">
+                          <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال (مش مهتم: ' + closeReason + ')')" class="h-9 px-3.5 rounded-xl s-card font-bold s-ink text-xs">تأكيد: مش مهتم</button>
                           <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال وإيقاف التسويق (Opt-out)')" class="h-9 px-3.5 rounded-xl font-bold text-white text-xs" style="background:var(--danger);">قال «ماتبعتوليش» (Opt-out)</button>
                         </div>
                       </div>` : ''}
@@ -838,7 +842,14 @@
               </div>
             </div>
 
-            <!-- Branch, Service, Doctor, Day -->
+            <!-- Visit Type (كشف / استشارة) + Branch, Service, Doctor, Day -->
+            <div class="flex items-center gap-2">
+              <span class="font-bold s-ink">نوع الزيارة:</span>
+              <div class="flex s-subtle p-1 rounded-xl">
+                <button type="button" onclick="bookVisitType='كشف';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='كشف'?'s-btn':'s-soft'}">كشف</button>
+                <button type="button" onclick="bookVisitType='استشارة';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='استشارة'?'s-btn':'s-soft'}">استشارة</button>
+              </div>
+            </div>
             <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
               <div><label class="font-bold block mb-1">الفرع</label>${medvoSelect({ id: 'bk-br', value: bookBranch, options: BOOK_BRANCH_OPTS, onSelectFn: 'setBookBranch', title: 'اختار الفرع' })}</div>
               <div><label class="font-bold block mb-1">الخدمة</label>${medvoSelect({ id: 'bk-srv', value: bookService, options: SERVICE_OPTS, onSelectFn: 'setBookService', title: 'اختار الخدمة' })}</div>
@@ -950,9 +961,9 @@
             </div>
 
             ${caseClosed ? `
-              <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs" style="background:var(--bg-subtle);">
-                <span class="font-bold s-soft">هذه الحالة مغلقة</span>
-                <button onclick="caseClosed=false;render();toast('تم إعادة فتح الحالة في طابورك ✓')" class="px-3 py-1 rounded-lg s-btn font-bold whitespace-nowrap">إعادة فتح الحالة</button>
+              <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--bg-subtle);">
+                <input id="reopen-rsn" placeholder="سبب إعادة الفتح (إجباري)..." class="flex-1 min-w-[160px] h-8 px-2.5 rounded-lg s-input text-xs"/>
+                <button onclick="reopenClosedCase()" class="px-3 py-1.5 rounded-lg s-btn font-bold whitespace-nowrap">إعادة فتح الحالة</button>
               </div>` : ''}
 
             <!-- Read-Only AI Conversation Log -->
@@ -1279,13 +1290,21 @@
                 ` : `<span class="text-[11px] s-faint font-bold px-2">تم التسجيل</span>`}
               </div>
             </div>
+            ${a.status === 'attended' ? `
+              <div class="pt-2 border-t s-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="s-faint">الخدمة المنفّذة: <strong class="s-ink">${a.service} (${a.price} ج.م)</strong></span>
+                <button onclick="toast('تم تعديل الخدمة المنفّذة والسعر الفعلي لحساب الإيراد ✓')" class="font-bold hover:underline" style="color:var(--brand);">تعديل الخدمة الفعلية (اختياري)</button>
+              </div>` : ''}
             ${isCorr ? `
-              <div class="pt-2.5 border-t s-border flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-bold s-soft">تصحيح حالة (يُسجل في سجل التعديلات):</span>
-                <div class="flex gap-1.5">
-                  <button onclick="correctAppt(${a.id},'attended')" class="px-3 py-1 rounded-lg font-bold" style="background:var(--positive-soft);color:var(--positive);">حضر</button>
-                  <button onclick="correctAppt(${a.id},'noshow')" class="px-3 py-1 rounded-lg font-bold" style="background:var(--danger-soft);color:var(--danger);">لم يحضر</button>
-                  <button onclick="correctAppt(${a.id},'waiting')" class="px-3 py-1 rounded-lg s-subtle font-bold s-ink">منتظر</button>
+              <div class="pt-2.5 border-t s-border space-y-2">
+                <input id="corr-rsn-${a.id}" placeholder="سبب تصحيح الحضور (إجباري ويُسجل باسمك)..." class="w-full h-9 px-3 rounded-xl s-input text-xs"/>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold s-soft">اختر الحالة الصحيحة:</span>
+                  <div class="flex gap-1.5">
+                    <button onclick="correctAppt(${a.id},'attended')" class="px-3 py-1 rounded-lg font-bold" style="background:var(--positive-soft);color:var(--positive);">حضر</button>
+                    <button onclick="correctAppt(${a.id},'noshow')" class="px-3 py-1 rounded-lg font-bold" style="background:var(--danger-soft);color:var(--danger);">لم يحضر</button>
+                    <button onclick="correctAppt(${a.id},'waiting')" class="px-3 py-1 rounded-lg s-subtle font-bold s-ink">منتظر</button>
+                  </div>
                 </div>
               </div>` : ''}
           </div>`;
@@ -1385,11 +1404,19 @@
       if (a) a.status = st;
       render(); toast(msg);
     }
+    function setCloseReason(v) { closeReason = v; }
+    function reopenClosedCase() {
+      const r = document.getElementById('reopen-rsn')?.value?.trim();
+      if (!r) { toast('اكتب سبب إعادة الفتح أولاً (إجباري)'); return; }
+      caseClosed = false; render(); toast('تم إعادة فتح الحالة وتسجيل السبب ✓');
+    }
     function correctAppt(id, st) {
+      const r = document.getElementById('corr-rsn-' + id)?.value?.trim();
+      if (!r) { toast('اكتب سبب التصحيح أولاً (إجباري)'); return; }
       const a = appointments.find(x => x.id === id);
       if (a) a.status = st;
       correctionTarget = null;
-      render(); toast('تم تصحيح الحالة وتسجيلها في سجل التعديلات ✓');
+      render(); toast('تم تصحيح الحالة وتسجيل السبب باسمك ✓');
     }
     function setWalkService(v) { walkService = v; }
     function setWalkDoctor(v) { walkDoctor = v; }

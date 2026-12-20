@@ -736,12 +736,12 @@
       if (cur === 's24' || cur === 's26') {
         const urgentCnt = todayCases.filter(c => c.urgent).length;
         const kpis = [
-          { label: 'رسائل النهارده', val: '48', sub: '↑ 18% عن أمس', accent: false },
-          { label: f.book, val: '19', sub: 'منها 11 عبر AI', accent: false },
-          { label: f.attend, val: '84%', sub: '16 من 19', accent: 'pos' },
-          { label: 'متأخر أكثر من 10 د', val: String(urgentCnt), sub: 'اضغط للفلترة', accent: urgentCnt ? 'danger' : 'pos', click: "todayFilter='urgent';render()" },
-          { label: 'إيراد اليوم', val: '8,450', sub: 'جنيه مصري', accent: false },
-          { label: 'استهلاك ردود AI', val: '62%', sub: '6,200 / 10,000', accent: false },
+          { label: 'سرعة أول رد', val: '3.5 د', sub: 'متوسط الرد اليوم', accent: 'pos' },
+          { label: 'نسبة الحجز', val: '44%', sub: '19 حجز من 43 استفسار', accent: false },
+          { label: f.attend, val: '84%', sub: '16 حضر من 19 حجز', accent: 'pos' },
+          { label: 'تكلفة المريض الحاضر', val: '185 ج', sub: 'مصروف الإعلانات ÷ الحضور', accent: false },
+          { label: 'حالات متروكة (> يوم)', val: String(urgentCnt), sub: 'الهدف: 0 · اضغط للفلترة', accent: urgentCnt ? 'danger' : 'pos', click: "todayFilter='urgent';render()" },
+          { label: 'قوة المتابعة', val: '96%', sub: 'تغطية الغائبين والمنسي', accent: 'pos' },
         ];
 
         box.innerHTML = `

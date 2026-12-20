@@ -141,18 +141,18 @@
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
 
-    // S54-S55 Campaigns & Wallet Hold
-    let campWallet = 1250;
+    // S54-S55 Campaigns & Wallet Hold (6 EGP per marketing message per PRD)
+    let campWallet = 2400;
     let showNewCamp = false;
-    let campAud = 'عملاء الجلدية VIP (220 مريض)';
+    let campAud = 'غائبين آخر ٣٠ يوم (85 مريض)';
     const AUD_OPTS = [
-      { value: 'عملاء الجلدية VIP (220 مريض)', label: 'عملاء الجلدية VIP (220 مريض)', cost: 264 },
-      { value: 'لم يزوروا منذ ٦ أشهر (480 مريض)', label: 'لم يزوروا منذ ٦ أشهر (480 مريض)', cost: 576 },
-      { value: 'غائبين آخر ٣٠ يوم (85 مريض)', label: 'غائبين آخر ٣٠ يوم (85 مريض)', cost: 102 },
+      { value: 'غائبين آخر ٣٠ يوم (85 مريض)', label: 'غائبين آخر ٣٠ يوم (85 مريض)', cost: 510 },
+      { value: 'عملاء الجلدية VIP (220 مريض)', label: 'عملاء الجلدية VIP (220 مريض)', cost: 1320 },
+      { value: 'لم يزوروا منذ ٦ أشهر (480 مريض)', label: 'لم يزوروا منذ ٦ أشهر (480 مريض)', cost: 2880 },
     ];
     let campaigns = [
-      { id: 1, name: 'عروض الشتاء للجلدية', aud: '220 مريض', cost: 264, sent: 220, read: '86%', replies: 34, status: 'مكتملة' },
-      { id: 2, name: 'تذكير الفحص الدوري', aud: '180 مريض', cost: 216, sent: 95, read: '74%', replies: 12, status: 'جارية' },
+      { id: 1, name: 'عروض الشتاء للجلدية', aud: '220 مريض', cost: 1320, sent: 220, read: '86%', replies: 34, status: 'مكتملة' },
+      { id: 2, name: 'تذكير الفحص الدوري', aud: '180 مريض', cost: 1080, sent: 95, read: '74%', replies: 12, status: 'جارية' },
     ];
 
     // S56 AI Sheet Upload
@@ -357,7 +357,7 @@
                   <div><label class="font-bold block mb-1">القائمة المستهدفة</label>${medvoSelect({ id: 'nc-aud', value: campAud, options: AUD_OPTS, onSelectFn: 'setCampAud', title: 'اختار القائمة' })}</div>
                 </div>
                 <div class="p-3.5 rounded-2xl s-subtle flex flex-wrap items-center justify-between gap-2">
-                  <div><span class="s-soft">التكلفة التقديرية (تُحجز من المحفظة): </span><strong class="tabular-nums s-ink">${selAud.cost} ج.م</strong></div>
+                  <div><span class="s-soft">التكلفة (٦ ج / رسالة · تُحجز من المحفظة): </span><strong class="tabular-nums s-ink">${selAud.cost.toLocaleString('en-US')} ج.م</strong></div>
                   <button onclick="launchCampaign()" class="h-10 px-5 rounded-xl s-btn font-bold">حجز الرصيد وإطلاق الحملة ✓</button>
                 </div>
               </div>` : ''}
