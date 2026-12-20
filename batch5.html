@@ -62,6 +62,10 @@
     .mv-select-opt { width: 100%; padding: 9px 11px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 500; color: var(--ink); text-align: start; cursor: pointer; }
     .mv-select-opt:hover { background: var(--bg-hover); }
     .mv-select-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .mobile-frame * { scrollbar-width: none; -ms-overflow-style: none; }
+    .mobile-frame *::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -322,14 +326,26 @@
 
       const rCfg = ROLES[role];
       const isBillingScreen = ['s49','s50','s51'].includes(cur);
+      const isAiHelper = cur === 's48';
       if (!rCfg.canReports || (isBillingScreen && !rCfg.canBilling)) {
+        const lockMsg = isBillingScreen
+          ? 'المحفظة والباقة والفواتير متاحة لصاحب المركز فقط.'
+          : isAiHelper
+            ? 'مساعد ميدفو الذكي وتعديل الردود متاح لصاحب المركز ومدير المركز فقط.'
+            : 'التقارير والتقييمات متاحة لصاحب المركز ومدير المركز فقط.';
+        const ctaLabel = role === 'reception'
+          ? 'الذهاب لحجوزات النهارده ←'
+          : role === 'manager'
+            ? 'الذهاب للشغل النهارده ←'
+            : 'الذهاب لشغلي ←';
+        const ctaHref = role === 'manager' ? './batch3.html' : './batch2.html';
         box.innerHTML = `
           <div class="max-w-md mx-auto min-h-[520px] flex flex-col justify-center">
             <div class="s-card rounded-3xl p-8 text-center space-y-3 text-xs">
               <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
               <h2 class="text-base font-bold s-ink">هذه الصفحة خارج صلاحيات «${rCfg.label}»</h2>
-              <p class="s-soft">${isBillingScreen ? 'المحفظة والباقة متاحة لصاحب المركز فقط.' : 'التقارير متاحة لصاحب المركز ومدير المركز فقط.'}</p>
-              <a href="./batch2.html" class="inline-flex h-10 px-5 rounded-xl s-btn font-bold items-center">الذهاب لشغلي ←</a>
+              <p class="s-soft">${lockMsg}</p>
+              <a href="${ctaHref}" class="inline-flex h-10 px-5 rounded-xl s-btn font-bold items-center">${ctaLabel}</a>
             </div>
           </div>`;
         return;
@@ -559,8 +575,8 @@
         box.innerHTML = `
           <div class="max-w-3xl space-y-4 text-xs">
             <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">شحن المحفظة والفواتير</h1>
-            <div class="flex gap-1.5 overflow-x-auto">
-              ${[['paymob','دفع فوري (Paymob)'],['receipt','تحويل / إنستاباي (إيصال)'],['meta','فواتير رسائل Meta']].map(([k,l]) => `
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pe-4">
+              ${[['paymob','دفع فوري'],['receipt','تحويل وإنستاباي'],['meta','فواتير ميتا']].map(([k,l]) => `
                 <button onclick="payTab='${k}';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${payTab===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('')}
             </div>
 
@@ -569,7 +585,7 @@
                 <div class="grid grid-cols-3 gap-2">
                   ${[500, 1000, 2500].map(a => `<button onclick="topupAmount=${a};render()" class="h-11 rounded-xl border font-black tabular-nums ${topupAmount===a?'s-btn':'s-subtle s-ink'}" style="border-color:var(--border-hair);">${a.toLocaleString('en-US')} ج.م</button>`).join('')}
                 </div>
-                <button onclick="completeTopup()" class="w-full h-12 rounded-xl s-btn text-sm font-bold">دفع ${topupAmount.toLocaleString('en-US')} ج.م الآن عبر Paymob</button>
+                <button onclick="completeTopup()" class="w-full h-12 rounded-xl s-btn text-sm font-bold">دفع ${topupAmount.toLocaleString('en-US')} ج.م الآن عبر <span dir="ltr">Paymob</span></button>
               </div>` : payTab === 'receipt' ? `
               <div class="s-card rounded-3xl p-5 space-y-3.5">
                 <div class="p-3.5 rounded-2xl s-subtle space-y-1">
@@ -581,7 +597,8 @@
               </div>` : `
               <div class="space-y-3">
                 <div class="s-card rounded-2xl p-4 space-y-2.5">
-                  <div class="font-bold s-ink">طريقة دفع رسائل ميتا (Meta Billing)</div>
+                  <div class="font-bold s-ink">طريقة دفع رسائل ميتا</div>
+                  <div class="text-[11px] s-faint" dir="ltr">Meta Billing</div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button onclick="metaBillingMode='wallet';render()" class="p-3 rounded-xl border text-right ${metaBillingMode==='wallet'?'font-bold':''}" style="${metaBillingMode==='wallet'?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);'}">محفظة ميدفو (افتراضي) · 6 ج للرسالة التسويقية</button>
                     <button onclick="metaBillingMode='clinic_card';render()" class="p-3 rounded-xl border text-right ${metaBillingMode==='clinic_card'?'font-bold':''}" style="${metaBillingMode==='clinic_card'?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);'}">كارت العيادة على واتساب (لا يُخصم من ميدفو)</button>

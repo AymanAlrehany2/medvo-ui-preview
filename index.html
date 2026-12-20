@@ -241,10 +241,10 @@
     let notifFilter = 'all';
     let notifEmpty = false;
     let notifs = [
-      { id: 1, type: 'urgent', title: 'فورم إعلان عدّى عليه ١٥ دقيقة بدون رد', desc: 'أ. محمود عبد الرحمن · حملة العظام (فيسبوك)', time: 'من ٣ د', unread: true },
-      { id: 2, type: 'warn', title: 'وصلت لـ 80% من ردود المساعد الذكي', desc: 'استهلكت 8,000 من أصل 10,000 رد هذا الشهر', time: 'من ساعة', unread: true },
-      { id: 3, type: 'urgent', title: '٣ مواعيد من امبارح لم يُسجل حضورها', desc: 'برجاء المراجعة في شاشة حجوزات النهارده', time: '٩:٠٠ ص', unread: true },
-      { id: 4, type: 'info', title: 'ملاحظة جديدة من المدير د. أحمد', desc: 'على حالة أ. ندى حسين: قدملها خصم ١٠٪', time: 'أمس', unread: false },
+      { id: 1, type: 'urgent', title: 'فورم إعلان عدّى عليه ١٥ دقيقة بدون رد', desc: 'أ. محمود عبد الرحمن · حملة العظام (فيسبوك)', time: 'من ٣ د', unread: true, roles: ['owner','manager','agent','hybrid'] },
+      { id: 2, type: 'warn', title: 'وصلت لـ 80% من ردود المساعد الذكي', desc: 'استهلكت 8,000 من أصل 10,000 رد هذا الشهر', time: 'من ساعة', unread: true, roles: ['owner'] },
+      { id: 3, type: 'urgent', title: '٣ مواعيد من امبارح لم يُسجل حضورها', desc: 'برجاء المراجعة في شاشة حجوزات النهارده', time: '٩:٠٠ ص', unread: true, roles: ['owner','manager','reception','hybrid'] },
+      { id: 4, type: 'info', title: 'ملاحظة جديدة من المدير د. أحمد', desc: 'على حالة أ. ندى حسين: قدملها خصم ١٠٪', time: 'أمس', unread: false, roles: ['owner','manager','agent','reception','hybrid'] },
     ];
     let pushEnabled = true;
     let prefLang = 'ar';
@@ -935,8 +935,9 @@
       }
 
       else if (cur === 's63') {
-        const unreadCount = notifs.filter(n => n.unread).length;
-        const list = notifs.filter(n => notifFilter==='all' ? true : notifFilter==='urgent' ? n.type==='urgent' : n.unread);
+        const roleNotifs = notifs.filter(n => !n.roles || n.roles.includes(role));
+        const unreadCount = roleNotifs.filter(n => n.unread).length;
+        const list = roleNotifs.filter(n => notifFilter==='all' ? true : notifFilter==='urgent' ? n.type==='urgent' : n.unread);
 
         box.innerHTML = `
           <div class="max-w-2xl mx-auto space-y-4">

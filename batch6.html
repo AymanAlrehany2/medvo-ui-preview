@@ -62,6 +62,10 @@
     .mv-select-opt { width: 100%; padding: 9px 11px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 500; color: var(--ink); text-align: start; cursor: pointer; }
     .mv-select-opt:hover { background: var(--bg-hover); }
     .mv-select-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .mobile-frame * { scrollbar-width: none; -ms-overflow-style: none; }
+    .mobile-frame *::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -141,8 +145,9 @@
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
 
-    // S54-S55 Campaigns & Wallet Hold (6 EGP per marketing message per PRD)
-    let campWallet = 2400;
+    // S54-S55 Campaigns & Wallet Hold (6 EGP per marketing message per PRD, unified 1,250 EGP balance with Batch 5)
+    let campWallet = 1250;
+    let sheetStep = 1; // 1: Upload, 2: AI Column Mapping, 3: Review & Duplicates
     let showNewCamp = false;
     let campAud = 'غائبين آخر ٣٠ يوم (85 مريض)';
     const AUD_OPTS = [
@@ -336,6 +341,23 @@
       shell.className = isMob ? 'mobile-frame flex flex-col' : '';
       box.className = isMob ? 'flex-1 overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
 
+      const isOwner = role === 'owner';
+      const isMgmtOrSuper = role === 'owner' || role === 'manager' || role === 'super_admin';
+      if (!isMgmtOrSuper) {
+        const ctaLabel = role === 'reception' ? 'الذهاب لحجوزات النهارده ←' : 'الذهاب لشغلي ←';
+        box.innerHTML = `
+          <div class="max-w-md mx-auto min-h-[520px] flex flex-col justify-center">
+            <div class="s-card rounded-3xl p-8 text-center space-y-3 text-xs">
+              <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+              <h2 class="text-base font-bold s-ink">الحملات والتسويق للإدارة فقط</h2>
+              <p class="s-soft">إدارة حملات واتساب ورفع شيتات المرضى متاحة لصاحب المركز ومدير المركز فقط.</p>
+              <a href="./batch2.html" class="inline-flex h-10 px-5 rounded-xl s-btn font-bold items-center">${ctaLabel}</a>
+            </div>
+          </div>`;
+        renderOverlays();
+        return;
+      }
+
       // S54-S55: حملات واتساب والقوائم الذكية
       if (cur === 's54') {
         const selAud = AUD_OPTS.find(a => a.value === campAud) || AUD_OPTS[0];
@@ -344,7 +366,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">حملات واتساب والقوائم الذكية</h1>
-                <div class="s-faint">الرصيد المتاح في المحفظة: <strong class="tabular-nums s-ink">${campWallet.toLocaleString('en-US')} ج.م</strong></div>
+                ${isOwner
+                  ? `<div class="s-faint">الرصيد المتاح في المحفظة: <strong class="tabular-nums s-ink">${campWallet.toLocaleString('en-US')} ج.م</strong></div>`
+                  : `<div class="s-faint">تكلفة الرسائل تُخصم تلقائياً من محفظة صاحب المركز</div>`}
               </div>
               <button onclick="showNewCamp=!showNewCamp;render()" class="h-9 px-4 rounded-xl s-btn font-bold whitespace-nowrap">${showNewCamp?'إغلاق':'+ حملة جديدة'}</button>
             </div>
@@ -357,8 +381,8 @@
                   <div><label class="font-bold block mb-1">القائمة المستهدفة</label>${medvoSelect({ id: 'nc-aud', value: campAud, options: AUD_OPTS, onSelectFn: 'setCampAud', title: 'اختار القائمة' })}</div>
                 </div>
                 <div class="p-3.5 rounded-2xl s-subtle flex flex-wrap items-center justify-between gap-2">
-                  <div><span class="s-soft">التكلفة (٦ ج / رسالة · تُحجز من المحفظة): </span><strong class="tabular-nums s-ink">${selAud.cost.toLocaleString('en-US')} ج.م</strong></div>
-                  <button onclick="launchCampaign()" class="h-10 px-5 rounded-xl s-btn font-bold">حجز الرصيد وإطلاق الحملة ✓</button>
+                  <div><span class="s-soft">${isOwner ? 'التكلفة (6 ج / رسالة · تُحجز من المحفظة): ' : 'التكلفة التقديرية (6 ج / رسالة): '}</span><strong class="tabular-nums s-ink">${selAud.cost.toLocaleString('en-US')} ج.م</strong></div>
+                  <button onclick="launchCampaign()" class="h-10 px-5 rounded-xl s-btn font-bold">${isOwner ? 'حجز الرصيد وإطلاق الحملة ✓' : 'إرسال الحملة للاعتماد والإطلاق ✓'}</button>
                 </div>
               </div>` : ''}
 
@@ -391,27 +415,71 @@
           </div>`;
       }
 
-      // S56: رفع شيت مرضى بالذكاء الاصطناعي
+      // S56: رفع شيت مرضى بالذكاء الاصطناعي (3-Step Flow: Upload -> AI Mapping -> Review & Dedupe)
       else if (cur === 's56') {
+        const steps = [
+          [1, '1. رفع الملف'],
+          [2, '2. مطابقة الأعمدة'],
+          [3, '3. المراجعة والاستيراد'],
+        ];
         box.innerHTML = `
-          <div class="max-w-3xl space-y-4 text-xs">
-            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">رفع شيت مرضى (AI Sheet Upload)</h1>
-            ${!sheetUploaded ? `
+          <div class="max-w-4xl space-y-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">رفع شيت مرضى بالذكاء الاصطناعي</h1>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${steps.map(([n, l]) => `
+                  <button onclick="sheetStep=${n};render()" class="px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition ${sheetStep===n?'s-btn':sheetStep>n?'s-subtle s-ink':'s-subtle s-faint'}">${sheetStep>n?'✓ ':''}${l}</button>`).join('')}
+              </div>
+            </div>
+
+            ${sheetStep === 1 ? `
               <div class="s-card rounded-3xl p-8 text-center space-y-4 border-2 border-dashed" style="border-color:var(--border-strong);">
                 <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center" style="background:var(--brand-soft);color:var(--brand);">${ICONS.upload}</div>
-                <div class="text-sm font-bold s-ink">ارفع ملف Excel أو CSV مهما كان ترتيبه</div>
-                <button onclick="sheetUploaded=true;render();toast('تم تحليل الملف تلقائياً بواسطة AI ✓')" class="h-11 px-6 rounded-xl s-btn font-bold">اختيار ملف (معاينة النتيجة)</button>
+                <div class="space-y-1">
+                  <div class="text-sm font-bold s-ink">ارفع ملف المرضى مهما كان ترتيب الأعمدة</div>
+                  <div class="text-[11px] s-faint" dir="ltr">Excel (.xlsx) · CSV (.csv)</div>
+                </div>
+                <button onclick="sheetStep=2;render();toast('تم قراءة الملف وتحليل الأعمدة تلقائياً ✓')" class="h-11 px-6 rounded-xl s-btn font-bold">اختيار ملف ومتابعة للمطابقة ←</button>
+              </div>` : sheetStep === 2 ? `
+              <div class="s-card rounded-3xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm s-ink">مطابقة الأعمدة تلقائياً</div>
+                    <div class="text-[11px] s-faint mt-0.5" dir="ltr">patients_2026.xlsx · 326 rows</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full font-bold" style="background:var(--positive-soft);color:var(--positive);">نسبة التطابق 98%</span>
+                </div>
+                <div class="s-subtle rounded-2xl divide-y s-border">
+                  ${[
+                    ['اسم المريض', 'Patient_Name', 'محمود عبد الرحمن'],
+                    ['رقم الموبايل (توحيد +20)', 'Mobile_No', '+201028451920'],
+                    ['آخر زيارة', 'Last_Visit', '2026-11-14'],
+                    ['الخدمة السابقة', 'Service_Type', 'كشف عظام'],
+                  ].map(([lbl, col, ex]) => `
+                    <div class="p-3 flex flex-wrap items-center justify-between gap-2">
+                      <div><div class="font-bold s-ink">${lbl}</div><div class="text-[11px] s-faint">مثال: ${ex}</div></div>
+                      <span class="px-2.5 py-1 rounded-lg s-card font-mono font-bold s-ink" dir="ltr">${col} ✓</span>
+                    </div>`).join('')}
+                </div>
+                <div class="flex justify-between gap-2">
+                  <button onclick="sheetStep=1;render()" class="h-10 px-4 rounded-xl s-subtle font-bold s-soft">→ رجوع</button>
+                  <button onclick="sheetStep=3;render()" class="h-10 px-6 rounded-xl s-btn font-bold">مراجعة الأرقام والمكرر ←</button>
+                </div>
               </div>` : `
               <div class="s-card rounded-3xl p-5 space-y-4">
-                <div class="flex items-center justify-between"><span class="font-bold text-sm s-ink">patients_2026.xlsx</span><span class="px-2.5 py-0.5 rounded-full font-bold" style="background:var(--positive-soft);color:var(--positive);">312 مريض جاهز · 14 مكرر تم تجاهله</span></div>
-                <div class="s-subtle rounded-2xl p-3.5 space-y-1.5">
-                  <div class="flex justify-between"><span class="s-soft">عمود الاسم</span><span class="font-bold s-ink">Patient_Name ✓</span></div>
-                  <div class="flex justify-between"><span class="s-soft">عمود الموبايل (توحيد +20)</span><span class="font-bold s-ink">Mobile_No ✓</span></div>
-                  <div class="flex justify-between"><span class="s-soft">آخر زيارة</span><span class="font-bold s-ink">Last_Visit ✓</span></div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-3 rounded-2xl" style="background:var(--positive-soft);"><div class="text-lg font-black tabular-nums" style="color:var(--positive);">312</div><div class="font-bold s-ink">جاهز للاستيراد</div></div>
+                  <div class="p-3 rounded-2xl" style="background:var(--warn-soft);"><div class="text-lg font-black tabular-nums" style="color:var(--warn);">14</div><div class="font-bold s-ink">مكرر تم دمجه</div></div>
+                  <div class="p-3 rounded-2xl s-subtle"><div class="text-lg font-black tabular-nums s-soft">0</div><div class="font-bold s-ink">أرقام غير صالحة</div></div>
                 </div>
-                <div class="flex justify-end gap-2">
-                  <button onclick="sheetUploaded=false;render()" class="h-10 px-4 rounded-xl s-subtle font-bold s-soft">إلغاء</button>
-                  <button onclick="sheetUploaded=false;render();toast('تم استيراد ٣١٢ مريض إلى دليل المرضى ✓')" class="h-10 px-6 rounded-xl s-btn font-bold">استيراد المرضى ✓</button>
+                <div class="s-subtle rounded-2xl p-3.5 space-y-2">
+                  <div class="font-bold s-ink">عينة من البيانات الجاهزة:</div>
+                  <div class="flex justify-between"><span class="s-ink">أحمد سمير عبد الله</span><span class="tabular-nums s-soft" dir="ltr">+20 100 441 2290</span></div>
+                  <div class="flex justify-between"><span class="s-ink">ندى حسين محمود</span><span class="tabular-nums s-soft" dir="ltr">+20 114 902 3118</span></div>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <button onclick="sheetStep=2;render()" class="h-10 px-4 rounded-xl s-subtle font-bold s-soft">→ تعديل المطابقة</button>
+                  <button onclick="sheetStep=1;render();toast('تم استيراد 312 مريض إلى دليل المرضى بنجاح ✓')" class="h-10 px-6 rounded-xl s-btn font-bold">تأكيد الاستيراد (312 مريض) ✓</button>
                 </div>
               </div>`}
           </div>`;
@@ -484,19 +552,48 @@
       // S61-S62d: صحة النظام وفريق التسويق
       else if (cur === 's61') {
         box.innerHTML = `
-          <div class="max-w-4xl space-y-4 text-xs">
-            <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">صحة النظام (System Health)</h1>
-            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-3">
-              ${[
-                ['WhatsApp Cloud Webhooks', 'شغال · 99.98%', 'زمن الاستجابة 140ms'],
-                ['AI Gateway & Routing', 'شغال · مستقر', 'متوسط الرد 1.8 ثانية'],
-                ['Database & Soft-Lock RPC', 'شغال · 0 أخطاء', 'آخر نسخة احتياطية من ساعة'],
-              ].map(([t,s,d]) => `
-                <div class="s-card rounded-2xl p-4 space-y-1">
-                  <div class="font-bold s-ink">${t}</div>
-                  <div class="font-black" style="color:var(--positive);">${s}</div>
-                  <div class="s-faint">${d}</div>
-                </div>`).join('')}
+          <div class="max-w-5xl space-y-5 text-xs">
+            <!-- System Health -->
+            <div class="space-y-3">
+              <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">صحة النظام</h1>
+              <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-3">
+                ${[
+                  ['بوابة واتساب السحابية', 'WhatsApp Cloud Webhooks', 'شغال · 99.98%', 'زمن الاستجابة: 140 مللي ثانية'],
+                  ['بوابة الذكاء الاصطناعي', 'AI Gateway & Routing', 'شغال · مستقر', 'متوسط الرد: 1.8 ثانية'],
+                  ['قاعدة البيانات وقفل الحالات', 'Database & Soft-Lock RPC', 'شغال · 0 أخطاء', 'آخر نسخة احتياطية: من ساعة'],
+                ].map(([ar,en,s,d]) => `
+                  <div class="s-card rounded-2xl p-4 space-y-1">
+                    <div class="font-bold s-ink">${ar}</div>
+                    <div class="text-[11px] font-mono s-faint" dir="ltr">${en}</div>
+                    <div class="font-black pt-1" style="color:var(--positive);">${s}</div>
+                    <div class="s-faint">${d}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+
+            <!-- Marketing Team Operations -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold s-ink">فريق التسويق (إدارة الحملات وربط العملاء)</h2>
+                <button onclick="toast('تم نسخ رابط ربط واتساب للعميل ✓')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">🔗 نسخ رابط ربط واتساب</button>
+              </div>
+              <div class="s-card rounded-2xl divide-y s-border">
+                ${[
+                  { name: 'م. طارق سمير', role: 'مدير إعلانات', clinics: '4 منشآت', leads: '640 عميل', attendRate: '41%', cpa: '165 ج.م' },
+                  { name: 'أ. ريم هشام', role: 'أخصائية محتوى وربط', clinics: '3 منشآت', leads: '410 عميل', attendRate: '38%', cpa: '190 ج.م' },
+                ].map(m => `
+                  <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-sm s-ink">${m.name}</div>
+                      <div class="s-faint mt-0.5">${m.role} · ${m.clinics}</div>
+                    </div>
+                    <div class="flex gap-4 tabular-nums">
+                      <div class="text-center"><div class="font-bold s-ink">${m.leads}</div><div class="text-[10px] s-faint">استفسارات</div></div>
+                      <div class="text-center"><div class="font-bold" style="color:var(--positive);">${m.attendRate}</div><div class="text-[10px] s-faint">نسبة الحضور</div></div>
+                      <div class="text-center"><div class="font-bold" style="color:var(--brand);">${m.cpa}</div><div class="text-[10px] s-faint">تكلفة الحضور</div></div>
+                    </div>
+                  </div>`).join('')}
+              </div>
             </div>
           </div>`;
       }

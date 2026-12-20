@@ -139,6 +139,10 @@
     .mv-select-opt:hover { background: var(--bg-hover); }
     .mv-select-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
     .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .mobile-frame * { scrollbar-width: none; -ms-overflow-style: none; }
+    .mobile-frame *::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -166,6 +170,11 @@
           <button id="sh-0" onclick="setShade(0,'#113B27','#0D2F1F','#092216','#EBF2EE','rgba(35,134,89,0.22)')" class="w-5 h-5 rounded-full transition" style="background:#113B27;border:1.5px solid rgba(255,255,255,0.7);box-shadow:0 0 0 2px var(--bg-surface),0 0 0 4px var(--brand);" title="#113B27"></button>
           <button id="sh-1" onclick="setShade(1,'#1F4A37','#173B2B','#0F291E','#ECF3EF','rgba(31,74,55,0.28)')" class="w-5 h-5 rounded-full transition" style="background:#1F4A37;border:1.5px solid rgba(255,255,255,0.7);" title="#1F4A37"></button>
           <button id="sh-2" onclick="setShade(2,'#2F4538','#24362B','#19261E','#EEF2EE','rgba(47,69,56,0.32)')" class="w-5 h-5 rounded-full transition" style="background:#2F4538;border:1.5px solid rgba(255,255,255,0.7);" title="#2F4538"></button>
+        </div>
+        <div class="flex items-center s-subtle p-1 rounded-xl text-[11px]" title="مقارنة عرض الصفحات على الكمبيوتر (ملاحظة 15)">
+          <span class="px-1.5 s-soft font-bold whitespace-nowrap">العرض:</span>
+          <button onclick="setLayoutProp('full')" id="lp-full" class="px-2 py-1 rounded-lg font-bold s-btn whitespace-nowrap">مقترح 1 (كامل)</button>
+          <button onclick="setLayoutProp('focus')" id="lp-focus" class="px-2 py-1 rounded-lg font-medium s-soft whitespace-nowrap">مقترح 2 (متوسط)</button>
         </div>
         <div class="flex items-center s-subtle p-1 rounded-xl text-xs">
           <button onclick="setVP('desktop')" id="vp-d" class="px-3 py-1 rounded-lg font-bold s-btn whitespace-nowrap">كمبيوتر</button>
@@ -212,6 +221,35 @@
     // Core UI State
     let cur = 's09';
     let vp = 'desktop';
+    let layoutProp = 'full'; // 'full' (Proposal 1: unified full-width) | 'focus' (Proposal 2: wider centered max-w-4xl)
+    function setLayoutProp(m) {
+      layoutProp = m;
+      const b1 = document.getElementById('lp-full');
+      const b2 = document.getElementById('lp-focus');
+      if (b1 && b2) {
+        b1.className = m === 'full' ? 'px-2 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-2 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+        b2.className = m === 'focus' ? 'px-2 py-1 rounded-lg font-bold s-btn whitespace-nowrap' : 'px-2 py-1 rounded-lg font-medium s-soft whitespace-nowrap';
+      }
+      render();
+      toast(m === 'full' ? 'مقترح 1: عرض كامل موحّد على كل الشاشات' : 'مقترح 2: عرض تركيز متوسط (max-w-4xl)');
+    }
+    function roleHomeCta() {
+      if (role === 'reception') return { label: 'الذهاب لحجوزات النهارده', action: "go('s17')" };
+      if (role === 'owner' || role === 'manager') return { label: 'الذهاب للشغل النهارده', href: './batch3.html' };
+      return { label: 'الذهاب لشغلي', action: "go('s09')" };
+    }
+    function renderRoleLock(title, desc) {
+      const cta = roleHomeCta();
+      return `
+        <div class="max-w-md mx-auto my-12 s-card rounded-3xl p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+          <div class="text-base font-bold s-ink">${title}</div>
+          <p class="text-xs s-soft">${desc}</p>
+          ${cta.href
+            ? `<a href="${cta.href}" class="inline-flex items-center justify-center h-10 px-5 rounded-xl s-btn text-xs font-bold">${cta.label}</a>`
+            : `<button onclick="${cta.action}" class="h-10 px-5 rounded-xl s-btn text-xs font-bold">${cta.label}</button>`}
+        </div>`;
+    }
     let role = 'agent'; // Default to Call Center on Batch 2; switchable to owner | manager | agent | reception | hybrid
     let openMenuId = null;
     let openMenuDropUp = false;
@@ -670,6 +708,15 @@
       // ============================================================
       // S09-S10: شغلي (Sequential Agent Focus Queue)
       // ============================================================
+      if (['s09','s11','s13','s15'].includes(cur) && role === 'reception') {
+        box.innerHTML = `${appHeader('شغلي')}${renderRoleLock('شاشة «شغلي» مخصصة لفريق الكول سنتر', 'دورك الحالي (ريسيبشن) مخصص للاستقبال وتسجيل الحضور والمواعيد اليومية.')}${mobileBottomNav()}`;
+        return;
+      }
+      if (['s17','s19','s22','s23'].includes(cur) && role === 'agent') {
+        box.innerHTML = `${appHeader('الاستقبال والحضور')}${renderRoleLock('شاشات الاستقبال مخصصة للريسيبشن', 'دورك الحالي (كول سنتر) مخصص لمتابعة الحالات وحجز المواعيد وتأكيد مواعيد بكرة.')}${mobileBottomNav()}`;
+        return;
+      }
+
       if (cur === 's09') {
         const remaining = queueCases.length;
         const activeCase = workMode === 'landline'
@@ -708,28 +755,29 @@
 
         const isLocked = workMode === 'locked';
         const isOversight = role === 'owner' || role === 'manager';
+        const s09WrapClass = isMob ? 'space-y-3' : (layoutProp === 'full' ? 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-start' : 'max-w-4xl mx-auto space-y-3');
         box.innerHTML = `
           ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${remaining}</span>`)}
-          <div class="max-w-2xl mx-auto space-y-3">
-            ${topAlerts}
-
-            <!-- Pure 1-Case Sequential Focus Card (No cluttered queue strip or duplicate side cards) -->
-            <div class="s-card rounded-3xl p-4 sm:p-6 space-y-4">
-              <!-- Header Row -->
+          ${topAlerts ? `<div class="${isMob || layoutProp==='full' ? 'mb-3' : 'max-w-4xl mx-auto mb-3'}">${topAlerts}</div>` : ''}
+          <div class="${s09WrapClass}">
+            <!-- Pure 1-Case Sequential Focus Card -->
+            <div class="s-card rounded-3xl p-4 sm:p-6 space-y-4 ${!isMob && layoutProp==='full' ? 'lg:col-span-8' : ''}">
+              <!-- Header Row (Single-line name on Mobile) -->
               <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-base sm:text-xl font-bold s-ink">${activeCase.name}</h2>
-                    ${activeCase.urgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--danger-soft);color:var(--danger);">متأخر ${activeCase.waitMin} د</span>` : ''}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <h2 class="${isMob ? 'text-[15px]' : 'text-xl'} font-bold s-ink truncate">${activeCase.name}</h2>
+                    ${!isMob && activeCase.urgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums" style="background:var(--danger-soft);color:var(--danger);">متأخر ${activeCase.waitMin} د</span>` : ''}
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 text-xs s-soft mt-1">
+                    ${isMob && activeCase.urgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--danger-soft);color:var(--danger);">متأخر ${activeCase.waitMin} د</span>` : ''}
                     <span dir="ltr" class="tabular-nums font-bold s-ink">${activeCase.phone}</span>
                     <span>·</span><span>${activeCase.service}</span>
                     <span>·</span><span>${activeCase.source}</span>
                     <span>·</span><span>${activeCase.branch}</span>
                   </div>
                 </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${isOversight?'var(--bg-subtle)':isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${isOversight?'var(--ink-soft)':isLocked?'var(--warn)':'var(--positive)'};">
+                <span class="text-[10.5px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${isOversight?'var(--bg-subtle)':isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${isOversight?'var(--ink-soft)':isLocked?'var(--warn)':'var(--positive)'};">
                   ${isOversight ? '👁 إشراف · عند سارة' : isLocked ? '🔒 عند سارة · 11 د' : '🔒 محجوزة لك · ' + activeCase.lockMin + ' د'}
                 </span>
               </div>
@@ -810,7 +858,18 @@
                 <span class="s-faint tabular-nums">حالة ${queueIdx + 1} من ${remaining}</span>
               </div>
             </div>
-          </div>`;
+            ${!isMob && layoutProp === 'full' ? `
+              <div class="lg:col-span-4 s-card rounded-3xl p-5 space-y-3 text-xs">
+                <div class="font-bold s-ink">تفاصيل الحالة</div>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between py-1.5 border-b s-border"><span class="s-soft">المرحلة</span><span class="font-bold s-ink">${activeCase.stage || 'بانتظار الرد'}</span></div>
+                  <div class="flex items-center justify-between py-1.5 border-b s-border"><span class="s-soft">الخدمة</span><span class="font-bold s-ink">${activeCase.service}</span></div>
+                  <div class="flex items-center justify-between py-1.5 border-b s-border"><span class="s-soft">المصدر</span><span class="font-bold s-ink">${activeCase.source}</span></div>
+                  <div class="flex items-center justify-between py-1.5"><span class="s-soft">الفرع</span><span class="font-bold s-ink">${activeCase.branch}</span></div>
+                </div>
+                <button onclick="go('s13')" class="w-full h-10 rounded-xl s-subtle font-bold s-ink">فتح سجل حديث المساعد الذكي ←</button>
+              </div>` : ''}
+          </div>${mobileBottomNav()}`;
       }
 
       // ============================================================
@@ -1114,7 +1173,7 @@
             </div>
 
             <!-- Status Tabs -->
-            <div class="flex gap-1.5 overflow-x-auto pb-1">
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pe-4">
               ${[['all','الكل'],['waiting','منتظر'],['attended','حضر'],['noshow','لم يحضر'],['cancelled','ملغي']].map(([k,l]) => `
                 <button onclick="recFilter='${k}';render()" class="px-3 py-1.5 rounded-xl whitespace-nowrap font-bold transition ${recFilter===k?'s-btn':'s-subtle s-soft'}">
                   ${l} <span class="opacity-75 tabular-nums">(${counts[k]})</span>
@@ -1131,7 +1190,7 @@
       // ============================================================
       else if (cur === 's19') {
         box.innerHTML = `
-          ${appHeader('حجز مباشر (Walk-in)', `<button onclick="go('s17')" class="text-xs font-bold s-soft">→ حجوزات النهارده</button>`)}
+          ${appHeader('حجز مباشر: <span dir="ltr">Walk-in</span>', `<button onclick="go('s17')" class="text-xs font-bold s-soft">→ حجوزات النهارده</button>`)}
           <div class="max-w-lg mx-auto s-card rounded-3xl p-5 space-y-4 text-xs">
             <div class="space-y-2">
               <label class="font-bold s-ink block">رقم الموبايل</label>
@@ -1164,9 +1223,10 @@
       // S22: الحضور المنسي (Yesterday's Unmarked Appointments)
       // ============================================================
       else if (cur === 's22') {
+        const s22Wrap = isMob ? 'space-y-2.5 text-xs' : (layoutProp === 'full' ? 'w-full space-y-2.5 text-xs' : 'max-w-4xl mx-auto space-y-2.5 text-xs');
         box.innerHTML = `
           ${appHeader('الحضور المنسي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:${missedList.length?'var(--danger-soft)':'var(--positive-soft)'};color:${missedList.length?'var(--danger)':'var(--positive)'};">${missedList.length} متبقي</span>`)}
-          <div class="max-w-2xl mx-auto space-y-2.5 text-xs">
+          <div class="${s22Wrap}">
             ${missedList.map(m => `
               <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>

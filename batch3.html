@@ -133,6 +133,10 @@
     }
     .mv-select-opt:hover { background: var(--bg-hover); }
     .mv-select-opt.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .mobile-frame * { scrollbar-width: none; -ms-overflow-style: none; }
+    .mobile-frame *::-webkit-scrollbar { display: none; }
     .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
   </style>
 </head>
@@ -379,17 +383,46 @@
       sb.classList.remove('hidden');
       const f = FACILITY_MAP[facilityType];
       const rm = getRoleMeta();
+
+      function renderRoleLock(title, desc) {
+        const isRec = role === 'reception';
+        const ctaLabel = isRec ? 'الذهاب لحجوزات النهارده' : (rm.canSeeMgmt ? 'الذهاب للشغل النهارده' : 'الذهاب لشغلي');
+        const ctaHref = rm.canSeeMgmt ? null : './batch2.html';
+        return `
+          <div class="max-w-md mx-auto my-12 s-card rounded-3xl p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+            <div class="text-base font-bold s-ink">${title}</div>
+            <p class="text-xs s-soft">${desc}</p>
+            ${ctaHref
+              ? `<a href="${ctaHref}" class="inline-flex items-center justify-center h-10 px-5 rounded-xl s-btn text-xs font-bold">${ctaLabel}</a>`
+              : `<button onclick="go('s24')" class="h-10 px-5 rounded-xl s-btn text-xs font-bold">${ctaLabel}</button>`}
+          </div>`;
+      }
+
+      if ((cur === 's24' || cur === 's26') && !rm.canSeeMgmt) {
+        box.innerHTML = renderRoleLock('شاشة «الشغل النهارده» للإدارة فقط', 'متابعة المؤشرات وكل حالات المنشأة متاحة لصاحب المركز ومدير المركز فقط.');
+        return;
+      }
+      if (cur === 's27' && !rm.canSeeMgmt) {
+        box.innerHTML = renderRoleLock('أداء الفريق للإدارة فقط', 'مقارنة سرعة الرد ونسب الحجز بين الموظفين متاحة لصاحب المركز ومدير المركز فقط.');
+        return;
+      }
+      if (cur === 's31' && !rm.canSeeMgmt) {
+        box.innerHTML = renderRoleLock('دمج المرضى المكررين للإدارة فقط', 'صلاحية دمج سجلات المرضى متاحة لصاحب المركز ومدير المركز فقط.');
+        return;
+      }
+      const rm = getRoleMeta();
       const urgentCnt = todayCases.filter(c => c.urgent).length;
 
       const navMgmt = [
-        { id: 's24', icon: 'grid', label: 'الشغل النهارده', badge: urgentCnt, urgent: urgentCnt > 0 },
-        { id: 's28', icon: 'users', label: 'دليل المرضى', badge: patients.length, urgent: false },
-        { id: 's27', icon: 'chart', label: 'أداء الفريق', badge: 0, urgent: false },
-        { id: 's31', icon: 'merge', label: 'دمج المكررين', badge: mergedDone ? 0 : 1, urgent: false },
-      ];
+        { id: 's24', icon: 'grid', label: 'الشغل النهارده', badge: urgentCnt, urgent: urgentCnt > 0, show: rm.canSeeMgmt },
+        { id: 's28', icon: 'users', label: 'دليل المرضى', badge: patients.length, urgent: false, show: true },
+        { id: 's27', icon: 'chart', label: 'أداء الفريق', badge: 0, urgent: false, show: rm.canSeeMgmt },
+        { id: 's31', icon: 'merge', label: 'دمج المكررين', badge: mergedDone ? 0 : 1, urgent: false, show: rm.canSeeMgmt },
+      ].filter(x => x.show);
       const navSetup = [
-        { icon: 'building', label: 'ملف المنشأة والفريق', href: './batch4.html', show: true },
-        { icon: 'chart', label: 'التقارير والباقة', href: './batch5.html', show: true },
+        { icon: 'building', label: 'ملف المنشأة والفريق', href: './batch4.html', show: rm.canSeeMgmt },
+        { icon: 'chart', label: 'التقارير والباقة', href: './batch5.html', show: rm.canSeeMgmt },
         { icon: 'wallet', label: 'الحملات والتسويق', href: './batch6.html', show: rm.canSeeBilling },
       ].filter(x => x.show);
 
@@ -437,6 +470,7 @@
           </div>
 
           <!-- Setup & Billing -->
+          ${navSetup.length ? `
           <div class="space-y-1 pt-2 border-t s-border">
             <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإعدادات والمالية</div>
             <nav class="space-y-0.5 text-[12.5px]">
@@ -445,7 +479,7 @@
                   ${ICONS[m.icon]}<span class="truncate">${m.label}</span>
                 </a>`).join('')}
             </nav>
-          </div>
+          </div>` : ''}
 
           <!-- Secondary: Quick Ops Oversight -->
           <div class="space-y-1 pt-2 border-t s-border">
@@ -729,6 +763,35 @@
       shell.className = isMob ? 'mobile-frame flex flex-col' : '';
       box.className = isMob ? 'flex-1 overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
       const f = FACILITY_MAP[facilityType];
+      const rm = getRoleMeta();
+
+      function renderRoleLock(title, desc) {
+        const isRec = role === 'reception';
+        const ctaLabel = isRec ? 'الذهاب لحجوزات النهارده' : (rm.canSeeMgmt ? 'الذهاب للشغل النهارده' : 'الذهاب لشغلي');
+        const ctaHref = rm.canSeeMgmt ? null : './batch2.html';
+        return `
+          <div class="max-w-md mx-auto my-12 s-card rounded-3xl p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+            <div class="text-base font-bold s-ink">${title}</div>
+            <p class="text-xs s-soft">${desc}</p>
+            ${ctaHref
+              ? `<a href="${ctaHref}" class="inline-flex items-center justify-center h-10 px-5 rounded-xl s-btn text-xs font-bold">${ctaLabel}</a>`
+              : `<button onclick="go('s24')" class="h-10 px-5 rounded-xl s-btn text-xs font-bold">${ctaLabel}</button>`}
+          </div>`;
+      }
+
+      if ((cur === 's24' || cur === 's26') && !rm.canSeeMgmt) {
+        box.innerHTML = renderRoleLock('شاشة «الشغل النهارده» للإدارة فقط', 'متابعة المؤشرات وكل حالات المنشأة متاحة لصاحب المركز ومدير المركز فقط.');
+        return;
+      }
+      if (cur === 's27' && !rm.canSeeMgmt) {
+        box.innerHTML = renderRoleLock('أداء الفريق للإدارة فقط', 'مقارنة سرعة الرد ونسب الحجز بين الموظفين متاحة لصاحب المركز ومدير المركز فقط.');
+        return;
+      }
+      if (cur === 's31' && !rm.canSeeMgmt) {
+        box.innerHTML = renderRoleLock('دمج المرضى المكررين للإدارة فقط', 'صلاحية دمج سجلات المرضى متاحة لصاحب المركز ومدير المركز فقط.');
+        return;
+      }
 
       // ============================================================
       // S24-S25: الشغل النهارده (Mercury 6 KPIs + Attio Live Table)
@@ -782,7 +845,7 @@
 
             <!-- Live Cases Toolbar -->
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pe-4">
                 ${[['all','الكل'],['urgent','متأخر >10 د'],['waiting','بانتظار الرد'],['booked','محجوز'],['attended','حضر']].map(([k,l]) => `
                   <button onclick="todayFilter='${k}';render()" class="px-3 py-1.5 rounded-xl whitespace-nowrap font-bold transition ${todayFilter===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('')}
               </div>
@@ -857,14 +920,15 @@
           <div class="space-y-4 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">دليل المرضى <span class="text-xs px-2 py-0.5 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">${patients.length}</span></h1>
-              <div class="flex items-center gap-2">
-                <button onclick="exportModalOpen=true;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تصدير Excel</button>
-                <button onclick="go('s31')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">دمج المكررين</button>
-              </div>
+              ${rm.canSeeMgmt ? `
+                <div class="flex items-center gap-2">
+                  <button onclick="exportModalOpen=true;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تصدير: <span dir="ltr">Excel</span></button>
+                  <button onclick="go('s31')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">دمج المكررين</button>
+                </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full s-subtle s-soft">للاطلاع فقط</span>`}
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pe-4">
                 ${[['all','الكل'],['repeat','زيارات متكررة'],['dup','مكررين محتملين']].map(([k,l]) => `
                   <button onclick="patFilter='${k}';render()" class="px-3 py-1.5 rounded-xl whitespace-nowrap font-bold ${patFilter===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('')}
               </div>
