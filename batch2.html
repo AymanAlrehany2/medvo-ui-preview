@@ -561,12 +561,11 @@
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
 
-          <!-- Primary CTA (Only for Staff roles; Owner/Manager see Management first!) -->
-          ${role==='agent' || role==='reception' || role==='hybrid' ? `
-            <div class="grid ${role==='hybrid'?'grid-cols-2':'grid-cols-1'} gap-1.5 text-[11.5px]">
-              ${role !== 'reception' ? `<button onclick="go('s11')" class="h-9 px-2.5 rounded-xl s-btn font-bold flex items-center justify-center gap-1 whitespace-nowrap">${ICONS.plus}<span>حجز ميعاد</span></button>` : ''}
-              ${role !== 'agent' ? `<button onclick="go('s19')" class="h-9 px-2.5 rounded-xl ${role==='reception'?'s-btn':'s-subtle s-ink'} font-bold whitespace-nowrap">+ مباشر</button>` : ''}
-            </div>` : `
+          <!-- Primary CTA (Only Reception/Hybrid needs Walk-in CTA; Call Center books strictly inside the active case!) -->
+          ${role==='reception' || role==='hybrid' ? `
+            <div class="text-[11.5px]">
+              <button onclick="go('s19')" class="w-full h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر (Walk-in)</button>
+            </div>` : role==='agent' ? '' : `
             <div class="space-y-1">
               <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والمتابعة</div>
               <nav class="space-y-0.5 text-[12.5px]">
@@ -706,108 +705,87 @@
         }
 
         const isLocked = workMode === 'locked';
+        const isOversight = role === 'owner' || role === 'manager';
         box.innerHTML = `
           ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${remaining}</span>`)}
-          <div class="space-y-3">
+          <div class="max-w-2xl mx-auto space-y-3">
             ${topAlerts}
 
-            <!-- Queue Strip -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-              ${queueCases.map((c, idx) => `
-                <button onclick="queueIdx=${idx};workMode=c.landline?'landline':'normal';render()" class="px-3 py-1.5 rounded-xl text-xs whitespace-nowrap flex items-center gap-1.5 border transition"
-                  style="${activeCase.id===c.id ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:700;' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
-                  ${c.urgent ? `<span class="dot" style="background:var(--danger);"></span>` : ''}
-                  <span>${c.name.split(' ')[0]} ${c.name.split(' ')[1] || ''}</span>
-                  <span class="text-[10px] opacity-70 tabular-nums">${c.waitMin}د</span>
-                </button>`).join('')}
-            </div>
-
-            <!-- Focus Case Card -->
-            <div class="grid grid-cols-1 ${isMob?'':'lg:grid-cols-3'} gap-3">
-              <div class="${isMob?'':'lg:col-span-2'} s-card rounded-3xl p-4 sm:p-5 space-y-4">
-                <!-- Header Row -->
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h2 class="text-base sm:text-lg font-bold s-ink">${activeCase.name}</h2>
-                      ${activeCase.urgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--danger-soft);color:var(--danger);">متأخر ${activeCase.waitMin} د</span>` : ''}
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs s-soft mt-1">
-                      <span dir="ltr" class="tabular-nums font-semibold s-ink">${activeCase.phone}</span>
-                      <span>·</span>
-                      <span>${activeCase.source}</span>
-                      <span>·</span>
-                      <span>${activeCase.branch}</span>
-                    </div>
+            <!-- Pure 1-Case Sequential Focus Card (No cluttered queue strip or duplicate side cards) -->
+            <div class="s-card rounded-3xl p-4 sm:p-6 space-y-4">
+              <!-- Header Row -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-base sm:text-xl font-bold s-ink">${activeCase.name}</h2>
+                    ${activeCase.urgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background:var(--danger-soft);color:var(--danger);">متأخر ${activeCase.waitMin} د</span>` : ''}
                   </div>
-                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${(role==='owner'||role==='manager')?'var(--bg-subtle)':isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${(role==='owner'||role==='manager')?'var(--ink-soft)':isLocked?'var(--warn)':'var(--positive)'};">
-                    ${(role==='owner'||role==='manager') ? '👁 إشراف · المسؤول: سارة أحمد' : isLocked ? '🔒 عند سارة · 11 د' : '🔒 محجوزة لك · ' + activeCase.lockMin + ' د'}
-                  </span>
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs s-soft mt-1">
+                    <span dir="ltr" class="tabular-nums font-bold s-ink">${activeCase.phone}</span>
+                    <span>·</span><span>${activeCase.service}</span>
+                    <span>·</span><span>${activeCase.source}</span>
+                    <span>·</span><span>${activeCase.branch}</span>
+                  </div>
                 </div>
-
-                <!-- Soft-Lock Banner if locked by colleague (RBAC: Override only for Owner/Ops Manager) -->
-                ${isLocked ? `
-                  <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--warn-soft);border-color:var(--warn);">
-                    <div class="font-bold" style="color:var(--warn);">سارة أحمد شغالة على الحالة دي دلوقتي (متبقي ١١ دقيقة)</div>
-                    ${ROLES[role].canOverrideLock ? `<button onclick="workMode='normal';render();toast('تم سحب القفل وتحويل الحالة إليك ✓')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">سحب القفل</button>` : `<span class="text-[11px] font-bold" style="color:var(--warn);">للقراءة فقط</span>`}
-                  </div>` : ''}
-
-                <!-- Landline Notice (No WhatsApp) -->
-                ${activeCase.landline ? `
-                  <div class="p-3 rounded-2xl text-xs font-bold flex items-center gap-2" style="background:var(--bg-subtle);color:var(--ink-soft);">
-                    <span>📞 رقم أرضي بدون واتساب · المتابعة بالمكالمة فقط</span>
-                  </div>` : ''}
-
-                <!-- AI Summary -->
-                <div class="p-3.5 rounded-2xl s-subtle space-y-1 text-xs">
-                  <div class="text-[11px] font-bold" style="color:var(--brand);">ملخص المساعد الذكي</div>
-                  <div class="s-ink leading-relaxed">${activeCase.aiSummary}</div>
-                </div>
-
-                <!-- Manager Note -->
-                ${activeCase.managerNote ? `
-                  <div class="p-3 rounded-2xl border text-xs flex items-center gap-2" style="background:var(--warn-soft);border-color:var(--warn);color:var(--warn);">
-                    <span class="font-bold">${activeCase.managerNote}</span>
-                  </div>` : ''}
-
-                <!-- Primary Actions (Call Center vs Owner/Manager Oversight) -->
-                ${(role === 'owner' || role === 'manager') ? `
-                  <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-3'} gap-2 pt-1">
-                    <button onclick="go('s13')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو ملف الحالة</button>
-                    <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
-                    <button onclick="go('s11')" class="h-11 rounded-xl s-subtle text-xs font-bold s-soft hover:s-ink whitespace-nowrap ${isMob?'col-span-2':''}">تدخل مباشر (حجز)</button>
-                  </div>` : `
-                  <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-4'} gap-2 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
-                    <button onclick="go('s11')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">حجز ميعاد ✓</button>
-                    <button onclick="go('s12')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">نتيجة مكالمة</button>
-                    <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">📞 اتصال</button>
-                    <button onclick="go('s13')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">📋 ملف الحالة</button>
-                  </div>`}
-
-                <!-- Bottom Skip / Next -->
-                <div class="pt-3 border-t s-border flex items-center justify-between text-xs">
-                  <button onclick="nextQueueCase()" class="font-bold s-soft hover:s-ink">تخطي للتالية ←</button>
-                  <button onclick="go('s13')" class="font-bold" style="color:var(--brand);">فتح الملف الكامل</button>
-                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${isOversight?'var(--bg-subtle)':isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${isOversight?'var(--ink-soft)':isLocked?'var(--warn)':'var(--positive)'};">
+                  ${isOversight ? '👁 إشراف · عند سارة' : isLocked ? '🔒 عند سارة · 11 د' : '🔒 محجوزة لك · ' + activeCase.lockMin + ' د'}
+                </span>
               </div>
 
-              <!-- Side Context Card (Desktop + stacked on Mobile) -->
-              <div class="s-card rounded-3xl p-4 space-y-3 text-xs">
-                <div class="font-bold s-ink">تفاصيل سريعة</div>
-                <div class="space-y-2">
-                  <div class="flex justify-between"><span class="s-faint">المرحلة</span><span class="font-bold s-ink">${activeCase.stage}</span></div>
-                  <div class="flex justify-between"><span class="s-faint">الخدمة المطلوبة</span><span class="font-bold s-ink">${activeCase.service}</span></div>
-                  <div class="flex justify-between"><span class="s-faint">الحملة</span><span class="font-bold s-ink">${activeCase.campaign}</span></div>
-                  <div class="flex justify-between"><span class="s-faint">الفرع</span><span class="font-bold s-ink">${activeCase.branch}</span></div>
+              <!-- Soft-Lock Banner -->
+              ${isLocked ? `
+                <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--warn-soft);border-color:var(--warn);">
+                  <div class="font-bold" style="color:var(--warn);">سارة أحمد شغالة على الحالة دي دلوقتي (متبقي ١١ دقيقة)</div>
+                  ${ROLES[role].canOverrideLock ? `<button onclick="workMode='normal';render();toast('تم سحب القفل ✓')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">سحب القفل</button>` : `<span class="text-[11px] font-bold" style="color:var(--warn);">للقراءة فقط</span>`}
+                </div>` : ''}
+
+              <!-- Landline Notice -->
+              ${activeCase.landline ? `
+                <div class="p-3 rounded-2xl text-xs font-bold" style="background:var(--bg-subtle);color:var(--ink-soft);">
+                  📞 رقم أرضي بدون واتساب · المتابعة بالمكالمة فقط
+                </div>` : ''}
+
+              <!-- AI Summary + Inline Expandable Transcript -->
+              <div class="p-3.5 rounded-2xl s-subtle space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold" style="color:var(--brand);">ملخص المساعد الذكي</span>
+                  <button onclick="go('s13')" class="text-[11px] font-bold hover:underline" style="color:var(--brand);">عرض سجل الحديث ←</button>
                 </div>
-                <div class="pt-2 border-t s-border space-y-2">
-                  <div class="font-bold s-ink">الحالات التالية في طابورك</div>
-                  ${queueCases.filter(c => c.id !== activeCase.id).map(c => `
-                    <button onclick="queueIdx=queueCases.findIndex(x=>x.id==='${c.id}');render()" class="w-full p-2.5 rounded-xl s-subtle text-right flex items-center justify-between gap-2">
-                      <span class="font-bold s-ink truncate">${c.name}</span>
-                      <span class="text-[10px] s-faint tabular-nums shrink-0">${c.waitMin} د</span>
-                    </button>`).join('')}
-                </div>
+                <div class="s-ink leading-relaxed">${activeCase.aiSummary}</div>
+              </div>
+
+              <!-- Manager Note -->
+              ${activeCase.managerNote ? `
+                <div class="p-3 rounded-2xl border text-xs font-bold" style="background:var(--warn-soft);border-color:var(--warn);color:var(--warn);">
+                  ${activeCase.managerNote}
+                </div>` : ''}
+
+              <!-- Clean Action Flow: Call -> 1-Tap Outcome (OR Oversight for Owner/Manager) -->
+              ${isOversight ? `
+                <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-3'} gap-2 pt-1">
+                  <button onclick="go('s13')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو ملف الحالة</button>
+                  <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
+                  <button onclick="go('s11')" class="h-11 rounded-xl s-subtle text-xs font-bold s-soft hover:s-ink whitespace-nowrap ${isMob?'col-span-2':''}">تدخل مباشر (حجز)</button>
+                </div>` : `
+                <div class="space-y-3 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
+                  <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2">
+                    <span>📞 اتصال بـ</span><span dir="ltr" class="tabular-nums">${activeCase.phone}</span>
+                  </button>
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold s-faint">بعد المكالمة، سجّل النتيجة بضغطة واحدة:</div>
+                    <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-4'} gap-2 text-xs">
+                      <button onclick="go('s11')" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
+                      <button onclick="nextQueueCase();toast('تم التسجيل: مردش · جدولة محاولة تانية')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">مردش</button>
+                      <button onclick="go('s12')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">مشغول / لاحقاً</button>
+                      <button onclick="nextQueueCase();toast('تم إغلاق الحالة: مش مهتم')" class="h-11 rounded-xl s-subtle font-bold whitespace-nowrap" style="color:var(--danger);">مش مهتم</button>
+                    </div>
+                  </div>
+                </div>`}
+
+              <!-- Bottom Skip -->
+              <div class="pt-3 border-t s-border flex items-center justify-between text-xs">
+                <button onclick="nextQueueCase()" class="font-bold s-soft hover:s-ink">تخطي للتالية ←</button>
+                <span class="s-faint tabular-nums">حالة ${queueIdx + 1} من ${remaining}</span>
               </div>
             </div>
           </div>`;
