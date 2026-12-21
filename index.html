@@ -424,7 +424,6 @@
       { value: 'eg', label: '🇪🇬 +20', sub: 'مصر' },
       { value: 'sa', label: '🇸🇦 +966', sub: 'السعودية' },
       { value: 'ae', label: '🇦🇪 +971', sub: 'الإمارات' },
-      { value: 'kw', label: '🇰🇼 +965', sub: 'الكويت' },
     ];
     const BOOKING_MODES = [
       { value: 'slots', label: 'مواعيد محددة (Slots)', sub: 'اختيار ساعة محددة لكل مريض' },
@@ -631,7 +630,7 @@
                 ${loginErr ? `<div class="p-2.5 rounded-xl text-[11.5px] font-bold leading-relaxed" style="background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);">${errText}</div>` : ''}
                 <div class="space-y-1">
                   <label class="text-xs font-bold s-ink block">رقم الموبايل أو البريد الإلكتروني</label>
-                  <div class="flex items-center s-input ${loginErr?'s-input-err':''} rounded-xl h-11 overflow-hidden" dir="ltr">
+                  <div class="flex items-center s-input ${loginErr?'s-input-err':''} rounded-xl h-11" dir="ltr">
                     ${showCountry ? medvoSelect({ id: 'login-country', value: countryCode, options: COUNTRIES, onSelectFn: 'setCountry', compact: true, title: 'اختار الدولة' }) : ''}
                     <input id="login-smart-inp" value="${loginIdVal}" oninput="handleSmartLoginInput(this)" placeholder="010... أو doctor@clinic.com" class="flex-1 px-3.5 text-sm bg-transparent s-ink tabular-nums outline-none"/>
                   </div>
