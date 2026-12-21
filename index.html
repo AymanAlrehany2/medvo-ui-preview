@@ -217,6 +217,7 @@
       toast('تم التبديل إلى صلاحية: ' + ROLES[r].label);
     }
     let loginTab = 'phone';
+    let loginLayout = 'row'; // 'row' (form + 2 side-by-side buttons: WhatsApp | Google) | 'single' (single identifier + Continue + Google & WhatsApp)
     let loginErr = false;
     let showLoginPw = false;
     let resetStep = 1;
@@ -563,7 +564,10 @@
       const el = document.getElementById('studio-states');
       if (!el) return;
       if (cur === 's01') {
-        el.innerHTML = `<button onclick="loginErr=!loginErr;render()" class="px-2.5 py-1 rounded-lg font-bold ${loginErr?'s-btn':'s-subtle s-soft'}">حالة خطأ</button>`;
+        el.innerHTML = `
+          <button onclick="loginLayout='row';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${loginLayout==='row'?'s-btn':'s-subtle s-soft'}">شكل 1 (يوزر وباسورد + زرارين)</button>
+          <button onclick="loginLayout='single';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${loginLayout==='single'?'s-btn':'s-subtle s-soft'}">شكل 2 (حقل واحد + متابعة)</button>
+          <button onclick="loginErr=!loginErr;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${loginErr?'s-btn':'s-subtle s-soft'}">حالة خطأ</button>`;
       } else if (cur === 's02') {
         el.innerHTML = [1,2,3].map(n => `<button onclick="resetStep=${n};render()" class="px-2.5 py-1 rounded-lg font-bold ${resetStep===n?'s-btn':'s-subtle s-soft'}">حالة ${n}</button>`).join('');
       } else if (cur === 's04') {
@@ -595,48 +599,83 @@
         const errText = loginTab === 'phone'
           ? 'رقم الموبايل أو كلمة المرور غير صحيحة. بعد ٣ محاولات إضافية يُقفل الدخول مؤقتاً ١٥ دقيقة.'
           : 'البريد الإلكتروني أو كلمة المرور غير صحيحة. بعد ٣ محاولات إضافية يُقفل الدخول مؤقتاً ١٥ دقيقة.';
+        const googleIcon = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09c.95-2.84 3.6-4.96 6.72-4.96z"/></svg>`;
+        const waIcon = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#25D366"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.78 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/></svg>`;
         box.innerHTML = `
           <div class="min-h-full flex flex-col justify-between ${isMob?'py-1':'py-2 min-h-[620px]'}">
             <div class="flex items-center justify-end text-xs">
               <button type="button" onclick="toast('تبديل اللغة إلى English')" class="s-soft hover:s-ink font-bold px-2 py-1 rounded-lg">English</button>
             </div>
-            <div class="w-full max-w-[400px] mx-auto my-auto ${isMob?'py-2 space-y-3.5':'py-5 space-y-5'}">
+            <div class="w-full max-w-[400px] mx-auto my-auto ${isMob?'py-2 space-y-3':'py-5 space-y-5'}">
               <div class="text-center space-y-1.5">
-                <div class="flex justify-center">${medvoLogo(isMob ? 28 : 34)}</div>
+                <div class="flex justify-center">${medvoLogo(isMob ? 26 : 34)}</div>
                 <div><h1 class="${isMob?'text-xl':'text-2xl'} font-bold s-ink">أهلاً بك من جديد</h1><p class="text-xs s-soft mt-0.5">تسجيل الدخول إلى حسابك</p></div>
               </div>
               <div class="s-card rounded-3xl ${isMob?'p-4 space-y-3':'p-6 space-y-4'}">
                 ${loginErr ? `<div class="p-2.5 rounded-xl text-[11.5px] font-bold leading-relaxed" style="background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);">${errText}</div>` : ''}
-                <div class="grid grid-cols-2 s-subtle p-1 rounded-xl text-xs">
-                  <button onclick="loginTab='phone';render()" class="py-1.5 rounded-lg transition ${loginTab==='phone'?'s-card s-ink font-bold':'s-soft font-medium'}">رقم الموبايل</button>
-                  <button onclick="loginTab='email';render()" class="py-1.5 rounded-lg transition ${loginTab==='email'?'s-card s-ink font-bold':'s-soft font-medium'}">البريد الإلكتروني</button>
-                </div>
-                ${loginTab==='phone' ? `
-                  <div class="space-y-1">
-                    <label class="text-xs font-bold s-ink block">رقم الموبايل</label>
-                    <div class="flex s-input ${loginErr?'s-input-err':''} rounded-xl h-11 overflow-hidden" dir="ltr">
-                      ${medvoSelect({ id: 'login-country', value: countryCode, options: COUNTRIES, onSelectFn: 'setCountry', compact: true, title: 'اختار الدولة' })}
-                      <input id="login-phone-inp" value="102 845 1920" oninput="normalizePhone(this)" placeholder="102 845 1920" class="flex-1 px-3 text-sm bg-transparent s-ink tabular-nums outline-none"/>
-                    </div>
-                  </div>` : `
-                  <div class="space-y-1">
-                    <label class="text-xs font-bold s-ink block">البريد الإلكتروني</label>
-                    <input type="email" dir="ltr" value="dr.ahmed@alnoor.com" class="w-full h-11 px-3.5 rounded-xl s-input ${loginErr?'s-input-err':''} text-sm"/>
-                  </div>`}
-                <div class="space-y-1">
-                  <div class="flex justify-between items-center text-xs">
-                    <label class="font-bold s-ink">كلمة المرور</label>
-                    <button onclick="go('s02')" class="font-medium s-soft hover:s-ink hover:underline">نسيت كلمة المرور؟</button>
+                ${loginLayout === 'row' ? `
+                  <div class="grid grid-cols-2 s-subtle p-1 rounded-xl text-xs">
+                    <button onclick="loginTab='phone';render()" class="py-1.5 rounded-lg transition ${loginTab==='phone'?'s-card s-ink font-bold':'s-soft font-medium'}">رقم الموبايل</button>
+                    <button onclick="loginTab='email';render()" class="py-1.5 rounded-lg transition ${loginTab==='email'?'s-card s-ink font-bold':'s-soft font-medium'}">البريد الإلكتروني</button>
                   </div>
-                  <div class="relative flex items-center s-input ${loginErr?'s-input-err':''} rounded-xl h-11">
-                    <input type="${showLoginPw?'text':'password'}" value="Medvo@2026" class="w-full h-full px-3.5 pl-16 bg-transparent s-ink text-sm outline-none"/>
-                    <button type="button" onclick="showLoginPw=!showLoginPw;render()" class="absolute left-3 text-xs font-bold s-soft hover:s-ink flex items-center gap-1 whitespace-nowrap">
-                      <span>${showLoginPw?'إخفاء':'إظهار'}</span>
+                  ${loginTab==='phone' ? `
+                    <div class="space-y-1">
+                      <label class="text-xs font-bold s-ink block">رقم الموبايل</label>
+                      <div class="flex s-input ${loginErr?'s-input-err':''} rounded-xl h-11 overflow-hidden" dir="ltr">
+                        ${medvoSelect({ id: 'login-country', value: countryCode, options: COUNTRIES, onSelectFn: 'setCountry', compact: true, title: 'اختار الدولة' })}
+                        <input id="login-phone-inp" value="102 845 1920" oninput="normalizePhone(this)" placeholder="102 845 1920" class="flex-1 px-3 text-sm bg-transparent s-ink tabular-nums outline-none"/>
+                      </div>
+                    </div>` : `
+                    <div class="space-y-1">
+                      <label class="text-xs font-bold s-ink block">البريد الإلكتروني</label>
+                      <input type="email" dir="ltr" value="dr.ahmed@alnoor.com" class="w-full h-11 px-3.5 rounded-xl s-input ${loginErr?'s-input-err':''} text-sm"/>
+                    </div>`}
+                  <div class="space-y-1">
+                    <div class="flex justify-between items-center text-xs">
+                      <label class="font-bold s-ink">كلمة المرور</label>
+                      <button onclick="go('s02')" class="font-medium s-soft hover:s-ink hover:underline">نسيت كلمة المرور؟</button>
+                    </div>
+                    <div class="relative flex items-center s-input ${loginErr?'s-input-err':''} rounded-xl h-11">
+                      <input type="${showLoginPw?'text':'password'}" value="Medvo@2026" class="w-full h-full px-3.5 pl-16 bg-transparent s-ink text-sm outline-none"/>
+                      <button type="button" onclick="showLoginPw=!showLoginPw;render()" class="absolute left-3 text-xs font-bold s-soft hover:s-ink flex items-center gap-1 whitespace-nowrap">
+                        <span>${showLoginPw?'إخفاء':'إظهار'}</span>
+                      </button>
+                    </div>
+                  </div>
+                  <button onclick="toast('دخول ناجح ← الشغل النهارده')" class="w-full h-11 rounded-xl s-btn text-sm font-bold">تسجيل الدخول</button>
+                  <div class="flex items-center gap-2.5 text-[11px] s-faint">
+                    <span class="flex-1 h-px" style="background:var(--border-hair);"></span>
+                    <span>أو المتابعة عبر</span>
+                    <span class="flex-1 h-px" style="background:var(--border-hair);"></span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="go('s04')" class="h-10 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2 hover:opacity-90">
+                      ${waIcon}<span>واتساب</span>
+                    </button>
+                    <button type="button" onclick="toast('جاري الدخول بحساب Google...')" class="h-10 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2 hover:opacity-90">
+                      ${googleIcon}<span>جوجل</span>
                     </button>
                   </div>
-                </div>
-                <button onclick="toast('دخول ناجح ← الشغل النهارده')" class="w-full h-11 rounded-xl s-btn text-sm font-bold">تسجيل الدخول</button>
-                ${loginTab==='phone' ? `<button type="button" onclick="go('s04')" class="w-full h-10 rounded-xl s-subtle text-xs font-bold s-ink">الدخول عبر واتساب (OTP)</button>` : ''}
+                ` : `
+                  <div class="space-y-1">
+                    <label class="text-xs font-bold s-ink block">رقم الموبايل أو البريد الإلكتروني</label>
+                    <input value="0102 845 1920" placeholder="010... أو doctor@clinic.com" class="w-full h-11 px-3.5 rounded-xl s-input ${loginErr?'s-input-err':''} text-sm"/>
+                  </div>
+                  <button onclick="go('s04')" class="w-full h-11 rounded-xl s-btn text-sm font-bold">متابعة</button>
+                  <div class="flex items-center gap-2.5 text-[11px] s-faint">
+                    <span class="flex-1 h-px" style="background:var(--border-hair);"></span>
+                    <span>أو</span>
+                    <span class="flex-1 h-px" style="background:var(--border-hair);"></span>
+                  </div>
+                  <div class="space-y-2">
+                    <button type="button" onclick="toast('جاري الدخول بحساب Google...')" class="w-full h-11 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2.5 hover:opacity-90">
+                      ${googleIcon}<span>المتابعة عبر جوجل</span>
+                    </button>
+                    <button type="button" onclick="go('s04')" class="w-full h-11 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2.5 hover:opacity-90">
+                      ${waIcon}<span>المتابعة عبر واتساب</span>
+                    </button>
+                  </div>
+                `}
                 <div class="text-center text-xs s-soft pt-0.5">عيادة جديدة؟ <button onclick="go('s03')" style="color:var(--brand);" class="font-bold hover:underline">ابدأ تجربة ٧ أيام مجاناً</button></div>
               </div>
             </div>
