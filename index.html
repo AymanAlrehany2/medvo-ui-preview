@@ -696,7 +696,7 @@
             <div class="max-w-md mx-auto min-h-[540px] flex flex-col justify-center py-6">
               <div class="s-card rounded-3xl p-7 text-center space-y-3 text-xs">
                 <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
-                <h1 class="text-base font-bold s-ink">إنشاء حساب جديد لصاحب المكان فقط</h1>
+                <h1 class="text-base font-bold s-ink">إنشاء حساب جديد لصاحب الحساب فقط</h1>
                 <p class="s-soft leading-relaxed">حسابات الفريق والمديرين يتم إنشاؤها من داخل النظام، ويدخل الموظف مباشرة من شاشة تسجيل الدخول.</p>
                 <button onclick="go('s01')" class="h-10 px-5 rounded-xl s-btn font-bold">الذهاب لتسجيل الدخول</button>
               </div>
@@ -764,8 +764,8 @@
             <div class="max-w-md mx-auto min-h-[540px] flex flex-col justify-center py-6">
               <div class="s-card rounded-3xl p-7 text-center space-y-3 text-xs">
                 <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
-                <h1 class="text-base font-bold s-ink">معالج التجهيز لصاحب المكان فقط</h1>
-                <p class="s-soft leading-relaxed">يظهر معالج التجهيز مرة واحدة فقط عند إنشاء الحساب لصاحب المكان.</p>
+                <h1 class="text-base font-bold s-ink">معالج التجهيز لصاحب الحساب فقط</h1>
+                <p class="s-soft leading-relaxed">يظهر معالج التجهيز مرة واحدة فقط عند إنشاء الحساب لصاحب الحساب.</p>
                 <button onclick="go('s01')" class="h-10 px-5 rounded-xl s-btn font-bold">الذهاب لتسجيل الدخول</button>
               </div>
             </div>`;
@@ -948,10 +948,10 @@
       else if (cur === 's08') {
         const states = {
           expired_owner: { badge: 'انتهاء الاشتراك', title: 'الخدمة موقوفة مؤقتاً<br>بياناتك محفوظة 100%', desc: 'انتهى اشتراك باقة «ميدفو برو». جدّد الاشتراك لإعادة تشغيل النظام فوراً.', btn: 'تجديد الاشتراك الآن', action: "toast('جاري فتح صفحة التجديد')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
-          expired_staff: { badge: 'انتهاء الاشتراك', title: 'اشتراك المكان منتهي مؤقتاً', desc: 'النظام موقوف لحين تجديد الاشتراك من صاحب المكان.', btn: 'تسجيل الخروج', action: "go('s01')", color: 'var(--warn)', bg: 'var(--warn-soft)' },
+          expired_staff: { badge: 'انتهاء الاشتراك', title: 'الاشتراك منتهي مؤقتاً', desc: 'النظام موقوف لحين تجديد الاشتراك من صاحب الحساب.', btn: 'تسجيل الخروج', action: "go('s01')", color: 'var(--warn)', bg: 'var(--warn-soft)' },
           admin_suspended: { badge: 'إيقاف إداري', title: 'تم إيقاف الحساب إدارياً', desc: 'تم تعليق الحساب مؤقتاً من إدارة ميدفو. يرجى التواصل مع الدعم الفني للمراجعة.', btn: 'التواصل مع الدعم الفني', action: "toast('تم فتح محادثة الدعم الفني')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
           branch_stopped: { badge: 'فرع موقوف', title: 'فرع المعادي متوقف مؤقتاً', desc: 'لا توجد حالات نشطة حالياً لأن الفرع المخصص لك متوقف مؤقتاً.', btn: 'تحديث الحالة', action: "toast('تم تحديث الحالة')", color: 'var(--warn)', bg: 'var(--warn-soft)' },
-          account_disabled: { badge: 'حساب موقوف', title: 'تم إيقاف حسابك', desc: 'حسابك غير نشط حالياً. يرجى مراجعة إدارة المكان لإعادة التفعيل.', btn: 'تسجيل الخروج', action: "go('s01')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
+          account_disabled: { badge: 'حساب موقوف', title: 'تم إيقاف حسابك', desc: 'حسابك غير نشط حالياً. يرجى مراجعة إدارة الحساب لإعادة التفعيل.', btn: 'تسجيل الخروج', action: "go('s01')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
         };
         const st = states[lockMode] || states.expired_owner;
         box.innerHTML = `
