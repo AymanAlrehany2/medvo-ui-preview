@@ -219,6 +219,11 @@
     let loginIdVal = '01028451920';
     let loginErr = false;
     let showLoginPw = false;
+    let showResetPw1 = false;
+    let showResetPw2 = false;
+    let otpOrigin = 's01';
+    let otpEditingPhone = false;
+    let otpPhone = '+20 102 845 1920';
     let resetStep = 1;
     let resetPwVal = '';
     let otpCountdown = 42;
@@ -243,8 +248,8 @@
     let pushEnabled = true;
     let prefLang = 'ar';
     const LANG_OPTS = [
-      { value: 'ar', label: 'العربية (RTL)', sub: 'اللغة الافتراضية' },
-      { value: 'en', label: 'English (LTR)', sub: 'Full English interface' },
+      { value: 'ar', label: 'العربية' },
+      { value: 'en', label: 'English' },
     ];
     const COUNTRY_META = {
       eg: 'العملة: جنيه مصري (EGP) • توقيت القاهرة',
@@ -503,7 +508,13 @@
         sb.classList.remove('hidden');
         sb.innerHTML = `
           <div class="space-y-4">
-            <div class="px-1">${medvoLogo(21)}</div>
+            <div class="flex items-center justify-between px-1">
+              ${medvoLogo(21)}
+              <button onclick="go('s63')" title="الإشعارات" class="relative w-8 h-8 rounded-xl flex items-center justify-center transition" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);':'background:var(--bg-subtle);color:var(--ink-soft);'}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                ${unreadCnt ? `<span class="w-2 h-2 rounded-full absolute top-1.5 right-1.5" style="background:var(--danger);"></span>` : ''}
+              </button>
+            </div>
             <div class="p-2.5 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
               <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
               <div class="min-w-0">
@@ -514,10 +525,6 @@
             <nav class="space-y-1 text-xs">
               ${role !== 'reception' ? `<a href="./batch2.html" class="w-full px-3 py-2 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>شغلي</span><span class="text-[10px] px-1.5 py-0.5 rounded-md s-subtle">3</span></a>` : ''}
               ${role !== 'agent' ? `<a href="./batch2.html" class="w-full px-3 py-2 rounded-xl flex items-center justify-between s-soft hover:s-ink"><span>حجوزات النهارده</span><span class="text-[10px] px-1.5 py-0.5 rounded-md s-subtle">5</span></a>` : ''}
-              <button onclick="go('s63')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between text-right" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
-                <span>الإشعارات</span>
-                ${unreadCnt ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums" style="background:var(--danger-soft);color:var(--danger);">${unreadCnt}</span>` : ''}
-              </button>
               <button onclick="go('s64')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between text-right" style="${cur==='s64'?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">
                 <span>حسابي وتفضيلاتي</span>
               </button>
@@ -542,10 +549,9 @@
             <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
           </div>`;
         botBar.innerHTML = isInApp ? `
-          <div class="px-2 py-2 border-t s-border grid grid-cols-4 gap-1 text-[10.5px] shrink-0" style="background:var(--bg-surface);">
+          <div class="px-2 py-2 border-t s-border grid grid-cols-3 gap-1 text-[10.5px] shrink-0" style="background:var(--bg-surface);">
             <a href="./batch2.html" class="py-1.5 rounded-xl text-center s-soft">شغلي</a>
-            <a href="./batch2.html" class="py-1.5 rounded-xl text-center s-soft">اليوم</a>
-            <button onclick="go('s63')" class="py-1.5 rounded-xl text-center ${cur==='s63'?'font-bold':'s-soft'}" style="${cur==='s63'?'background:var(--brand-soft);color:var(--brand);':''}">الإشعارات</button>
+            <a href="./batch2.html" class="py-1.5 rounded-xl text-center s-soft">حجوزات اليوم</a>
             <button onclick="go('s64')" class="py-1.5 rounded-xl text-center ${cur==='s64'?'font-bold':'s-soft'}" style="${cur==='s64'?'background:var(--brand-soft);color:var(--brand);':''}">حسابي</button>
           </div>` : '';
       } else {
@@ -569,11 +575,12 @@
         el.innerHTML = `<button onclick="otpErr=!otpErr;render()" class="px-2.5 py-1 rounded-lg font-bold ${otpErr?'s-btn':'s-subtle s-soft'}">كود خطأ</button>`;
       } else if (cur === 's08') {
         el.innerHTML = [
-          ['expired_owner','انتهاء (مالك)'],
-          ['expired_staff','انتهاء (موظف)'],
+          ['expired_owner','انتهاء اشتراك (مالك)'],
+          ['expired_staff','انتهاء اشتراك (موظف)'],
+          ['admin_suspended','إيقاف إداري'],
           ['branch_stopped','فرع موقوف'],
           ['account_disabled','حساب موقوف'],
-        ].map(([k,l]) => `<button onclick="lockMode='${k}';render()" class="px-2.5 py-1 rounded-lg font-bold ${lockMode===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('');
+        ].map(([k,l]) => `<button onclick="lockMode='${k}';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${lockMode===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('');
       } else if (cur === 's63') {
         el.innerHTML = `<button onclick="notifEmpty=!notifEmpty;render()" class="px-2.5 py-1 rounded-lg font-bold ${notifEmpty?'s-btn':'s-subtle s-soft'}">${notifEmpty?'حالة فيها إشعارات':'حالة فاضية'}</button>`;
       } else {
@@ -591,7 +598,7 @@
 
       if (cur === 's01') {
         const isMob = vp === 'mobile';
-        const errText = 'بيانات الدخول غير صحيحة. بعد ٣ محاولات إضافية يُقفل الدخول مؤقتاً ١٥ دقيقة.';
+        const errText = 'بيانات الدخول غير صحيحة';
         const googleIcon = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09c.95-2.84 3.6-4.96 6.72-4.96z"/></svg>`;
         const waIcon = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#25D366"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.78 14.08c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.35.07.12.07.72-.17 1.4z"/></svg>`;
         box.innerHTML = `
@@ -629,7 +636,7 @@
                   <span class="flex-1 h-px" style="background:var(--border-hair);"></span>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="go('s04')" class="h-10 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2 hover:opacity-90">
+                  <button type="button" onclick="otpOrigin='s01';otpEditingPhone=false;go('s04')" class="h-10 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2 hover:opacity-90">
                     ${waIcon}<span>واتساب</span>
                   </button>
                   <button type="button" onclick="toast('جاري الدخول بحساب Google...')" class="h-10 rounded-xl border s-input text-xs font-bold s-ink flex items-center justify-center gap-2 hover:opacity-90">
@@ -661,10 +668,22 @@
                 <button onclick="go('s01')" class="w-full h-11 rounded-xl s-subtle text-xs font-bold s-ink">العودة لتسجيل الدخول</button>
               ` : `
                 <div class="space-y-3">
-                  <div><label class="text-xs font-bold block mb-1">كلمة المرور الجديدة</label><input id="new-pw-inp" type="password" value="${resetPwVal}" oninput="resetPwVal=this.value;updatePwMeter()" placeholder="اكتب 8 أحرف على الأقل مع رقم" class="w-full h-12 px-4 rounded-xl s-input text-sm"/></div>
+                  <div>
+                    <label class="text-xs font-bold block mb-1">كلمة المرور الجديدة</label>
+                    <div class="relative flex items-center s-input rounded-xl h-12">
+                      <input id="new-pw-inp" type="${showResetPw1?'text':'password'}" value="${resetPwVal}" oninput="resetPwVal=this.value;updatePwMeter()" placeholder="8 أحرف على الأقل مع رقم" class="w-full h-full px-4 pl-16 bg-transparent s-ink text-sm outline-none"/>
+                      <button type="button" onclick="showResetPw1=!showResetPw1;render()" class="absolute left-3 text-xs font-bold s-soft hover:s-ink whitespace-nowrap">${showResetPw1?'إخفاء':'إظهار'}</button>
+                    </div>
+                  </div>
                   <div id="pw-meter" class="flex gap-1">${[1,2,3,4].map(n=>`<div class="h-1 flex-1 rounded-full ${pwScore(resetPwVal)>=n?'':'s-subtle'}" style="${pwScore(resetPwVal)>=n?'background:var(--positive)':''}"></div>`).join('')}</div>
                   <p id="pw-meter-txt" class="text-[11px] s-faint">${pwLabel(resetPwVal)}</p>
-                  <div><label class="text-xs font-bold block mb-1">تأكيد كلمة المرور</label><input id="new-pw-confirm" type="password" placeholder="أعد كتابة كلمة المرور" class="w-full h-12 px-4 rounded-xl s-input text-sm"/></div>
+                  <div>
+                    <label class="text-xs font-bold block mb-1">تأكيد كلمة المرور</label>
+                    <div class="relative flex items-center s-input rounded-xl h-12">
+                      <input id="new-pw-confirm" type="${showResetPw2?'text':'password'}" placeholder="أعد كتابة كلمة المرور" class="w-full h-full px-4 pl-16 bg-transparent s-ink text-sm outline-none"/>
+                      <button type="button" onclick="showResetPw2=!showResetPw2;render()" class="absolute left-3 text-xs font-bold s-soft hover:s-ink whitespace-nowrap">${showResetPw2?'إخفاء':'إظهار'}</button>
+                    </div>
+                  </div>
                   <button onclick="submitNewPassword()" class="w-full h-12 rounded-xl s-btn text-sm font-bold">حفظ والدخول</button>
                 </div>`}
             </div>
@@ -672,6 +691,18 @@
       }
 
       else if (cur === 's03') {
+        if (role !== 'owner') {
+          box.innerHTML = `
+            <div class="max-w-md mx-auto min-h-[540px] flex flex-col justify-center py-6">
+              <div class="s-card rounded-3xl p-7 text-center space-y-3 text-xs">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+                <h1 class="text-base font-bold s-ink">إنشاء حساب جديد لصاحب المكان فقط</h1>
+                <p class="s-soft leading-relaxed">حسابات الفريق والمديرين يتم إنشاؤها من داخل النظام، ويدخل الموظف مباشرة من شاشة تسجيل الدخول.</p>
+                <button onclick="go('s01')" class="h-10 px-5 rounded-xl s-btn font-bold">الذهاب لتسجيل الدخول</button>
+              </div>
+            </div>`;
+          return;
+        }
         const isMob = vp === 'mobile';
         box.innerHTML = `
           <div class="max-w-[440px] mx-auto min-h-full flex flex-col justify-center py-4 space-y-4">
@@ -683,7 +714,7 @@
             <div class="s-card rounded-3xl p-5 sm:p-6 space-y-3.5 text-xs">
               <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
                 <div><label class="font-bold block mb-1">اسمك الكامل</label><input value="د. أحمد الشريف" class="w-full h-11 px-3.5 rounded-xl s-input"/></div>
-                <div><label class="font-bold block mb-1">اسم المنشأة</label><input value="عيادات النور" class="w-full h-11 px-3.5 rounded-xl s-input"/></div>
+                <div><label class="font-bold block mb-1">اسم العيادة / المركز</label><input value="عيادات النور" class="w-full h-11 px-3.5 rounded-xl s-input"/></div>
               </div>
               <div>
                 <label class="font-bold block mb-1">رقم الموبايل (واتساب)</label>
@@ -694,7 +725,7 @@
                 <div class="text-[11px] font-medium mt-1" style="color:var(--brand);">${COUNTRY_META[countryCode]}</div>
               </div>
               <div><label class="font-bold block mb-1">البريد الإلكتروني</label><input dir="ltr" value="dr.ahmed@alnoor.com" class="w-full h-11 px-3.5 rounded-xl s-input"/></div>
-              <button onclick="go('s04')" class="w-full h-12 rounded-xl s-btn text-sm font-bold">متابعة وتأكيد الرقم ←</button>
+              <button onclick="otpOrigin='s03';otpEditingPhone=false;go('s04')" class="w-full h-12 rounded-xl s-btn text-sm font-bold">متابعة وتأكيد الرقم ←</button>
               <div class="text-center text-xs s-soft pt-0.5">عندك حساب بالفعل؟ <button onclick="go('s01')" style="color:var(--brand);" class="font-bold hover:underline">تسجيل الدخول</button></div>
             </div>
           </div>`;
@@ -707,31 +738,48 @@
               ${mark(42)}
               <div>
                 <h1 class="text-xl font-bold s-ink">أكّد رقم موبايلك</h1>
-                <p class="text-xs s-soft mt-1">بعتنالك كود من ٦ أرقام على واتساب <span dir="ltr" class="font-bold tabular-nums">+20 102 845 1920</span></p>
+                <p class="text-xs s-soft mt-1">بعتنالك كود من ٦ أرقام على واتساب <span dir="ltr" class="font-bold tabular-nums">${otpPhone}</span></p>
               </div>
-              ${otpErr ? `<div class="p-2.5 rounded-xl text-xs font-bold" style="background:var(--danger-soft);color:var(--danger);">الكود غير صحيح أو انتهت صلاحيته. جرّب تاني.</div>` : ''}
+              ${otpEditingPhone ? `
+                <div class="flex gap-2" dir="ltr">
+                  <input id="otp-edit-inp" value="${otpPhone}" class="flex-1 h-11 px-3 rounded-xl s-input text-sm tabular-nums"/>
+                  <button type="button" onclick="otpPhone=document.getElementById('otp-edit-inp').value||otpPhone;otpEditingPhone=false;otpCountdown=45;render();toast('تم إرسال كود جديد على الرقم')" class="h-11 px-4 rounded-xl s-btn text-xs font-bold whitespace-nowrap">إرسال</button>
+                </div>` : ''}
+              ${otpErr ? `<div class="p-2.5 rounded-xl text-xs font-bold" style="background:var(--danger-soft);color:var(--danger);">الكود غير صحيح أو منتهي الصلاحية</div>` : ''}
               <div class="grid grid-cols-6 gap-2" dir="ltr">
                 ${[0,1,2,3,4,5].map(i=>`<input id="otp-${i}" maxlength="1" inputmode="numeric" onpaste="handleOtpPaste(event)" onkeydown="handleOtpKey(event,${i})" oninput="if(this.value && ${i}<5) document.getElementById('otp-${i+1}').focus()" class="h-12 text-center text-lg font-black tabular-nums rounded-xl s-input"/>`).join('')}
               </div>
-              <button onclick="go('s05');toast('تم تأكيد الرقم بنجاح ✓')" class="w-full h-12 rounded-xl s-btn text-sm font-bold">تأكيد وبدء التجهيز</button>
+              <button onclick="${otpOrigin==='s03'?"go('s05');toast('تم تأكيد الرقم بنجاح ✓')":"toast('تم الدخول بنجاح ← الشغل النهارده')"}" class="w-full h-12 rounded-xl s-btn text-sm font-bold">${otpOrigin==='s03'?'تأكيد وبدء التجهيز':'تأكيد والدخول'}</button>
               <div class="flex justify-between text-xs s-faint pt-1">
                 <button onclick="otpCountdown=45;toast('تم إعادة إرسال كود جديد على واتساب');render()" class="font-bold" style="color:var(--brand);">إعادة الإرسال (${otpCountdown} ث)</button>
-                <button onclick="go('s03')" class="font-bold s-soft hover:underline">تغيير الرقم</button>
+                <button onclick="otpEditingPhone=!otpEditingPhone;render()" class="font-bold s-soft hover:underline">${otpEditingPhone?'إلغاء':'تغيير الرقم'}</button>
               </div>
             </div>
           </div>`;
       }
 
       else if (cur === 's05') {
+        if (role !== 'owner') {
+          box.innerHTML = `
+            <div class="max-w-md mx-auto min-h-[540px] flex flex-col justify-center py-6">
+              <div class="s-card rounded-3xl p-7 text-center space-y-3 text-xs">
+                <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+                <h1 class="text-base font-bold s-ink">معالج التجهيز لصاحب المكان فقط</h1>
+                <p class="s-soft leading-relaxed">يظهر معالج التجهيز مرة واحدة فقط عند إنشاء الحساب لصاحب المكان.</p>
+                <button onclick="go('s01')" class="h-10 px-5 rounded-xl s-btn font-bold">الذهاب لتسجيل الدخول</button>
+              </div>
+            </div>`;
+          return;
+        }
         const fw = FACILITY_WORDS[obFacility];
         const cfg = FACILITY_CFG[obFacility];
         const curServices = servicesByFacility[obFacility];
-        const steps = ['المنشأة', 'الفرع والمواعيد', cfg.step3Tab];
+        const steps = ['نوع النشاط', 'الفرع والمواعيد', cfg.step3Tab];
         const isMob = vp === 'mobile';
         const pct = Math.round((obStep / 3) * 100);
         const stepContent = obStep===1 ? `
           <div class="space-y-0.5">
-            <h2 class="text-base font-bold s-ink">نوع المنشأة</h2>
+            <h2 class="text-base font-bold s-ink">إيه نوع نشاطك الطبي؟</h2>
           </div>
           ${isMob ? `
             <div class="grid grid-cols-2 gap-2">
@@ -766,16 +814,8 @@
           </div>
         ` : obStep===2 ? `
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold s-ink">الفرع ومواعيد العمل</h2>
-            <button type="button" onclick="showAddBranch=!showAddBranch;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink shrink-0">+ فرع تاني</button>
+            <h2 class="text-base font-bold s-ink">الفرع الرئيسي ومواعيد العمل</h2>
           </div>
-          ${showAddBranch ? `
-            <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
-              <input id="br-name" placeholder="اسم الفرع الجديد (مثلاً: فرع مدينة نصر)" class="w-full h-10 px-3 rounded-xl s-input"/>
-              <input id="br-addr" placeholder="العنوان التفصيلي" class="w-full h-10 px-3 rounded-xl s-input"/>
-              <div class="flex justify-end gap-2"><button type="button" onclick="showAddBranch=false;render()" class="px-3 py-1.5 rounded-lg s-subtle s-soft font-bold">إلغاء</button><button type="button" onclick="addBranch()" class="px-4 py-1.5 rounded-lg s-btn font-bold">إضافة الفرع ✓</button></div>
-            </div>` : ''}
-          ${obBranches.length > 1 ? `<div class="flex flex-wrap gap-1.5">${obBranches.map((b,i)=>`<span class="px-3 py-1 rounded-full text-[11px] font-bold" style="background:var(--brand-soft);color:var(--brand);">${b.name}</span>`).join('')}</div>` : ''}
           <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
             <div><label class="font-bold block mb-1">اسم الفرع</label><input value="${obBranches[0].name}" oninput="obBranches[0].name=this.value" class="w-full h-11 px-3.5 rounded-xl s-input"/></div>
             <div><label class="font-bold block mb-1">نظام ${fw.book}</label>${medvoSelect({ id: 'ob-booking-mode', value: obBookingMode, options: BOOKING_MODES, onSelectFn: 'setBookingMode', title: 'اختار نظام ' + fw.book })}</div>
@@ -846,19 +886,18 @@
               </div>
             </div>` : ''}
           <div class="space-y-2">
-            ${curServices.map(sv=>`
-              <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
-                <div class="min-w-0">
-                  <div class="font-bold s-ink flex flex-wrap items-center gap-1.5">
-                    <span>${sv.name}</span>
-                    ${cfg.hasDept && sv.dept ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${sv.dept}</span>` : ''}
-                    ${cfg.types.length && sv.type ? `<span class="text-[10px] px-2 py-0.5 rounded-full s-subtle s-soft">${sv.type}</span>` : ''}
-                  </div>
-                  ${(cfg.hasDoctor && sv.doctor) || (cfg.hasPrep && sv.prep) ? `<div class="text-[11px] s-faint mt-0.5">${[cfg.hasDoctor?sv.doctor:'', cfg.hasPrep?sv.prep:''].filter(Boolean).join(' · ')}</div>` : ''}
+            ${curServices.map((sv, idx)=>`
+              <div class="p-3 rounded-2xl border flex items-center justify-between gap-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                <div class="flex-1 min-w-0 space-y-1">
+                  <input value="${sv.name}" oninput="servicesByFacility[obFacility][${idx}].name=this.value" class="w-full h-9 px-2.5 rounded-xl s-input font-bold s-ink text-xs"/>
+                  ${(cfg.hasDept && sv.dept) || (cfg.hasDoctor && sv.doctor) || (cfg.hasPrep && sv.prep) ? `<div class="text-[10.5px] s-faint px-1">${[cfg.hasDept?sv.dept:'', cfg.hasDoctor?sv.doctor:'', cfg.hasPrep?sv.prep:''].filter(Boolean).join(' · ')}</div>` : ''}
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-bold tabular-nums s-ink">${sv.price.toLocaleString('en-US')} ج.م</span>
-                  <button type="button" onclick="deleteService(${sv.id})" class="w-7 h-7 rounded-lg s-subtle s-faint hover:text-red-600" title="حذف">✕</button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <div class="flex items-center s-input rounded-xl h-9 px-2 w-24">
+                    <input type="number" value="${sv.price}" oninput="servicesByFacility[obFacility][${idx}].price=Number(this.value||0)" class="w-full bg-transparent text-xs font-bold tabular-nums s-ink outline-none text-center"/>
+                    <span class="text-[10px] s-faint shrink-0">ج.م</span>
+                  </div>
+                  <button type="button" onclick="deleteService(${sv.id})" class="w-8 h-9 rounded-xl s-subtle s-faint hover:text-red-600" title="حذف">✕</button>
                 </div>
               </div>`).join('')}
           </div>
@@ -879,7 +918,7 @@
             </div>
 
             <div class="pt-3 border-t s-border space-y-2">
-              <button onclick="if(obStep<3){obStep++;render()}else{toast('مبروك! منشأتك جاهزة وتقدر تبدأ الشغل فوراً 🚀')}" class="w-full h-12 rounded-2xl s-btn text-sm font-bold">
+              <button onclick="if(obStep<3){obStep++;render()}else{toast('تم تجهيز حسابك بنجاح ✓')}" class="w-full h-12 rounded-2xl s-btn text-sm font-bold">
                 ${obStep<3 ? 'التالي ←' : 'ابدأ الشغل على MEDVO ✓'}
               </button>
               <div class="flex justify-center gap-1.5 pt-1">
@@ -891,7 +930,7 @@
           <!-- DESKTOP WIZARD (3 Fast Context-Aware Steps) -->
           <div class="max-w-3xl mx-auto space-y-5">
             <div class="flex items-center justify-between gap-2">
-              <h1 class="text-xl font-bold s-ink">تجهيز منشأتك</h1>
+              <h1 class="text-xl font-bold s-ink">تجهيز حسابك</h1>
               <span class="text-xs font-bold px-3 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">الخطوة ${obStep} من 3</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-xs">
@@ -901,7 +940,7 @@
               ${stepContent}
               <div class="pt-4 border-t s-border flex items-center justify-between">
                 <button onclick="if(obStep>1){obStep--;render()}" class="h-11 px-4 rounded-xl s-subtle font-bold s-soft ${obStep===1?'opacity-40':''}">السابق</button>
-                <button onclick="if(obStep<3){obStep++;render()}else{toast('مبروك! منشأتك جاهزة وتقدر تبدأ الشغل فوراً 🚀')}" class="h-11 px-6 rounded-xl s-btn font-bold">${obStep<3?'حفظ والتالي ←':'ابدأ الشغل على MEDVO ✓'}</button>
+                <button onclick="if(obStep<3){obStep++;render()}else{toast('تم تجهيز حسابك بنجاح ✓')}" class="h-11 px-6 rounded-xl s-btn font-bold">${obStep<3?'حفظ والتالي ←':'ابدأ الشغل على MEDVO ✓'}</button>
               </div>
             </div>
           </div>`;
@@ -909,12 +948,13 @@
 
       else if (cur === 's08') {
         const states = {
-          expired_owner: { badge: 'انتهى الاشتراك', title: 'الخدمة موقوفة مؤقتاً<br>بياناتك محفوظة 100%', desc: 'انتهت مهلة الـ ٤٨ ساعة لتجديد باقة «ميدفو برو». جدّد اشتراكك دلوقتي عشان يرجع المساعد الذكي والمتابعات فوراً.', btn: 'تجديد الاشتراك الآن', color: 'var(--danger)', bg: 'var(--danger-soft)' },
-          expired_staff: { badge: 'العيادة موقوفة', title: 'اشتراك العيادة محتاج تجديد', desc: 'النظام موقوف مؤقتاً حالياً. تواصل مع مدير العيادة لتجديد الاشتراك وهيرجع كل شغلك فوراً.', btn: 'تواصل مع المدير', color: 'var(--warn)', bg: 'var(--warn-soft)' },
-          branch_stopped: { badge: 'الفرع متوقف', title: 'فرع المعادي متوقف حالياً', desc: 'الفرع اللي إنت متعيّن عليه متوقف مؤقتاً، فمفيش حالات بتظهرلك دلوقتي. اطلب من المدير تفعيل الفرع أو نقلك لفرع شغال.', btn: 'تحديث الحالة', color: 'var(--warn)', bg: 'var(--warn-soft)' },
-          account_disabled: { badge: 'الحساب موقوف', title: 'تم إيقاف حسابك بواسطة المدير', desc: 'حسابك غير نشط حالياً. لو ده عن طريق الخطأ، تواصل مع مدير العيادة لإعادة التفعيل.', btn: 'الرجوع لتسجيل الدخول', color: 'var(--danger)', bg: 'var(--danger-soft)' },
+          expired_owner: { badge: 'انتهاء الاشتراك', title: 'الخدمة موقوفة مؤقتاً<br>بياناتك محفوظة 100%', desc: 'انتهى اشتراك باقة «ميدفو برو». جدّد الاشتراك لإعادة تشغيل النظام فوراً.', btn: 'تجديد الاشتراك الآن', action: "toast('جاري فتح صفحة التجديد')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
+          expired_staff: { badge: 'انتهاء الاشتراك', title: 'اشتراك المكان منتهي مؤقتاً', desc: 'النظام موقوف لحين تجديد الاشتراك من صاحب المكان.', btn: 'تسجيل الخروج', action: "go('s01')", color: 'var(--warn)', bg: 'var(--warn-soft)' },
+          admin_suspended: { badge: 'إيقاف إداري', title: 'تم إيقاف الحساب إدارياً', desc: 'تم تعليق الحساب مؤقتاً من إدارة ميدفو. يرجى التواصل مع الدعم الفني للمراجعة.', btn: 'التواصل مع الدعم الفني', action: "toast('تم فتح محادثة الدعم الفني')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
+          branch_stopped: { badge: 'فرع موقوف', title: 'فرع المعادي متوقف مؤقتاً', desc: 'لا توجد حالات نشطة حالياً لأن الفرع المخصص لك متوقف مؤقتاً.', btn: 'تحديث الحالة', action: "toast('تم تحديث الحالة')", color: 'var(--warn)', bg: 'var(--warn-soft)' },
+          account_disabled: { badge: 'حساب موقوف', title: 'تم إيقاف حسابك', desc: 'حسابك غير نشط حالياً. يرجى مراجعة إدارة المكان لإعادة التفعيل.', btn: 'تسجيل الخروج', action: "go('s01')", color: 'var(--danger)', bg: 'var(--danger-soft)' },
         };
-        const st = states[lockMode];
+        const st = states[lockMode] || states.expired_owner;
         box.innerHTML = `
           <div class="max-w-md mx-auto min-h-[640px] flex flex-col justify-center py-6">
             <div class="s-card rounded-3xl p-7 text-center space-y-4">
@@ -922,7 +962,7 @@
               <span class="inline-block px-3 py-0.5 rounded-full text-xs font-bold" style="background:${st.bg};color:${st.color};">${st.badge}</span>
               <h1 class="text-xl font-bold s-ink leading-snug">${st.title}</h1>
               <p class="text-xs s-soft leading-relaxed">${st.desc}</p>
-              <button onclick="toast('${st.btn}')" class="w-full h-12 rounded-xl s-btn text-sm font-bold">${st.btn}</button>
+              <button onclick="${st.action}" class="w-full h-12 rounded-xl s-btn text-sm font-bold">${st.btn}</button>
             </div>
           </div>`;
       }
@@ -944,7 +984,7 @@
               ${[['all','الكل'],['urgent','عاجل'],['unread','غير مقروء']].map(([k,l])=>`<button onclick="notifFilter='${k}';render()" class="px-3.5 py-1.5 rounded-xl ${notifFilter===k?'s-btn font-bold':'s-subtle s-soft'}">${l}</button>`).join('')}
             </div>
             ${notifEmpty || list.length===0 ? `
-              <div class="s-card rounded-3xl p-10 text-center space-y-2"><div class="text-2xl">🔔</div><div class="text-sm font-bold s-ink">كل حاجة هادية، مفيش إشعارات هنا</div><p class="text-xs s-faint">أول ما يحصل تنبيه مهم هيظهر هنا فوراً.</p></div>
+              <div class="s-card rounded-3xl p-10 text-center space-y-2"><div class="text-2xl">🔔</div><div class="text-sm font-bold s-ink">لا توجد إشعارات حالياً</div></div>
             ` : `
               <div class="s-card rounded-2xl divide-y s-border overflow-hidden text-xs">
                 ${list.map(n=>`
