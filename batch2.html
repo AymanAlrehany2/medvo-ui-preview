@@ -300,23 +300,42 @@
       },
     ];
 
-    // S11 Booking State
-    let bookPhone = '01002223344';
-    let bookPatient = 'p1'; // p1 | p2 | new
+    // S11 Booking State (Dynamically pre-filled from activeCase or reschedule target!)
+    let bookPatientName = 'محمود عبد الرحمن';
+    let bookPhone = '01028451920';
+    let bookPatient = 'active'; // active | p1 | p2 | new
+    let bookRescheduleId = null; // non-null when rescheduling an existing appointment
+    let bookFromCaseId = 'L-1042';
     let bookBranch = 'فرع المعادي';
     let bookVisitType = 'كشف'; // كشف | استشارة
     let bookService = 'كشف عظام (450 ج.م)';
     let bookDoctor = 'د. طارق منصور';
     let bookDay = 'اليوم · الأحد';
-    let bookSlot = '06:30 م';
+    let bookSlot = '07:00 م';
     const SLOTS = ['05:00 م', '05:30 م', '06:00 م', '06:30 م', '07:00 م', '07:30 م', '08:00 م', '08:30 م'];
 
-    // S09 Inline Outcome Expansion (No separate S12 page!)
+    // S09 Inline Outcome Expansion (Reason starts EMPTY + includes رقم غلط + custom input for سبب آخر)
     let inlineOutcome = null; // null | 'agreed' | 'close'
-    let closeReason = 'السعر';
-    const CLOSE_REASONS = ['السعر', 'المكان بعيد', 'اتعالج في مكان تاني', 'سبب آخر'].map(r => ({ value: r, label: r }));
+    let closeReason = '';
+    let closeOtherText = '';
+    let closeOptOut = false;
+    const CLOSE_REASONS = [
+      { value: '', label: 'اختار سبب الإقفال...' },
+      { value: 'السعر', label: 'السعر غير مناسب' },
+      { value: 'المكان بعيد', label: 'المكان بعيد' },
+      { value: 'اتعالج في مكان تاني', label: 'اتعالج في مكان تاني' },
+      { value: 'رقم غلط', label: 'رقم غلط' },
+      { value: 'سبب آخر', label: 'سبب آخر' },
+    ];
     let callFollowup = 'بكرة · 06:00 م';
     let callNote = '';
+    let hybridMode = 'agent'; // 'agent' | 'reception' for hybrid (كول سنتر + ريسيبشن)
+    let closingNoShowId = null;
+    let noShowCloseReason = '';
+    let readyMsgOpen = false;
+    let closedCaseReason = 'السعر غير مناسب';
+    let walkSource = 'فيسبوك';
+    const WALK_SOURCE_OPTS = ['فيسبوك', 'إنستجرام', 'بحث جوجل', 'ترشيح مريض', 'مرور مباشر'].map(s => ({ value: s, label: s }));
 
     // S13–S14 Full Case & Chat State
     let chatTab = 'chat'; // mobile tabs: chat | details
@@ -330,27 +349,27 @@
     // S15–S16 Confirmations & No-Show State
     let followTab = 'confirm'; // confirm | noshow
     let confirmList = [
-      { id: 1, name: 'سلمى طارق', phone: '01061239841', service: 'كشف عظام', doctor: 'د. طارق منصور', time: 'اليوم · 05:00 م', status: 'pending' },
-      { id: 2, name: 'كريم مجدي', phone: '01223348901', service: 'جلسة جلدية', doctor: 'د. سارة علي', time: 'اليوم · 06:00 م', status: 'confirmed' },
-      { id: 3, name: 'هالة إبراهيم', phone: '01098812340', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', time: 'اليوم · 07:30 م', status: 'pending' },
+      { id: 1, name: 'سلمى طارق', phone: '01061239841', service: 'كشف عظام', doctor: 'د. طارق منصور', time: 'بكرة · 05:00 م', status: 'pending' },
+      { id: 2, name: 'كريم مجدي', phone: '01223348901', service: 'جلسة جلدية', doctor: 'د. سارة علي', time: 'بكرة · 06:00 م', status: 'confirmed' },
+      { id: 3, name: 'هالة إبراهيم', phone: '01098812340', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', time: 'بكرة · 07:30 م', status: 'pending' },
     ];
     let noShowList = [
       { id: 11, name: 'يوسف شريف', phone: '01015547820', service: 'كشف عظام', time: 'أمس · 07:00 م', status: 'pending' },
       { id: 12, name: 'منى جمال', phone: '01129908412', service: 'استشارة جلدية', time: 'أمس · 08:00 م', status: 'pending' },
     ];
 
-    // S17–S21 Reception Queue State
+    // S17–S21 Reception Queue State (Sorted chronologically + passed flag so لم يحضر only appears after appointment time!)
     let recFilter = 'all';
     let recBranch = 'الكل';
     let recSearch = '';
-    let undoBanner = null; // { id, name, prevStatus, sec }
+    let undoBanner = null; // { id, name, prevStatus, actionLabel, sec }
     let correctionTarget = null; // id of appointment being corrected by manager
     let appointments = [
-      { id: 1, name: 'أحمد حسن علي', phone: '01004412390', service: 'كشف عظام', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '05:00 م', status: 'waiting', price: 450, byAi: true },
-      { id: 2, name: 'مريم خالد', phone: '01158923410', service: 'جلسة جلدية', doctor: 'د. سارة علي', branch: 'فرع المعادي', time: '05:30 م', status: 'attended', price: 600, byAi: false },
-      { id: 3, name: 'عمر نبيل', phone: '01287765120', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', branch: 'فرع مدينة نصر', time: '06:00 م', status: 'waiting', price: 400, byAi: true },
-      { id: 4, name: 'دينا سمير', phone: '01091122334', service: 'إعادة كشف', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '06:30 م', status: 'noshow', price: 200, byAi: false },
-      { id: 5, name: 'طارق فوزي', phone: '01550091823', service: 'كشف عظام', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '07:00 م', status: 'cancelled', price: 450, byAi: false },
+      { id: 1, name: 'أحمد حسن علي', phone: '01004412390', service: 'كشف عظام', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '05:00 م', sortMin: 1700, passed: true, status: 'waiting', price: 450, byAi: true },
+      { id: 2, name: 'مريم خالد', phone: '01158923410', service: 'جلسة جلدية', doctor: 'د. سارة علي', branch: 'فرع المعادي', time: '05:30 م', sortMin: 1730, passed: true, status: 'attended', price: 600, byAi: false },
+      { id: 3, name: 'عمر نبيل', phone: '01287765120', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', branch: 'فرع مدينة نصر', time: '06:00 م', sortMin: 1800, passed: false, status: 'waiting', price: 400, byAi: true },
+      { id: 4, name: 'دينا سمير', phone: '01091122334', service: 'إعادة كشف', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '06:30 م', sortMin: 1830, passed: true, status: 'noshow', price: 200, byAi: false },
+      { id: 5, name: 'طارق فوزي', phone: '01550091823', service: 'كشف عظام', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '07:00 م', sortMin: 1900, passed: false, status: 'cancelled', price: 450, byAi: false },
     ];
 
     // S19 Walk-in State
@@ -550,11 +569,13 @@
       const allOps = [
         { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
         { id: 's17', icon: 'cal', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
-        { id: 's15', icon: 'check', label: 'تأكيد المواعيد', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's15', icon: 'check', label: 'تأكيد مواعيد بكرة', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
         { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
-        { id: 's23', icon: 'home', label: 'السحب والأونلاين', badge: homeOrders.filter(h=>h.status!=='done').length, urgent: false },
       ];
-      const navOps = allOps.filter(x => rCfg.nav.includes(x.id));
+      const hybridFilter = role === 'hybrid'
+        ? (hybridMode === 'agent' ? ['s09','s15'] : ['s17','s22'])
+        : rCfg.nav;
+      const navOps = allOps.filter(x => hybridFilter.includes(x.id));
       const navMgmt = [
         { icon: 'chart', label: 'الشغل النهارده', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
         { icon: 'users', label: 'المرضى', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
@@ -590,11 +611,22 @@
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
 
-          <!-- Primary CTA (Only Reception/Hybrid needs Walk-in CTA; Call Center books strictly inside the active case!) -->
-          ${role==='reception' || role==='hybrid' ? `
+          <!-- Hybrid Role Switcher (كول سنتر | استقبال) -->
+          ${role === 'hybrid' ? `
+            <div class="grid grid-cols-2 s-subtle p-1 rounded-xl text-[11px]">
+              <button onclick="hybridMode='agent';go('s09')" class="py-1.5 px-2 rounded-lg font-bold flex items-center justify-center gap-1 ${hybridMode==='agent'?'s-btn':'s-soft'}">
+                <span>كول سنتر</span><span class="text-[10px] opacity-80 tabular-nums">(${queueCases.length})</span>
+              </button>
+              <button onclick="hybridMode='reception';go('s17')" class="py-1.5 px-2 rounded-lg font-bold flex items-center justify-center gap-1 ${hybridMode==='reception'?'s-btn':'s-soft'}">
+                <span>استقبال</span><span class="text-[10px] opacity-80 tabular-nums">(${waitingCnt})</span>
+              </button>
+            </div>` : ''}
+
+          <!-- Primary CTA (Only Reception/Hybrid in reception mode needs Walk-in CTA) -->
+          ${role==='reception' || (role==='hybrid' && hybridMode==='reception') ? `
             <div class="text-[11.5px]">
-              <button onclick="go('s19')" class="w-full h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر (Walk-in)</button>
-            </div>` : role==='agent' ? '' : `
+              <button onclick="go('s19')" class="w-full h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر</button>
+            </div>` : role==='agent' || role==='hybrid' ? '' : `
             <div class="space-y-1">
               <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والمتابعة</div>
               <nav class="space-y-0.5 text-[12.5px]">
@@ -784,11 +816,11 @@
                   📞 رقم أرضي بدون واتساب · المتابعة بالمكالمة فقط
                 </div>` : ''}
 
-              <!-- AI Summary + Inline Expandable Transcript -->
+              <!-- Summary (Landline shows Call Summary, WhatsApp shows AI Summary) -->
               <div class="p-3.5 rounded-2xl s-subtle space-y-1.5 text-xs">
                 <div class="flex items-center justify-between">
-                  <span class="text-[11px] font-bold" style="color:var(--brand);">ملخص المساعد الذكي</span>
-                  <button onclick="go('s13')" class="text-[11px] font-bold hover:underline" style="color:var(--brand);">عرض سجل الحديث ←</button>
+                  <span class="text-[11px] font-bold" style="color:var(--brand);">${activeCase.landline ? 'ملخص المكالمة' : 'ملخص المساعد الذكي'}</span>
+                  <button onclick="go('s13')" class="text-[11px] font-bold hover:underline" style="color:var(--brand);">${activeCase.landline ? 'فتح ملف الحالة ←' : 'عرض سجل الحديث ←'}</button>
                 </div>
                 <div class="s-ink leading-relaxed">${activeCase.aiSummary}</div>
               </div>
@@ -799,12 +831,11 @@
                   ${activeCase.managerNote}
                 </div>` : ''}
 
-              <!-- Clean Action Flow: Call -> 1-Tap Outcome (OR Oversight for Owner/Manager) -->
+              <!-- Clean Action Flow: Oversight ONLY for Owner/Manager (NO booking button!) | 5 PRD Outcomes for Staff -->
               ${isOversight ? `
-                <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-3'} gap-2 pt-1">
+                <div class="grid grid-cols-2 gap-2 pt-1">
                   <button onclick="go('s13')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو ملف الحالة</button>
                   <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
-                  <button onclick="go('s11')" class="h-11 rounded-xl s-subtle text-xs font-bold s-soft hover:s-ink whitespace-nowrap ${isMob?'col-span-2':''}">تدخل مباشر (حجز)</button>
                 </div>` : `
                 <div class="space-y-3 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
                   <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2">
@@ -813,11 +844,11 @@
                   <div class="space-y-2">
                     <div class="text-[11px] font-bold s-faint">نتيجة المكالمة:</div>
                     <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
-                      <button onclick="go('s11')" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
-                      <button onclick="inlineOutcome=null;nextQueueCase();toast('تم التسجيل: ماردش (محاولة ١ من ٣)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">ماردش</button>
+                      <button onclick="openBookingForActiveCase()" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
+                      <button onclick="completeActiveCase('تم التسجيل: ماردش (محاولة ١ من ٣) + إرسال رسالة واتساب تلقائية')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">ماردش</button>
                       <button onclick="inlineOutcome=inlineOutcome==='agreed'?null:'agreed';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${inlineOutcome==='agreed'?'s-btn':'s-subtle s-ink'}">متابعة متفق عليها</button>
-                      <button onclick="inlineOutcome=null;nextQueueCase();toast('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
-                      <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
+                      <button onclick="completeActiveCase('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
+                      <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';closeReason='';closeOtherText='';closeOptOut=false;render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
                     </div>
                     ${inlineOutcome==='agreed' ? `
                       <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
@@ -826,16 +857,21 @@
                         <input id="inl-note" value="${callNote}" oninput="callNote=this.value" placeholder="ملاحظة سريعة (اختياري)" class="w-full h-10 px-3 rounded-xl s-input text-xs"/>
                         <div class="flex justify-end gap-2">
                           <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
-                          <button onclick="inlineOutcome=null;callNote='';nextQueueCase();toast('تمت جدولة المتابعة المتفق عليها ('+callFollowup+') ✓')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
+                          <button onclick="inlineOutcome=null;callNote='';completeActiveCase('تمت جدولة المتابعة المتفق عليها ('+callFollowup+') ✓')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
                         </div>
                       </div>` : ''}
                     ${inlineOutcome==='close' ? `
                       <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--danger-soft);border-color:var(--danger);">
                         <div class="font-bold text-xs" style="color:var(--danger);">سبب الإقفال (إجباري):</div>
                         ${medvoSelect({ id: 'cls-rsn', value: closeReason, options: CLOSE_REASONS, onSelectFn: 'setCloseReason', title: 'اختار سبب الإقفال' })}
-                        <div class="flex flex-wrap justify-end gap-2">
-                          <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال (مش مهتم: ' + closeReason + ')')" class="h-9 px-3.5 rounded-xl s-card font-bold s-ink text-xs">تأكيد: مش مهتم</button>
-                          <button onclick="inlineOutcome=null;nextQueueCase();toast('تم الإقفال وإيقاف التسويق (Opt-out)')" class="h-9 px-3.5 rounded-xl font-bold text-white text-xs" style="background:var(--danger);">قال «ماتبعتوليش» (Opt-out)</button>
+                        ${closeReason==='سبب آخر' ? `<input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value" placeholder="اكتب السبب..." class="w-full h-10 px-3 rounded-xl s-input text-xs"/>` : ''}
+                        <label class="flex items-center gap-2 text-xs font-bold s-ink cursor-pointer">
+                          <input type="checkbox" ${closeOptOut?'checked':''} onchange="closeOptOut=this.checked" class="accent-red-600"/>
+                          <span>قال «ماتبعتوليش» (إيقاف الرسائل التسويقية)</span>
+                        </label>
+                        <div class="flex justify-end gap-2">
+                          <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
+                          <button onclick="submitCloseActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">تأكيد: مش مهتم ✓</button>
                         </div>
                       </div>` : ''}
                   </div>
@@ -865,29 +901,38 @@
       // S11: حجز ميعاد (2-Patients-Same-Phone + Atomic Slot Conflict)
       // ============================================================
       else if (cur === 's11') {
+        const isResched = bookRescheduleId !== null;
+        if (bookModeType === 'queue') bookConflict = false;
         box.innerHTML = `
-          ${appHeader('حجز ميعاد', `<button onclick="go('s09')" class="text-xs font-bold s-soft">→ رجوع لشغلي</button>`)}
+          ${appHeader(isResched ? 'تعديل ميعاد الحجز' : 'حجز ميعاد', `<button onclick="go('${isResched?'s15':'s09'}')" class="text-xs font-bold s-soft">→ رجوع</button>`)}
           <div class="max-w-2xl mx-auto s-card rounded-3xl p-4 sm:p-6 space-y-4 text-xs">
-            <!-- Phone & 2-Patients-Same-Phone Picker -->
+            <!-- Pre-filled Patient Info from Active Case / Reschedule Target -->
             <div class="space-y-2">
-              <label class="font-bold s-ink block">رقم موبايل المريض</label>
-              <input value="${bookPhone}" oninput="bookPhone=this.value" dir="ltr" class="w-full h-11 px-3.5 rounded-xl s-input tabular-nums font-bold"/>
-              <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-app);border-color:var(--border-strong);">
-                <div class="text-[11px] font-bold s-soft">موجود مريضين مسجلين على الرقم ده · اختار المريض:</div>
-                <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-2">
-                  ${[
-                    ['p1', 'أحمد سمير', '٣ زيارات سابقة'],
-                    ['p2', 'ياسين أحمد (الابن)', 'زيارة واحدة'],
-                    ['new', '+ مريض جديد', 'بنفس الرقم'],
-                  ].map(([k, n, s]) => `
-                    <button type="button" onclick="bookPatient='${k}';render()" class="p-2.5 rounded-xl border text-right transition"
-                      style="${bookPatient===k?'background:var(--brand-soft);border-color:var(--brand);':'background:var(--bg-surface);border-color:var(--border-hair);'}">
-                      <div class="font-bold" style="color:${bookPatient===k?'var(--brand)':'var(--ink)'}">${n}</div>
-                      <div class="text-[10px] s-faint">${s}</div>
-                    </button>`).join('')}
-                </div>
-                ${bookPatient==='new' ? `<input value="${bookNewName}" oninput="bookNewName=this.value" placeholder="اكتب اسم المريض الجديد" class="w-full h-10 px-3 rounded-xl s-input"/>` : ''}
+              <div class="flex items-center justify-between">
+                <label class="font-bold s-ink">بيانات المريض</label>
+                ${isResched ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">تعديل نفس الحجز</span>` : ''}
               </div>
+              <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2">
+                <input value="${bookPatientName}" oninput="bookPatientName=this.value" ${isResched?'disabled':''} class="w-full h-11 px-3.5 rounded-xl s-input font-bold ${isResched?'opacity-75':''}"/>
+                <input value="${bookPhone}" oninput="bookPhone=this.value" ${isResched?'disabled':''} dir="ltr" class="w-full h-11 px-3.5 rounded-xl s-input tabular-nums font-bold ${isResched?'opacity-75':''}"/>
+              </div>
+              ${!isResched ? `
+                <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-app);border-color:var(--border-hair);">
+                  <div class="text-[11px] font-bold s-soft">لو فيه أكتر من مريض على نفس الرقم:</div>
+                  <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-2">
+                    ${[
+                      ['active', bookPatientName, 'المريض الحالي'],
+                      ['p2', 'مريض آخر (الابن/الأب)', 'بنفس الرقم'],
+                      ['new', '+ مريض جديد', 'تسجيل اسم جديد'],
+                    ].map(([k, n, s]) => `
+                      <button type="button" onclick="bookPatient='${k}';render()" class="p-2.5 rounded-xl border text-right transition"
+                        style="${bookPatient===k?'background:var(--brand-soft);border-color:var(--brand);':'background:var(--bg-surface);border-color:var(--border-hair);'}">
+                        <div class="font-bold truncate" style="color:${bookPatient===k?'var(--brand)':'var(--ink)'}">${n}</div>
+                        <div class="text-[10px] s-faint">${s}</div>
+                      </button>`).join('')}
+                  </div>
+                  ${bookPatient==='new' ? `<input value="${bookNewName}" oninput="bookNewName=this.value" placeholder="اكتب اسم المريض الجديد" class="w-full h-10 px-3 rounded-xl s-input"/>` : ''}
+                </div>` : ''}
             </div>
 
             <!-- Visit Type (كشف / استشارة) + Branch, Service, Doctor, Day -->
@@ -1025,10 +1070,17 @@
                   </div>`).join('')}
             </div>
 
-            <!-- Action Bar (Call / Book — No Inbox Composer) -->
-            <div class="p-3 border-t s-border grid grid-cols-2 gap-2 text-xs">
-              <button onclick="toast('جاري الاتصال بـ 01028451920')" class="h-10 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
-              <button onclick="go('s11')" class="h-10 rounded-xl s-btn font-bold">حجز ميعاد ✓</button>
+            <!-- Action Bar (Call / Ready Message / Book — Disabled when Closed! No Book for Manager!) -->
+            <div class="p-3 border-t s-border space-y-2 text-xs ${caseClosed ? 'opacity-45 pointer-events-none' : ''}">
+              ${readyMsgOpen ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${['هنكلمك خلال دقايق', 'العنوان واللوكيشن', 'تم تأكيد ميعادك'].map(t => `<button onclick="chatMsgs.push({from:'ai',text:'رسالة جاهزة: ${t}',time:'الآن'});readyMsgOpen=false;render();toast('تم إرسال الرسالة الجاهزة ✓')" class="px-3 py-1.5 rounded-xl s-subtle font-bold s-ink hover:opacity-80">${t}</button>`).join('')}
+                </div>` : ''}
+              <div class="grid ${role==='owner'||role==='manager'?'grid-cols-2':'grid-cols-3'} gap-2">
+                <button onclick="toast('جاري الاتصال بـ 01028451920')" class="h-10 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
+                <button onclick="readyMsgOpen=!readyMsgOpen;render()" class="h-10 rounded-xl s-subtle font-bold s-ink">رسالة جاهزة</button>
+                ${role==='owner'||role==='manager' ? '' : `<button onclick="openBookingForActiveCase()" class="h-10 rounded-xl s-btn font-bold">حجز ميعاد ✓</button>`}
+              </div>
             </div>
           </div>`;
 
@@ -1036,13 +1088,18 @@
           <div class="s-card rounded-3xl p-4 space-y-4 text-xs">
             <div>
               <div class="font-bold s-ink mb-2">مرحلة الحالة</div>
-              <div class="flex items-center gap-1">
-                ${stages.map((st, i) => `
-                  <div class="flex-1 text-center">
-                    <div class="h-1.5 rounded-full mb-1" style="background:${i<=activeStageIdx?'var(--brand)':'var(--bg-subtle)'};"></div>
-                    <span class="text-[10px] ${i===activeStageIdx?'font-bold s-ink':'s-faint'}">${st}</span>
-                  </div>`).join('')}
-              </div>
+              ${caseClosed ? `
+                <div class="p-3 rounded-2xl border space-y-1" style="background:var(--danger-soft);border-color:var(--danger);">
+                  <div class="font-bold" style="color:var(--danger);">الحالة مغلقة</div>
+                  <div class="s-ink">السبب: ${closedCaseReason}</div>
+                </div>` : `
+                <div class="flex items-center gap-1">
+                  ${['جديد', 'متابعة', 'محجوز', 'حضر'].map((st, i) => `
+                    <div class="flex-1 text-center">
+                      <div class="h-1.5 rounded-full mb-1" style="background:${i<=1?'var(--brand)':'var(--bg-subtle)'};"></div>
+                      <span class="text-[10px] ${i===1?'font-bold s-ink':'s-faint'}">${st}</span>
+                    </div>`).join('')}
+                </div>`}
             </div>
             <div class="space-y-2 pt-2 border-t s-border">
               <div class="flex justify-between"><span class="s-faint">المصدر</span><span class="font-bold s-ink">فورم فيسبوك · العظام</span></div>
@@ -1083,11 +1140,12 @@
       // S15-S16: تأكيد المواعيد ومتابعة الغائبين (No-Show)
       // ============================================================
       else if (cur === 's15') {
+        const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
         box.innerHTML = `
-          ${appHeader('تأكيد المواعيد والغائبين')}
+          ${appHeader('تأكيد مواعيد بكرة والغائبين')}
           <div class="space-y-3 text-xs">
             <div class="flex gap-1.5">
-              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد النهارده (${confirmList.length})</button>
+              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد بكرة (${pendingConfirmCnt})</button>
               <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة الغائبين (${noShowList.length})</button>
             </div>
 
@@ -1103,23 +1161,36 @@
                       <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums">${c.time}</span></div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      ${c.status!=='confirmed' ? `<button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">أكّد الحضور ✓</button>` : ''}
-                      <button onclick="go('s11')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>
+                      ${c.status!=='confirmed' ? `<button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">أكّد الميعاد ✓</button>` : ''}
+                      <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>
                       <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞</button>
                     </div>
                   </div>`).join('')}
               </div>` : `
               <div class="space-y-2">
                 ${noShowList.map(n => `
-                  <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div class="font-bold text-sm s-ink">${n.name}</div>
-                      <div class="s-soft mt-0.5">${n.service} · <span style="color:var(--danger);">لم يحضر (${n.time})</span></div>
+                  <div class="s-card rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div class="font-bold text-sm s-ink">${n.name}</div>
+                        <div class="s-soft mt-0.5"><span dir="ltr" class="tabular-nums font-bold s-ink">${n.phone}</span> · ${n.service} · <span style="color:var(--danger);">لم يحضر (${n.time})</span></div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button onclick="toast('اتصال بـ ${n.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
+                        <button onclick="openRebookNoShow(${n.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">إعادة حجز</button>
+                        <button onclick="toast('تمت جدولة متابعة في ميعاد تاني لـ ${n.name} ✓')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">متابعة لاحقاً</button>
+                        <button onclick="closingNoShowId=closingNoShowId===${n.id}?null:${n.id};noShowCloseReason='';render()" class="h-9 px-3 rounded-xl s-subtle font-bold whitespace-nowrap" style="color:var(--danger);">إغلاق</button>
+                      </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button onclick="go('s11')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">إعادة حجز</button>
-                      <button onclick="closeNoShow(${n.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">إغلاق</button>
-                    </div>
+                    ${closingNoShowId === n.id ? `
+                      <div class="p-3 rounded-2xl border space-y-2" style="background:var(--danger-soft);border-color:var(--danger);">
+                        <div class="font-bold" style="color:var(--danger);">سبب إغلاق متابعة الغائب (إجباري):</div>
+                        ${medvoSelect({ id: 'ns-cls-' + n.id, value: noShowCloseReason, options: CLOSE_REASONS, onSelectFn: 'setNoShowCloseReason', title: 'اختار السبب' })}
+                        <div class="flex justify-end gap-2">
+                          <button onclick="closingNoShowId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                          <button onclick="confirmCloseNoShow(${n.id})" class="h-8 px-4 rounded-lg s-btn font-bold">تأكيد الإغلاق</button>
+                        </div>
+                      </div>` : ''}
                   </div>`).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-ink">لا يوجد غائبين للمتابعة ✓</div>`}
               </div>`}
           </div>`;
@@ -1146,10 +1217,10 @@
         box.innerHTML = `
           ${appHeader('حجوزات النهارده', `<button onclick="go('s19')" class="h-9 px-3.5 rounded-xl s-btn text-xs font-bold whitespace-nowrap">+ حجز مباشر</button>`)}
           <div class="space-y-3 text-xs">
-            <!-- 10-Minute Live Ticking Undo Bar (S18) -->
+            <!-- 10-Minute Undo Bar (Tracks LAST action clearly!) -->
             ${undoBanner ? `
               <div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-white" style="background:var(--brand);">
-                <span class="font-bold">تم تسجيل حضور «${undoBanner.name}» · <span id="undo-clock" class="tabular-nums">${formatMMSS(undoBanner.sec)}</span></span>
+                <span class="font-bold">تم تسجيل ${undoBanner.actionLabel} «${undoBanner.name}» · تراجع خلال ١٠ دقايق</span>
                 <button onclick="undoAttendance()" class="px-3 py-1 rounded-lg bg-white text-[#111D17] font-bold whitespace-nowrap">تراجع ↶</button>
               </div>` : ''}
 
@@ -1179,7 +1250,7 @@
       // ============================================================
       else if (cur === 's19') {
         box.innerHTML = `
-          ${appHeader('حجز مباشر: <span dir="ltr">Walk-in</span>', `<button onclick="go('s17')" class="text-xs font-bold s-soft">→ حجوزات النهارده</button>`)}
+          ${appHeader('حجز مباشر', `<button onclick="go('s17')" class="text-xs font-bold s-soft">→ حجوزات النهارده</button>`)}
           <div class="max-w-lg mx-auto s-card rounded-3xl p-5 space-y-4 text-xs">
             <div class="space-y-2">
               <label class="font-bold s-ink block">رقم الموبايل</label>
@@ -1196,6 +1267,7 @@
               <div><label class="font-bold block mb-1">الخدمة</label>${medvoSelect({ id: 'wk-srv', value: walkService, options: SERVICE_OPTS, onSelectFn: 'setWalkService', title: 'اختار الخدمة' })}</div>
               <div><label class="font-bold block mb-1">الدكتور</label>${medvoSelect({ id: 'wk-doc', value: walkDoctor, options: DOCTOR_OPTS, onSelectFn: 'setWalkDoctor', title: 'اختار الدكتور' })}</div>
             </div>
+            <div><label class="font-bold block mb-1">عرفتنا منين؟</label>${medvoSelect({ id: 'wk-src', value: walkSource, options: WALK_SOURCE_OPTS, onSelectFn: 'setWalkSource', title: 'مصدر المريض' })}</div>
 
             <button type="button" onclick="walkMarkAttended=!walkMarkAttended;render()" class="w-full p-3 rounded-2xl border flex items-center justify-between" style="background:var(--bg-app);border-color:var(--border-hair);">
               <span class="font-bold s-ink">تسجيل كـ «حضر الآن» فوراً</span>
@@ -1313,7 +1385,8 @@
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
     function buildRecListHtml(filtered) {
-      return filtered.map(a => {
+      const sorted = [...filtered].sort((a, b) => (a.sortMin || 9999) - (b.sortMin || 9999));
+      return sorted.map(a => {
         const sm = statusMeta(a.status);
         const isCorr = correctionTarget === a.id;
         return `
@@ -1330,8 +1403,12 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 ${a.status === 'waiting' ? `
                   <button onclick="markAttended(${a.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">حضر ✓</button>
-                  <button onclick="setApptStatus(${a.id},'noshow','تم التسجيل: لم يحضر')" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">لم يحضر</button>
+                  ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">لم يحضر</button>` : ''}
                   <button onclick="setApptStatus(${a.id},'cancelled','تم إلغاء الحجز')" class="h-9 px-2.5 rounded-xl s-subtle font-bold" style="color:var(--danger);" title="إلغاء">✕</button>
+                ` : a.status === 'noshow' ? `
+                  <button onclick="toast('اتصال بـ ${a.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞</button>
+                  <button onclick="openRebookAppt(${a.id})" class="h-9 px-3 rounded-xl s-btn font-bold whitespace-nowrap">إعادة حجز</button>
+                  ${ROLES[role].canCorrectAppt ? `<button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">تعديل</button>` : ''}
                 ` : a.status === 'cancelled' ? `
                   <button onclick="setApptStatus(${a.id},'waiting','تمت استعادة الحجز ✓')" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">استعادة الحجز</button>
                 ` : ROLES[role].canCorrectAppt ? `
@@ -1370,15 +1447,105 @@
       });
       el.innerHTML = buildRecListHtml(filtered);
     }
+    function openBookingForActiveCase() {
+      const c = workMode === 'landline' ? queueCases[2] : (queueCases[queueIdx] || queueCases[0]);
+      if (!c) { go('s11'); return; }
+      bookRescheduleId = null;
+      bookFromCaseId = c.id;
+      bookPatientName = c.name;
+      bookPhone = c.phone;
+      bookBranch = c.branch || 'فرع المعادي';
+      bookPatient = 'active';
+      bookConflict = false;
+      go('s11');
+    }
+    function openReschedule(id) {
+      const c = confirmList.find(x => x.id === id);
+      if (!c) return;
+      bookRescheduleId = c.id;
+      bookFromCaseId = null;
+      bookPatientName = c.name;
+      bookPhone = c.phone;
+      bookDoctor = c.doctor || bookDoctor;
+      bookConflict = false;
+      go('s11');
+    }
+    function openRebookNoShow(id) {
+      const n = noShowList.find(x => x.id === id);
+      if (!n) return;
+      bookRescheduleId = null;
+      bookFromCaseId = null;
+      bookPatientName = n.name;
+      bookPhone = n.phone;
+      bookPatient = 'active';
+      bookConflict = false;
+      go('s11');
+    }
+    function openRebookAppt(id) {
+      const a = appointments.find(x => x.id === id);
+      if (!a) return;
+      bookRescheduleId = null;
+      bookFromCaseId = null;
+      bookPatientName = a.name;
+      bookPhone = a.phone;
+      bookBranch = a.branch;
+      bookPatient = 'active';
+      bookConflict = false;
+      go('s11');
+    }
+    function completeActiveCase(msg) {
+      inlineOutcome = null;
+      if (queueCases.length > 0) {
+        queueCases.splice(queueIdx, 1);
+        if (queueIdx >= queueCases.length) queueIdx = 0;
+      }
+      workMode = 'normal';
+      render();
+      toast(msg);
+    }
+    function submitCloseActiveCase() {
+      if (!closeReason) { toast('اختار سبب الإقفال أولاً (إجباري)'); return; }
+      if (closeReason === 'سبب آخر' && !closeOtherText.trim()) { toast('اكتب سبب الإقفال أولاً'); return; }
+      const finalRsn = closeReason === 'سبب آخر' ? closeOtherText.trim() : closeReason;
+      closedCaseReason = finalRsn;
+      completeActiveCase('تم إقفال الحالة (' + finalRsn + (closeOptOut ? ' · بدون رسائل تسويقية' : '') + ')');
+    }
+    function setNoShowCloseReason(v) { noShowCloseReason = v; }
+    function confirmCloseNoShow(id) {
+      if (!noShowCloseReason) { toast('اختار سبب الإغلاق أولاً (إجباري)'); return; }
+      noShowList = noShowList.filter(x => x.id !== id);
+      closingNoShowId = null;
+      noShowCloseReason = '';
+      render();
+      toast('تم إغلاق متابعة الغائب بتسجيل السبب ✓');
+    }
     function confirmBooking() {
-      if (bookConflict) { toast('اختار ميعاد متاح الأول'); return; }
-      const pName = bookPatient === 'p1' ? 'أحمد سمير' : bookPatient === 'p2' ? 'ياسين أحمد' : (bookNewName.trim() || 'مريض جديد');
+      if (bookModeType !== 'queue' && bookConflict) { toast('اختار ميعاد متاح الأول'); return; }
+      const slotLabel = bookModeType === 'queue' ? 'أسبقية حضور' : bookSlot;
+      if (bookRescheduleId !== null) {
+        const c = confirmList.find(x => x.id === bookRescheduleId);
+        if (c) c.time = bookDay.split(' · ')[0] + ' · ' + slotLabel;
+        bookRescheduleId = null;
+        toast('تم تعديل ميعاد الحجز إلى ' + slotLabel + ' ✓');
+        go('s15');
+        return;
+      }
+      const pName = bookPatient === 'active' ? bookPatientName : bookPatient === 'p2' ? 'مريض آخر (الابن)' : (bookNewName.trim() || 'مريض جديد');
       const priceMatch = bookService.match(/(\d+)/);
       const parsedPrice = priceMatch ? Number(priceMatch[1]) : 450;
-      const slotLabel = bookModeType === 'queue' ? 'الدور #14' : bookSlot;
-      appointments.unshift({ id: Date.now(), name: pName, phone: bookPhone, service: bookService.split(' (')[0], doctor: bookDoctor, branch: bookBranch, time: slotLabel, status: 'waiting', price: parsedPrice, byAi: false });
+      appointments.push({ id: Date.now(), name: pName, phone: bookPhone, service: bookService.split(' (')[0], doctor: bookDoctor, branch: bookBranch, time: slotLabel, sortMin: 1850, passed: false, status: 'waiting', price: parsedPrice, byAi: false });
+      if (bookFromCaseId) {
+        queueCases = queueCases.filter(x => x.id !== bookFromCaseId);
+        if (queueIdx >= queueCases.length) queueIdx = 0;
+        bookFromCaseId = null;
+      }
       toast('تم تأكيد الحجز لـ «' + pName + '» (' + slotLabel + ') ✓');
-      go('s17');
+      // Return Call Center directly to next case in شغلي (NEVER to locked Reception screen!)
+      if (role === 'agent' || (role === 'hybrid' && hybridMode === 'agent')) {
+        go('s09');
+      } else {
+        go('s17');
+      }
     }
     function saveManagerNote() {
       const v = document.getElementById('mgr-note-inp')?.value?.trim();
@@ -1429,24 +1596,24 @@
       if (!a) return;
       const prev = a.status;
       a.status = 'attended';
-      undoBanner = { id: a.id, name: a.name, prevStatus: prev, sec: 600 };
-      clearInterval(undoTimerRef);
-      undoTimerRef = setInterval(() => {
-        if (!undoBanner) { clearInterval(undoTimerRef); return; }
-        undoBanner.sec--;
-        const clk = document.getElementById('undo-clock');
-        if (clk) clk.textContent = formatMMSS(undoBanner.sec);
-        if (undoBanner.sec <= 0) { undoBanner = null; clearInterval(undoTimerRef); render(); }
-      }, 1000);
+      undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'حضور', sec: 600 };
+      render();
+    }
+    function markNoShowRec(id) {
+      const a = appointments.find(x => x.id === id);
+      if (!a) return;
+      const prev = a.status;
+      a.status = 'noshow';
+      undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'عدم حضور', sec: 600 };
       render();
     }
     function undoAttendance() {
       if (!undoBanner) return;
       const a = appointments.find(x => x.id === undoBanner.id);
       if (a) a.status = undoBanner.prevStatus;
+      const lbl = undoBanner.actionLabel;
       undoBanner = null;
-      clearInterval(undoTimerRef);
-      render(); toast('تم التراجع عن تسجيل الحضور ↶');
+      render(); toast('تم التراجع عن تسجيل الـ' + lbl + ' ↶');
     }
     function setApptStatus(id, st, msg) {
       const a = appointments.find(x => x.id === id);
@@ -1469,6 +1636,7 @@
     }
     function setWalkService(v) { walkService = v; }
     function setWalkDoctor(v) { walkDoctor = v; }
+    function setWalkSource(v) { walkSource = v; }
     function saveWalkIn() {
       const pName = walkPatient === 'p1' ? 'أحمد سمير' : walkPatient === 'p2' ? 'ياسين أحمد' : (document.getElementById('wk-new-name')?.value?.trim() || 'مريض مباشر');
       appointments.unshift({

@@ -234,10 +234,10 @@
     // S27 Team Performance
     let perfRange = 'اليوم';
     const teamPerf = [
-      { name: 'سارة أحمد', role: 'كول سنتر', status: 'متاح', avgReply: '4 د', openCases: 6, bookings: 9, conv: '42%' },
-      { name: 'ندى محسن', role: 'كول سنتر', status: 'متاح', avgReply: '6 د', openCases: 4, bookings: 7, conv: '38%' },
-      { name: 'مريم عادل', role: 'استقبال', status: 'متاح', avgReply: '-', openCases: 0, bookings: 16, conv: '84% حضور' },
-      { name: 'المساعد الذكي (AI)', role: 'رد تلقائي', status: 'شغال 24/7', avgReply: '8 ث', openCases: 2, bookings: 11, conv: '51%' },
+      { name: 'سارة أحمد', role: 'كول سنتر', status: 'متاح', avgReply: '4 د', openCases: 6, bookings: '7 حجز', conv: '42%' },
+      { name: 'ندى محسن', role: 'كول سنتر', status: 'متاح', avgReply: '6 د', openCases: 4, bookings: '5 حجز', conv: '38%' },
+      { name: 'المساعد الذكي', role: 'رد تلقائي', status: 'شغال 24/7', avgReply: '8 ث', openCases: 2, bookings: '7 حجز', conv: '51%' },
+      { name: 'مريم عادل', role: 'استقبال', status: 'متاح', avgReply: '-', openCases: 0, bookings: '16 حضور', conv: '84% حضور' },
     ];
 
     // S28-S30 Patients Directory & Profile
@@ -445,15 +445,6 @@
                 </a>`).join('')}
             </nav>
           </div>` : ''}
-
-          <!-- Secondary: Quick Ops Oversight -->
-          <div class="space-y-1 pt-2 border-t s-border">
-            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">إشراف سريع</div>
-            <nav class="space-y-0.5 text-[12px]">
-              <a href="./batch2.html" class="w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink">${ICONS.zap}<span>طابور شغلي</span></a>
-              <a href="./batch2.html" class="w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 s-soft hover:s-ink">${ICONS.cal}<span>حجوزات النهارده</span></a>
-            </nav>
-          </div>
         </div>
 
         <a href="./index.html" class="p-2 rounded-2xl border flex items-center gap-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
@@ -537,9 +528,8 @@
                   <button onclick="saveDrawerNote('${c.id}')" class="h-10 px-4 rounded-xl s-btn font-bold">حفظ الملاحظة ✓</button>
                 </div>
 
-                <div class="pt-3 border-t s-border grid grid-cols-2 gap-2">
-                  <a href="./batch2.html" class="h-10 rounded-xl s-subtle font-bold s-ink flex items-center justify-center">فتح ملف الحالة</a>
-                  <button onclick="markDrawerBooked('${c.id}')" class="h-10 rounded-xl s-btn font-bold">تحويل لمحجوز ✓</button>
+                <div class="pt-3 border-t s-border">
+                  <a href="./batch2.html" class="w-full h-10 rounded-xl s-subtle font-bold s-ink flex items-center justify-center">فتح ملف الحالة للمتابعة ←</a>
                 </div>
               </div>
             </div>`;
@@ -772,7 +762,7 @@
           { label: f.attend, val: '84%', sub: '16 حضر من 19 حجز', accent: 'pos' },
           { label: 'تكلفة المريض الحاضر', val: '185 ج', sub: 'مصروف الإعلانات ÷ الحضور', accent: false },
           { label: 'حالات متروكة (> يوم)', val: String(urgentCnt), sub: 'الهدف: 0 · اضغط للفلترة', accent: urgentCnt ? 'danger' : 'pos', click: "todayFilter='urgent';render()" },
-          { label: 'قوة المتابعة', val: '96%', sub: 'تغطية الغائبين والمنسي', accent: 'pos' },
+          { label: 'التزام المتابعة', val: '96%', sub: 'تغطية الغائبين والحضور المنسي', accent: 'pos' },
         ];
 
         box.innerHTML = `
@@ -890,7 +880,7 @@
               <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">دليل المرضى <span class="text-xs px-2 py-0.5 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">${patients.length}</span></h1>
               ${rm.canSeeMgmt ? `
                 <div class="flex items-center gap-2">
-                  <button onclick="exportModalOpen=true;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تصدير: <span dir="ltr">Excel</span></button>
+                  <button onclick="exportModalOpen=true;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تصدير إكسل</button>
                   <button onclick="go('s31')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">دمج المكررين</button>
                 </div>` : `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full s-subtle s-soft">للاطلاع فقط</span>`}
             </div>

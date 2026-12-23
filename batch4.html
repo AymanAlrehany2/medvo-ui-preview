@@ -274,11 +274,12 @@
     };
     let teamTab = 'members'; // members | matrix
     let team = [
-      { id: 1, name: 'أ. كريم طارق', role: 'مدير المركز', scope: 'كل الفروع', phone: '01001122334', openCases: 0, active: true, perms: [...ROLE_PRESETS['مدير المركز']] },
-      { id: 2, name: 'سارة أحمد', role: 'كول سنتر', scope: 'فرع المعادي', phone: '01028451920', openCases: 6, active: true, perms: [...ROLE_PRESETS['كول سنتر']] },
-      { id: 3, name: 'ندى محسن', role: 'كول سنتر + ريسيبشن', scope: 'فرع مدينة نصر', phone: '01149023118', openCases: 4, active: true, perms: [...ROLE_PRESETS['كول سنتر + ريسيبشن']] },
-      { id: 4, name: 'مريم عادل', role: 'ريسيبشن', scope: 'فرع المعادي', phone: '01287765120', openCases: 0, active: true, perms: [...ROLE_PRESETS['ريسيبشن']] },
+      { id: 1, name: 'أ. كريم طارق', role: 'مدير المركز', scope: 'كل الفروع', phone: '01001122399', openCases: 0, active: true, perms: [...ROLE_PRESETS['مدير المركز']] },
+      { id: 2, name: 'سارة أحمد', role: 'كول سنتر', scope: 'فرع المعادي', phone: '01090011223', openCases: 6, active: true, perms: [...ROLE_PRESETS['كول سنتر']] },
+      { id: 3, name: 'ندى محسن', role: 'كول سنتر + ريسيبشن', scope: 'فرع المعادي', phone: '01190022334', openCases: 4, active: true, perms: [...ROLE_PRESETS['كول سنتر + ريسيبشن']] },
+      { id: 4, name: 'مريم عادل', role: 'ريسيبشن', scope: 'فرع المعادي', phone: '01290033445', openCases: 0, active: true, perms: [...ROLE_PRESETS['ريسيبشن']] },
     ];
+    let showAdvPerms = false;
     let staffDrawerId = null;
     let showInviteModal = false;
     let invRole = 'كول سنتر';
@@ -512,13 +513,13 @@
                   <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'ed-scope', value: m.scope, options: SCOPE_OPTS, onSelectFn: 'updateStaffScope', title: 'نطاق الفروع' })}</div>
                 </div>
 
-                <!-- Granular Permissions Toggles -->
+                <!-- Granular Permissions Toggles (Hidden under متقدم by default) -->
                 <div class="space-y-3 pt-1">
-                  <div class="flex items-center justify-between">
-                    <span class="font-bold text-sm s-ink">صلاحيات الموظف</span>
-                    <span class="text-[11px] font-bold tabular-nums" style="color:var(--brand);">${m.perms.length} / 12 مفعّلة</span>
-                  </div>
-                  ${PERM_GROUPS.map(g => `
+                  <button type="button" onclick="showAdvPerms=!showAdvPerms;render()" class="w-full p-3 rounded-2xl s-subtle flex items-center justify-between font-bold s-ink">
+                    <span>تخصيص الصلاحيات (متقدم)</span>
+                    <span class="text-[11px] tabular-nums" style="color:var(--brand);">${m.perms.length} / 12 ${showAdvPerms?'⌃':'⌄'}</span>
+                  </button>
+                  ${showAdvPerms ? PERM_GROUPS.map(g => `
                     <div class="rounded-2xl border overflow-hidden" style="border-color:var(--border-hair);">
                       <div class="px-3 py-2 text-[11px] font-bold s-subtle s-soft">${g.title}</div>
                       <div class="divide-y s-border">
@@ -526,14 +527,14 @@
                           const on = m.perms.includes(it.key);
                           return `
                             <div class="px-3 py-2.5 flex items-center justify-between gap-2 ${it.ownerOnly?'opacity-50':''}">
-                              <span class="s-ink font-medium">${it.label}${it.ownerOnly?' <span class="text-[10px] s-faint">(لصاحب المنشأة فقط)</span>':''}</span>
+                              <span class="s-ink font-medium">${it.label}${it.ownerOnly?' <span class="text-[10px] s-faint">(لصاحب الحساب فقط)</span>':''}</span>
                               <button type="button" ${it.ownerOnly?'disabled':''} onclick="toggleStaffPerm(${m.id},'${it.key}')" class="w-9 h-5 rounded-full relative transition shrink-0" style="background:${on?'var(--brand)':'var(--border-strong)'};">
                                 <span class="w-3.5 h-3.5 rounded-full bg-white absolute top-[3px] transition-all" style="${on?'left:3px':'right:3px'}"></span>
                               </button>
                             </div>`;
                         }).join('')}
                       </div>
-                    </div>`).join('')}
+                    </div>`).join('') : ''}
                 </div>
 
                 <div class="p-3 rounded-2xl s-subtle flex items-center justify-between">
@@ -740,6 +741,16 @@
                 <div class="grid grid-cols-3 gap-2">
                   ${[['eg','مصري ودود'],['gulf','خليجي رسمي'],['calm','طبي مختصر']].map(([k,l]) => `
                     <button onclick="aiTone='${k}';render()" class="py-2.5 px-2 rounded-xl border font-bold transition" style="${aiTone===k?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink-soft);'}">${l}</button>`).join('')}
+                </div>
+              </div>
+
+              <div class="s-card rounded-2xl p-4 space-y-2.5">
+                <div class="font-bold s-ink">القواعد الأساسية للمساعد الذكي</div>
+                <div class="space-y-2 text-[11.5px]">
+                  <div class="p-2.5 rounded-xl s-subtle flex items-center justify-between"><span>ممنوع إعطاء أي تشخيص أو استشارة طبية</span><span class="font-bold" style="color:var(--positive);">مفعّل دائماً ✓</span></div>
+                  <div class="p-2.5 rounded-xl s-subtle flex items-center justify-between"><span>ممنوع تأكيد أي حجز بدون اسم المريض الكامل</span><span class="font-bold" style="color:var(--positive);">مفعّل دائماً ✓</span></div>
+                  <div class="p-2.5 rounded-xl s-subtle flex items-center justify-between"><span>التحويل لموظف تلقائياً عند طلب خصم أو شكوى</span><span class="font-bold" style="color:var(--positive);">مفعّل ✓</span></div>
+                  <div class="p-2.5 rounded-xl s-subtle flex items-center justify-between"><span>بعد مواعيد العمل: يرد ويحجز لأقرب يوم متاح</span><span class="font-bold" style="color:var(--positive);">مفعّل ✓</span></div>
                 </div>
               </div>
 
@@ -961,7 +972,12 @@
       const v = inp?.value?.trim();
       if (!v) return;
       testMsgs.push({ from: 'user', text: v });
-      testMsgs.push({ from: 'ai', text: 'تحت أمرك يا فندم، متاح الحجز النهارده في فرع المعادي. تحب نأكدلك ميعاد الساعة ٦:٣٠ م؟' });
+      const wantsTomorrow = v.includes('بكرة') || v.includes('غدا') || v.includes('غداً');
+      const dayWord = wantsTomorrow ? 'بكرة' : 'النهارده';
+      const reply = v.includes('احجز') || v.includes('حجز') || v.includes('ميعاد')
+        ? `تحت أمرك يا فندم، متاح ميعاد ${dayWord} الساعة ٦:٠٠ م في فرع المعادي. ممكن بس الاسم الكامل لحضرتك عشان أأكد الحجز؟`
+        : `تحت أمرك يا فندم، كشف العظام بـ ٤٥٠ ج.م في فرع المعادي. تحب نحجزلك ${dayWord}؟ لو أيوة ابعتلي الاسم الكامل لحضرتك.`;
+      testMsgs.push({ from: 'ai', text: reply });
       render();
       const sc = document.getElementById('ai-test-scroll');
       if (sc) sc.scrollTop = sc.scrollHeight;

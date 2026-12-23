@@ -264,7 +264,8 @@
 
           ${!rCfg.isOps ? `
             <div class="space-y-1">
-              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الحملات والتسويق</div>
+              <a href="./batch3.html" class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-[12.5px] s-soft hover:s-ink"><span>→ الشغل النهارده</span></a>
+              <div class="text-[10px] font-bold s-faint px-2.5 pt-2 pb-0.5">الحملات والتسويق</div>
               <nav class="space-y-0.5 text-[12.5px]">
                 ${mktNav.map(n => `
                   <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-right" style="${cur===n.id?'background:var(--brand-soft);color:var(--brand);font-weight:700;':'color:var(--ink-soft);'}">

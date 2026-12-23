@@ -348,10 +348,10 @@
       // S45-S46: التقرير العام + رحلة المريض
       if (cur === 's45') {
         const funnel = [
-          { lbl: 'رسائل واستفسارات واردة', n: 420, pct: 100 },
-          { lbl: 'تم الرد عليها (AI + الفريق)', n: 392, pct: 93 },
-          { lbl: 'تحوّلت إلى حجز ميعاد', n: 186, pct: 44 },
-          { lbl: 'حضور فعلي داخل المركز', n: 154, pct: 37 },
+          { lbl: 'استفسارات حقيقية (ليدز مؤهلة)', n: 260, pct: 100 },
+          { lbl: 'تمت متابعتها (المساعد الذكي + الفريق)', n: 242, pct: 93 },
+          { lbl: 'تحوّلت إلى حجز ميعاد', n: 186, pct: 72 },
+          { lbl: 'حضور فعلي داخل المركز', n: 154, pct: 59 },
         ];
         box.innerHTML = `
           <div class="space-y-4 text-xs">
@@ -380,7 +380,6 @@
             <div class="s-card rounded-3xl p-5 space-y-3.5">
               <div>
                 <div class="font-bold text-sm s-ink">رحلة المريض</div>
-                <div class="text-[11px] s-faint" dir="ltr">Patient Journey Funnel</div>
               </div>
               <div class="space-y-2.5">
                 ${funnel.map(f => `
