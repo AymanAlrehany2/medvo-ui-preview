@@ -320,6 +320,18 @@
     let attendingApptId = null;
     let attendingAddService = false;
     let attendingServiceVal = 'جلسة ليزر (600 ج.م)';
+    const calledCaseIds = new Set();
+    function callActiveCase(id, phone) {
+      calledCaseIds.add(id);
+      toast('جاري الاتصال بـ ' + phone);
+    }
+    function submitNoAnswer(id) {
+      if (!calledCaseIds.has(id)) {
+        toast('اتصل بالمريض الأول قبل تسجيل عدم الرد');
+        return;
+      }
+      completeActiveCase('تم التسجيل: لم يتم الرد (محاولة ١ من ٣) + إرسال رسالة واتساب تلقائية');
+    }
     const SLOTS = ['05:00 م', '05:30 م', '06:00 م', '06:30 م', '07:00 م', '07:30 م', '08:00 م', '08:30 م'];
     const SPECIALTY_OPTS = [
       { value: 'العظام', label: 'العظام' },
@@ -918,7 +930,7 @@
                 </div>` : `
                 <div class="space-y-3 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
                   <div class="${activeCase.landline ? '' : 'grid grid-cols-2 gap-2'}">
-                    <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap">
+                    <button onclick="callActiveCase('${activeCase.id}', '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap">
                       ${isMob ? '<span>📞 اتصال</span>' : `<span>📞 اتصال بـ</span><span dir="ltr" class="tabular-nums">${activeCase.phone}</span>`}
                     </button>
                     ${!activeCase.landline ? `
@@ -930,7 +942,7 @@
                     <div class="text-[11px] font-bold s-faint">نتيجة المكالمة:</div>
                     <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
                       <button onclick="openBookingForActiveCase()" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
-                      <button onclick="completeActiveCase('تم التسجيل: ماردش (محاولة ١ من ٣) + إرسال رسالة واتساب تلقائية')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">ماردش</button>
+                      <button onclick="submitNoAnswer('${activeCase.id}')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">لم يتم الرد</button>
                       <button onclick="inlineOutcome=inlineOutcome==='agreed'?null:'agreed';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${inlineOutcome==='agreed'?'s-btn':'s-subtle s-ink'}">متابعة متفق عليها</button>
                       <button onclick="completeActiveCase('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
                       <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';closeReason='';closeOtherText='';closeOptOut=false;render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
@@ -1083,7 +1095,7 @@
       else if (cur === 's12') {
         const outcomes = [
           ['agreed', 'متابعة متفق عليها', 'تحديد اليوم والساعة (أولوية أعلى)'],
-          ['no_answer', 'ماردش', 'تُحسب محاولة تلقائياً (حتى ٣ محاولات)'],
+          ['no_answer', 'لم يتم الرد', 'تُحسب محاولة تلقائياً (حتى ٣ محاولات)'],
           ['will_call', 'هيكلمنا هو', 'رسالة + مكالمة تلقائياً بعد أسبوع'],
           ['not_interested', 'مش مهتم', 'إقفال الحالة فوراً'],
           ['opt_out', 'قال «ماتبعتوليش»', 'إقفال + إيقاف التسويق (Opt-out)'],
