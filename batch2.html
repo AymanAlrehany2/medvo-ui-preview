@@ -989,7 +989,7 @@
                       <button onclick="openBookingForActiveCase()" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
                       <button onclick="submitNoAnswer('${activeCase.id}')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">لم يتم الرد</button>
                       <button onclick="inlineOutcome=inlineOutcome==='agreed'?null:'agreed';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${inlineOutcome==='agreed'?'s-btn':'s-subtle s-ink'}">متابعة</button>
-                      <button onclick="completeActiveCase('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
+                      <button onclick="completeActiveCase('تم التسجيل: هيرجع يتواصل (تذكير تلقائي بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيرجع يتواصل</button>
                       <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';closeReason='';closeOtherText='';closeOptOut=false;render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
                     </div>
                     ${inlineOutcome==='agreed' ? `
@@ -1144,7 +1144,7 @@
         const outcomes = [
           ['agreed', 'متابعة', 'اختيار يوم المتابعة من التقويم'],
           ['no_answer', 'لم يتم الرد', 'تُحسب محاولة تلقائياً (حتى ٣ محاولات)'],
-          ['will_call', 'هيكلمنا هو', 'رسالة + مكالمة تلقائياً بعد أسبوع'],
+          ['will_call', 'هيرجع يتواصل', 'رسالة + متابعة تلقائياً بعد أسبوع'],
           ['not_interested', 'مش مهتم', 'إقفال الحالة فوراً'],
           ['opt_out', 'قال «ماتبعتوليش»', 'إقفال + إيقاف التسويق (Opt-out)'],
         ];
