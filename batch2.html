@@ -312,16 +312,57 @@
     let bookBranch = 'فرع المعادي';
     let bookVisitType = 'كشف'; // كشف | استشارة
     let bookService = 'كشف عظام (450 ج.م)';
+    let bookSpecialty = 'العظام';
     let bookDoctor = 'د. طارق منصور';
     let bookDay = 'اليوم · الأحد';
     let bookSlot = '07:00 م';
+    let bookConfirmedReceipt = null;
+    let attendingApptId = null;
+    let attendingAddService = false;
+    let attendingServiceVal = 'جلسة ليزر (600 ج.م)';
     const SLOTS = ['05:00 م', '05:30 م', '06:00 م', '06:30 م', '07:00 م', '07:30 م', '08:00 م', '08:30 م'];
+    const SPECIALTY_OPTS = [
+      { value: 'العظام', label: 'العظام' },
+      { value: 'الجلدية', label: 'الجلدية' },
+      { value: 'الباطنة', label: 'الباطنة' },
+    ];
+    const SPECIALTY_DOCTORS = {
+      'العظام': [
+        { value: 'د. طارق منصور', label: 'د. طارق منصور (عظام)' },
+        { value: 'د. شريف كامل', label: 'د. شريف كامل (عظام)' },
+      ],
+      'الجلدية': [
+        { value: 'د. سارة علي', label: 'د. سارة علي (جلدية)' },
+      ],
+      'الباطنة': [
+        { value: 'د. محمد عبد الله', label: 'د. محمد عبد الله (باطنة)' },
+      ],
+    };
+    const ATTEND_SERVICE_OPTS = [
+      { value: 'جلسة ليزر (600 ج.م)', label: 'جلسة ليزر (600 ج.م)' },
+      { value: 'جلسة ديرما بن (600 ج.م)', label: 'جلسة ديرما بن (600 ج.م)' },
+      { value: 'جبس / غيار عظام (350 ج.م)', label: 'جبس / غيار عظام (350 ج.م)' },
+      { value: 'رسم قلب (250 ج.م)', label: 'رسم قلب (250 ج.م)' },
+    ];
     const SERVICE_DOCTORS = {
       'كشف عظام (450 ج.م)': [{ value: 'د. طارق منصور', label: 'د. طارق منصور (عظام)' }],
       'إعادة كشف (200 ج.م)': [{ value: 'د. طارق منصور', label: 'د. طارق منصور (عظام)' }, { value: 'د. سارة علي', label: 'د. سارة علي (جلدية)' }],
       'جلسة جلدية (600 ج.م)': [{ value: 'د. سارة علي', label: 'د. سارة علي (جلدية)' }],
       'كشف باطنة (400 ج.م)': [{ value: 'د. محمد عبد الله', label: 'د. محمد عبد الله (باطنة)' }],
     };
+    function matchSpecialty(raw) {
+      if (!raw) return 'العظام';
+      if (raw.includes('جلدية')) return 'الجلدية';
+      if (raw.includes('باطنة')) return 'الباطنة';
+      return 'العظام';
+    }
+    function setBookSpecialty(v) {
+      bookSpecialty = v;
+      const docs = SPECIALTY_DOCTORS[v] || DOCTOR_OPTS;
+      bookDoctor = docs[0].value;
+      render();
+    }
+    function setAttendingService(v) { attendingServiceVal = v; }
     function matchServiceOption(raw) {
       if (!raw) return 'كشف عظام (450 ج.م)';
       const r = raw.trim();
@@ -948,13 +989,36 @@
       }
 
       // ============================================================
-      // S11: حجز ميعاد (2-Patients-Same-Phone + Atomic Slot Conflict)
+      // S11: حجز ميعاد (التخصص -> الدكتور، الأيام من الجدول، بدون رقم دور لأسبقية الحضور، وشاشة تأكيد واضحة)
       // ============================================================
       else if (cur === 's11') {
         const isResched = bookRescheduleId !== null;
         if (bookModeType === 'queue') bookConflict = false;
+        if (bookConfirmedReceipt) {
+          const r = bookConfirmedReceipt;
+          const backLabel = r.returnTo === 's17' ? 'العودة لحجوزات النهارده ←' : r.returnTo === 's15' ? 'العودة لتأكيدات بكرة ←' : 'العودة للحالة التالية ←';
+          box.innerHTML = `
+            ${appHeader('تأكيد الحجز')}
+            <div class="max-w-lg mx-auto s-card rounded-3xl p-6 space-y-5 text-xs">
+              <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl font-black" style="background:var(--positive-soft);color:var(--positive);">✓</div>
+                <h2 class="text-lg font-extrabold s-ink">${r.isResched ? 'تم تعديل ميعاد الحجز بنجاح' : 'تم تأكيد الحجز بنجاح'}</h2>
+                <p class="s-soft">تم تسجيل الميعاد في جدول العيادة</p>
+              </div>
+              <div class="p-4 rounded-2xl s-subtle space-y-2.5">
+                <div class="flex items-center justify-between"><span class="s-soft">المريض</span><span class="font-bold s-ink">${r.name} · <span dir="ltr" class="tabular-nums">${r.phone}</span></span></div>
+                <div class="flex items-center justify-between"><span class="s-soft">نوع الزيارة</span><span class="font-bold s-ink">${r.visitType} (${r.specialty})</span></div>
+                <div class="flex items-center justify-between"><span class="s-soft">الدكتور</span><span class="font-bold s-ink">${r.doctor}</span></div>
+                <div class="flex items-center justify-between"><span class="s-soft">الفرع</span><span class="font-bold s-ink">${r.branch}</span></div>
+                <div class="flex items-center justify-between"><span class="s-soft">الميعاد</span><span class="font-bold" style="color:var(--brand);">${r.day} · ${r.slotLabel}</span></div>
+              </div>
+              <button onclick="const dest=bookConfirmedReceipt.returnTo;bookConfirmedReceipt=null;go(dest)" class="w-full h-12 rounded-2xl s-btn text-sm font-bold">${backLabel}</button>
+            </div>`;
+          return;
+        }
+        const availDocs = SPECIALTY_DOCTORS[bookSpecialty] || DOCTOR_OPTS;
         box.innerHTML = `
-          ${appHeader(isResched ? 'تعديل ميعاد الحجز' : 'حجز ميعاد', `<button onclick="go('${isResched?'s15':'s09'}')" class="text-xs font-bold s-soft">→ رجوع</button>`)}
+          ${appHeader(isResched ? 'تعديل ميعاد الحجز' : 'حجز ميعاد', `<button onclick="bookRescheduleId=null;bookFromRec=false;go('${bookReturnScreen}')" class="text-xs font-bold s-soft">→ رجوع</button>`)}
           <div class="max-w-2xl mx-auto s-card rounded-3xl p-4 sm:p-6 space-y-4 text-xs">
             <!-- Pre-filled Patient Info from Active Case / Reschedule Target -->
             <div class="space-y-2">
@@ -968,19 +1032,24 @@
               </div>
             </div>
 
-            <!-- Visit Type (كشف / استشارة) + Branch, Service, Doctor, Day -->
-            <div class="flex items-center gap-2">
-              <span class="font-bold s-ink">نوع الزيارة:</span>
-              <div class="flex s-subtle p-1 rounded-xl">
-                <button type="button" onclick="bookVisitType='كشف';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='كشف'?'s-btn':'s-soft'}">كشف</button>
-                <button type="button" onclick="bookVisitType='استشارة';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='استشارة'?'s-btn':'s-soft'}">استشارة</button>
+            <!-- Visit Type (كشف / استشارة — العيادات والمراكز والمستشفيات فقط) -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold s-ink">نوع الزيارة:</span>
+                <div class="flex s-subtle p-1 rounded-xl">
+                  <button type="button" onclick="bookVisitType='كشف';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='كشف'?'s-btn':'s-soft'}">كشف</button>
+                  <button type="button" onclick="bookVisitType='استشارة';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='استشارة'?'s-btn':'s-soft'}">استشارة</button>
+                </div>
               </div>
+              <span class="text-[11px] s-faint">الخدمات الإضافية تُسجّل اختيارياً وقت الحضور</span>
             </div>
+
+            <!-- Branch, Specialty -> Doctor, Schedule Day -->
             <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
               <div><label class="font-bold block mb-1">الفرع</label>${medvoSelect({ id: 'bk-br', value: bookBranch, options: BOOK_BRANCH_OPTS, onSelectFn: 'setBookBranch', title: 'اختار الفرع' })}</div>
-              <div><label class="font-bold block mb-1">الخدمة</label>${medvoSelect({ id: 'bk-srv', value: bookService, options: SERVICE_OPTS, onSelectFn: 'setBookService', title: 'اختار الخدمة' })}</div>
-              <div><label class="font-bold block mb-1">الدكتور</label>${medvoSelect({ id: 'bk-doc', value: bookDoctor, options: SERVICE_DOCTORS[bookService] || DOCTOR_OPTS, onSelectFn: 'setBookDoctor', title: 'اختار الدكتور' })}</div>
-              <div><label class="font-bold block mb-1">اليوم</label>${medvoSelect({ id: 'bk-day', value: bookDay, options: DAY_OPTS, onSelectFn: 'setBookDay', title: 'اختار اليوم' })}</div>
+              <div><label class="font-bold block mb-1">التخصص</label>${medvoSelect({ id: 'bk-spec', value: bookSpecialty, options: SPECIALTY_OPTS, onSelectFn: 'setBookSpecialty', title: 'اختار التخصص' })}</div>
+              <div><label class="font-bold block mb-1">الدكتور</label>${medvoSelect({ id: 'bk-doc', value: bookDoctor, options: availDocs, onSelectFn: 'setBookDoctor', title: 'اختار الدكتور' })}</div>
+              <div><label class="font-bold block mb-1">اليوم (من جدول المواعيد)</label>${medvoSelect({ id: 'bk-day', value: bookDay, options: DAY_OPTS, onSelectFn: 'setBookDay', title: 'اختار اليوم من الجدول' })}</div>
             </div>
 
             <!-- Atomic Slot Conflict Alert -->
@@ -990,18 +1059,15 @@
                 <button onclick="bookSlot='07:00 م';bookConflict=false;render();toast('تم اختيار 07:00 م ✓')" class="px-2.5 py-1 rounded-lg s-btn whitespace-nowrap">اختار 07:00 م</button>
               </div>` : ''}
 
-            <!-- Time Slots OR Queue Mode (أسبقية الحضور) -->
+            <!-- Time Slots OR Queue Mode (أسبقية الحضور — بدون رقم دور من الكول سنتر) -->
             ${bookModeType === 'queue' ? `
-              <div class="p-4 rounded-2xl border flex items-center justify-between gap-3" style="background:var(--brand-soft);border-color:var(--brand);">
-                <div>
-                  <div class="font-bold" style="color:var(--brand);">حجز بأسبقية الحضور</div>
-                  <div class="s-ink mt-0.5">${bookDay} · مواعيد العمل ١٠:٠٠ ص إلى ١٠:٠٠ م</div>
-                </div>
-                <span class="px-3 py-1.5 rounded-xl font-black tabular-nums s-btn whitespace-nowrap">الدور #14</span>
+              <div class="p-4 rounded-2xl border space-y-1" style="background:var(--brand-soft);border-color:var(--brand);">
+                <div class="font-bold" style="color:var(--brand);">حجز بأسبقية الحضور</div>
+                <div class="s-ink">${bookDay} · مواعيد العمل ١٠:٠٠ ص إلى ١٠:٠٠ م (ترتيب الدخول عند الاستقبال وقت الوصول)</div>
               </div>` : `
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="font-bold s-ink">المواعيد المتاحة</label>
+                  <label class="font-bold s-ink">المواعيد المتاحة في الجدول</label>
                   <span class="text-[11px] s-faint">${bookDay}</span>
                 </div>
                 <div class="grid grid-cols-4 gap-2">
@@ -1456,7 +1522,7 @@
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${a.status === 'waiting' && role !== 'owner' && role !== 'manager' ? `
-                  <button onclick="markAttended(${a.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">حضر ✓</button>
+                  <button onclick="attendingApptId=attendingApptId===${a.id}?null:${a.id};attendingAddService=false;render()" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">حضر ✓</button>
                   ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">لم يحضر</button>` : ''}
                   <button onclick="cancellingApptId=cancellingApptId===${a.id}?null:${a.id};cancelApptReason='';render()" class="h-9 px-2.5 rounded-xl s-subtle font-bold" style="color:var(--danger);" title="إلغاء">✕</button>
                 ` : a.status === 'noshow' ? `
@@ -1470,6 +1536,21 @@
                 ` : `<span class="text-[11px] s-faint font-bold px-2">تم التسجيل</span>`}
               </div>
             </div>
+            ${attendingApptId === a.id ? `
+              <div class="pt-2.5 border-t s-border space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-xs s-ink">تسجيل حضور «${a.name}»: هل عمل خدمة إضافية؟</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="finalizeAttendance(${a.id}, false)" class="h-8 px-3.5 rounded-lg s-btn font-bold whitespace-nowrap">كشف بس ✓</button>
+                    <button onclick="attendingAddService=!attendingAddService;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-ink whitespace-nowrap">${attendingAddService ? 'إخفاء الخدمات' : '+ عمل خدمة'}</button>
+                  </div>
+                </div>
+                ${attendingAddService ? `
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <div class="flex-1 min-w-[200px]">${medvoSelect({ id: 'att-srv-' + a.id, value: attendingServiceVal, options: ATTEND_SERVICE_OPTS, onSelectFn: 'setAttendingService', title: 'اختار الخدمة المسعّرة' })}</div>
+                    <button onclick="finalizeAttendance(${a.id}, true)" class="h-10 px-4 rounded-xl s-btn font-bold whitespace-nowrap">تأكيد بالخدمة ✓</button>
+                  </div>` : ''}
+              </div>` : ''}
             ${cancellingApptId === a.id ? `
               <div class="pt-2.5 border-t s-border space-y-2">
                 <div class="font-bold text-xs" style="color:var(--danger);">تأكيد إلغاء حجز «${a.name}» (السبب إجباري):</div>
@@ -1526,9 +1607,11 @@
       bookPatientName = c.name;
       bookPhone = c.phone;
       bookBranch = c.branch || 'فرع المعادي';
+      bookSpecialty = matchSpecialty(c.service);
       bookService = matchServiceOption(c.service);
-      bookDoctor = defaultDoctorForService(bookService);
+      bookDoctor = (SPECIALTY_DOCTORS[bookSpecialty] || DOCTOR_OPTS)[0].value;
       bookDay = c.id === 'L-1043' ? 'بكرة · الإثنين' : 'اليوم · الأحد';
+      bookConfirmedReceipt = null;
       bookPatient = 'active';
       bookConflict = false;
       go('s11');
@@ -1547,9 +1630,11 @@
       bookReturnScreen = 's15';
       bookPatientName = c.name;
       bookPhone = c.phone;
+      bookSpecialty = matchSpecialty(c.service);
       bookService = matchServiceOption(c.service);
-      bookDoctor = c.doctor || defaultDoctorForService(bookService);
+      bookDoctor = c.doctor || (SPECIALTY_DOCTORS[bookSpecialty] || DOCTOR_OPTS)[0].value;
       bookDay = c.time.includes('بكرة') ? 'بكرة · الإثنين' : 'اليوم · الأحد';
+      bookConfirmedReceipt = null;
       bookConflict = false;
       go('s11');
     }
@@ -1581,9 +1666,11 @@
       bookPatientName = a.name;
       bookPhone = a.phone;
       bookBranch = a.branch;
+      bookSpecialty = matchSpecialty(a.service);
       bookService = matchServiceOption(a.service);
-      bookDoctor = a.doctor || defaultDoctorForService(bookService);
+      bookDoctor = a.doctor || (SPECIALTY_DOCTORS[bookSpecialty] || DOCTOR_OPTS)[0].value;
       bookDay = 'بكرة · الإثنين';
+      bookConfirmedReceipt = null;
       bookPatient = 'active';
       bookConflict = false;
       go('s11');
@@ -1635,8 +1722,9 @@
     }
     function confirmBooking() {
       if (bookModeType !== 'queue' && bookConflict) { toast('اختار ميعاد متاح الأول'); return; }
-      const slotLabel = bookModeType === 'queue' ? 'أسبقية حضور' : bookSlot;
-      const srvClean = bookService.split(' (')[0];
+      const slotLabel = bookModeType === 'queue' ? 'بأسبقية الحضور' : bookSlot;
+      const srvClean = bookVisitType + ' ' + bookSpecialty;
+      const pName = bookPatientName.trim() || 'مريض';
       if (bookRescheduleId !== null) {
         const c = confirmList.find(x => x.id === bookRescheduleId);
         if (c) {
@@ -1645,13 +1733,11 @@
           c.time = bookDay.split(' · ')[0] + ' · ' + slotLabel;
         }
         bookRescheduleId = null;
-        toast('تم تعديل ميعاد الحجز إلى ' + slotLabel + ' ✓');
-        go('s15');
+        bookConfirmedReceipt = { name: pName, phone: bookPhone, visitType: bookVisitType, specialty: bookSpecialty, doctor: bookDoctor, branch: bookBranch, day: bookDay, slotLabel, isResched: true, returnTo: 's15' };
+        render();
         return;
       }
-      const pName = bookPatientName.trim() || 'مريض';
-      const priceMatch = bookService.match(/(\d+)/);
-      const parsedPrice = priceMatch ? Number(priceMatch[1]) : 450;
+      const parsedPrice = bookVisitType === 'استشارة' ? 200 : 450;
       const isTomorrow = bookDay.includes('بكرة') || bookDay.includes('غداً') || bookDay.includes('الثلاثاء');
       if (isTomorrow) {
         confirmList.unshift({ id: Date.now(), name: pName, phone: bookPhone, service: srvClean, doctor: bookDoctor, time: bookDay.split(' · ')[0] + ' · ' + slotLabel, status: 'pending' });
@@ -1669,14 +1755,9 @@
       }
       const wasFromRec = bookFromRec;
       bookFromRec = false;
-      toast('تم تأكيد الحجز لـ «' + pName + '» (' + (isTomorrow ? 'بكرة' : 'اليوم') + ' · ' + slotLabel + ') ✓');
-      if (wasFromRec || role === 'reception' || (role === 'hybrid' && hybridMode === 'reception')) {
-        go('s17');
-      } else if (bookReturnScreen === 's15') {
-        go('s15');
-      } else {
-        go('s09');
-      }
+      const returnTo = (wasFromRec || role === 'reception' || (role === 'hybrid' && hybridMode === 'reception')) ? 's17' : (bookReturnScreen === 's15' ? 's15' : 's09');
+      bookConfirmedReceipt = { name: pName, phone: bookPhone, visitType: bookVisitType, specialty: bookSpecialty, doctor: bookDoctor, branch: bookBranch, day: bookDay, slotLabel, isResched: false, returnTo };
+      render();
     }
     function saveManagerNote(caseId) {
       const v = document.getElementById('mgr-note-inp')?.value?.trim();
@@ -1724,13 +1805,24 @@
       render(); toast('تم إغلاق المتابعة ✓');
     }
     function setRecBranch(v) { recBranch = v; }
-    function markAttended(id) {
+    function finalizeAttendance(id, withService) {
       const a = appointments.find(x => x.id === id);
       if (!a) return;
       const prev = a.status;
       a.status = 'attended';
+      if (withService) {
+        const srvName = attendingServiceVal.split(' (')[0];
+        const m = attendingServiceVal.match(/(\d+)/);
+        a.service = a.service + ' + ' + srvName;
+        if (m) a.price = Number(m[1]);
+      }
+      attendingApptId = null;
+      attendingAddService = false;
       undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'حضور', sec: 600 };
       render();
+    }
+    function markAttended(id) {
+      finalizeAttendance(id, false);
     }
     function markNoShowRec(id) {
       const a = appointments.find(x => x.id === id);
