@@ -320,12 +320,13 @@
     let attendingAddService = false;
     let attendingServiceVal = 'جلسة ليزر (600 ج.م)';
     const calledCaseIds = new Set();
-    let fuCalOffsetDays = 0; // 0 = starting today (2026-12-24), steps of 14 days
+    let fuCalOffsetDays = 0;
     let fuSelectedDate = '2026-12-25';
+    let fuShowCal = false;
     const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     const AR_DAYS_SHORT = ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
     function shiftFuCal(deltaWeeks) {
-      fuCalOffsetDays = Math.max(0, fuCalOffsetDays + deltaWeeks * 14);
+      fuCalOffsetDays = Math.max(0, fuCalOffsetDays + deltaWeeks * 7);
       render();
     }
     function pickFuDate(iso) {
@@ -335,34 +336,56 @@
       render();
     }
     function renderMedvoCalendar() {
-      const base = new Date(2026, 11, 24); // 24 Dec 2026
+      const quickDates = [
+        ['2026-12-25', 'بكرة', '٢٥ ديسمبر'],
+        ['2026-12-26', 'بعد يومين', '٢٦ ديسمبر'],
+        ['2026-12-31', 'بعد أسبوع', '٣١ ديسمبر'],
+      ];
+      const base = new Date(2026, 11, 24);
       const start = new Date(base.getTime() + fuCalOffsetDays * 86400000);
-      const end = new Date(start.getTime() + 13 * 86400000);
+      const end = new Date(start.getTime() + 6 * 86400000);
       const headerLbl = start.getMonth() === end.getMonth()
         ? `${AR_MONTHS[start.getMonth()]} ${start.getFullYear()}`
-        : `${AR_MONTHS[start.getMonth()]} – ${AR_MONTHS[end.getMonth()]} ${end.getFullYear()}`;
+        : `${AR_MONTHS[start.getMonth()]} – ${AR_MONTHS[end.getMonth()]}`;
       let cells = '';
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 7; i++) {
         const dt = new Date(start.getTime() + i * 86400000);
         const y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
         const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isSel = iso === fuSelectedDate;
-        const isToday = fuCalOffsetDays === 0 && i === 0;
-        const dayLbl = isToday ? 'اليوم' : (fuCalOffsetDays === 0 && i === 1 ? 'بكرة' : AR_DAYS_SHORT[dt.getDay()]);
-        cells += `<button type="button" onclick="pickFuDate('${iso}')" class="py-1.5 px-1 rounded-xl border text-center transition flex flex-col items-center justify-center gap-0.5"
-          style="${isSel ? 'background:var(--brand);border-color:var(--brand);color:#fff;' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink);'}">
-          <span class="text-[9.5px] font-semibold ${isSel ? 'opacity-90' : 's-faint'}">${dayLbl}</span>
+        const dayLbl = (fuCalOffsetDays === 0 && i === 0) ? 'اليوم' : AR_DAYS_SHORT[dt.getDay()];
+        cells += `<button type="button" onclick="pickFuDate('${iso}')" class="py-2 rounded-2xl text-center transition flex flex-col items-center justify-center gap-0.5"
+          style="${isSel ? 'background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.22);' : 'background:var(--bg-app);color:var(--ink);'}">
+          <span class="text-[9.5px] font-medium ${isSel ? 'opacity-85' : 's-faint'}">${dayLbl}</span>
           <span class="text-xs font-extrabold tabular-nums">${d}</span>
         </button>`;
       }
       return `
-        <div class="p-2.5 rounded-2xl border space-y-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
-          <div class="flex items-center justify-between px-1">
-            <button type="button" ${fuCalOffsetDays===0?'disabled':''} onclick="shiftFuCal(-1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink ${fuCalOffsetDays===0?'opacity-30 cursor-not-allowed':''}">‹</button>
-            <span class="text-[11px] font-extrabold s-ink">${headerLbl}</span>
-            <button type="button" onclick="shiftFuCal(1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink">›</button>
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-4 gap-1.5">
+            ${quickDates.map(([iso, lbl, sub]) => {
+              const active = fuSelectedDate === iso && !fuShowCal;
+              return `<button type="button" onclick="fuShowCal=false;pickFuDate('${iso}')" class="py-2 px-1.5 rounded-2xl border text-center transition flex flex-col items-center justify-center gap-0.5"
+                style="${active ? 'background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.18);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">
+                <span class="text-[11px] font-bold whitespace-nowrap">${lbl}</span>
+                <span class="text-[9.5px] ${active ? 'opacity-80' : 's-faint'} whitespace-nowrap">${sub}</span>
+              </button>`;
+            }).join('')}
+            <button type="button" onclick="fuShowCal=!fuShowCal;render()" class="py-2 px-1.5 rounded-2xl border text-center transition flex flex-col items-center justify-center gap-0.5"
+              style="${fuShowCal ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink-soft);'}">
+              <span class="text-[11px] font-bold whitespace-nowrap">يوم آخر</span>
+              <span class="text-[9.5px] opacity-80">التقويم</span>
+            </button>
           </div>
-          <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+          ${fuShowCal ? `
+            <div class="p-2.5 rounded-2xl border space-y-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
+              <div class="flex items-center justify-between px-1">
+                <button type="button" ${fuCalOffsetDays===0?'disabled':''} onclick="shiftFuCal(-1)" class="w-7 h-7 rounded-full s-subtle font-bold s-ink ${fuCalOffsetDays===0?'opacity-30 cursor-not-allowed':''}">‹</button>
+                <span class="text-[11px] font-bold s-ink">${headerLbl}</span>
+                <button type="button" onclick="shiftFuCal(1)" class="w-7 h-7 rounded-full s-subtle font-bold s-ink">›</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1">${cells}</div>
+            </div>` : ''}
         </div>`;
     }
     let callFirstWarn = false;
@@ -1029,42 +1052,51 @@
                       <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';closeReason='';closeOtherText='';closeOptOut=false;render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
                     </div>
                     ${inlineOutcome==='agreed' ? `
-                      <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
+                      <div class="p-4 rounded-2xl border space-y-3 shadow-sm" style="background:var(--bg-surface);border-color:var(--border-hair);">
                         <div class="flex items-center justify-between">
-                          <span class="font-bold s-ink text-xs">اختار يوم المتابعة</span>
+                          <span class="font-bold s-ink text-xs">يوم المتابعة</span>
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
                         </div>
                         ${renderMedvoCalendar()}
                         <div class="space-y-1">
-                          <input id="inl-note" value="${callNote}" oninput="callNote=this.value;if(fuNoteError&&this.value.trim()){fuNoteError=false;render();setTimeout(()=>{const el=document.getElementById('inl-note');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${fuNoteError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'سبب / ملاحظة المتابعة (إجباري)'}" class="w-full h-10 px-3 rounded-xl s-input text-xs transition" style="${fuNoteError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
-                          ${fuNoteError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
+                          <input id="inl-note" value="${callNote}" oninput="callNote=this.value;if(fuNoteError&&this.value.trim()){fuNoteError=false;render();setTimeout(()=>{const el=document.getElementById('inl-note');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${fuNoteError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${fuNoteError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                          ${fuNoteError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
                         </div>
-                        <div class="flex justify-end gap-2">
-                          <button onclick="inlineOutcome=null;fuNoteError=false;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
-                          <button onclick="submitFollowupActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                          <button onclick="inlineOutcome=null;fuNoteError=false;render()" class="h-9 px-3.5 rounded-xl text-xs font-bold s-soft hover:s-ink">إلغاء</button>
+                          <button onclick="submitFollowupActiveCase()" class="h-9 px-5 rounded-xl s-btn font-bold text-xs">حفظ المتابعة ✓</button>
                         </div>
                       </div>` : ''}
                     ${inlineOutcome==='close' ? `
-                      <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--danger-soft);border-color:var(--danger);">
-                        <div class="font-bold text-xs" style="color:var(--danger);">سبب الإقفال (إجباري):</div>
-                        <div class="space-y-1">
-                          <div class="rounded-xl transition" style="${closeReasonError ? 'border:1.5px solid var(--danger);' : ''}">
-                            ${medvoSelect({ id: 'cls-rsn', value: closeReason, options: CLOSE_REASONS, onSelectFn: 'setCloseReason', title: 'اختار سبب الإقفال' })}
+                      <div class="p-4 rounded-2xl border space-y-3 shadow-sm" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
+                            <span class="font-bold text-xs s-ink">سبب الإقفال</span>
                           </div>
-                          ${closeReasonError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى اختيار سبب الإقفال أولاً</div>` : ''}
+                          ${closeReasonError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl transition" style="${closeReasonError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
+                          ${CLOSE_REASONS.filter(r => r.value).map(r => {
+                            const active = closeReason === r.value;
+                            return `<button type="button" onclick="setCloseReason('${r.value}');render()" class="px-3 py-2 rounded-xl border text-xs font-bold transition"
+                              style="${active ? 'background:var(--ink);border-color:var(--ink);color:var(--bg-surface);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">${r.label}</button>`;
+                          }).join('')}
                         </div>
                         ${closeReason==='سبب آخر' ? `
                           <div class="space-y-1">
-                            <input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value;if(closeOtherError&&this.value.trim()){closeOtherError=false;render();setTimeout(()=>{const el=document.getElementById('cls-other-inp');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${closeOtherError ? 'اكتب سبب الإقفال هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-10 px-3 rounded-xl s-input text-xs transition" style="${closeOtherError ? 'border:1.5px solid var(--danger);background:var(--bg-surface);' : ''}"/>
-                            ${closeOtherError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب الإقفال أولاً</div>` : ''}
+                            <input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value;if(closeOtherError&&this.value.trim()){closeOtherError=false;render();setTimeout(()=>{const el=document.getElementById('cls-other-inp');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${closeOtherError ? 'اكتب سبب الإقفال هنا (مطلوب)' : 'اكتب السبب بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${closeOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                            ${closeOtherError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب الإقفال أولاً</div>` : ''}
                           </div>` : ''}
-                        <label class="flex items-center gap-2 text-xs font-bold s-ink cursor-pointer">
-                          <input type="checkbox" ${closeOptOut?'checked':''} onchange="closeOptOut=this.checked" class="accent-red-600"/>
-                          <span>قال «ماتبعتوليش» (إيقاف الرسائل التسويقية)</span>
-                        </label>
-                        <div class="flex justify-end gap-2">
-                          <button onclick="inlineOutcome=null;closeReasonError=false;closeOtherError=false;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
-                          <button onclick="submitCloseActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">تأكيد الإقفال ✓</button>
+                        <button type="button" onclick="closeOptOut=!closeOptOut;render()" class="w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between transition" style="background:var(--bg-app);border-color:var(--border-hair);">
+                          <span class="text-xs font-bold s-ink">إيقاف الرسائل التسويقية (قال ماتبعتوليش)</span>
+                          <span class="w-9 h-5 rounded-full relative transition shrink-0" style="background:${closeOptOut?'var(--danger)':'var(--border-strong)'};">
+                            <span class="w-3.5 h-3.5 rounded-full bg-white absolute top-[3px] transition-all" style="${closeOptOut?'left:3px':'right:3px'}"></span>
+                          </span>
+                        </button>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                          <button onclick="inlineOutcome=null;closeReasonError=false;closeOtherError=false;render()" class="h-9 px-3.5 rounded-xl text-xs font-bold s-soft hover:s-ink">إلغاء</button>
+                          <button onclick="submitCloseActiveCase()" class="h-9 px-5 rounded-xl font-bold text-xs text-white" style="background:var(--danger);">تأكيد الإقفال</button>
                         </div>
                       </div>` : ''}
                   </div>
@@ -1407,38 +1439,45 @@
                       </div>
                     </div>
                     ${followupNoShowId === String(n.id) ? `
-                      <div class="p-3 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
+                      <div class="p-4 rounded-2xl border space-y-3" style="background:var(--bg-surface);border-color:var(--border-hair);">
                         <div class="flex items-center justify-between">
-                          <span class="font-bold s-ink">اختار يوم المتابعة</span>
+                          <span class="font-bold s-ink">يوم المتابعة</span>
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
                         </div>
                         ${renderMedvoCalendar()}
                         <div class="space-y-1">
-                          <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'سبب / ملاحظة المتابعة (إجباري)'}" class="w-full h-10 px-3 rounded-xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
-                          ${noShowFollowupError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
+                          <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                          ${noShowFollowupError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
                         </div>
-                        <div class="flex justify-end gap-2">
-                          <button onclick="followupNoShowId=null;noShowFollowupError=false;noShowFollowupNote='';render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
-                          <button onclick="confirmFollowupNoShow('${n.id}')" class="h-8 px-4 rounded-lg s-btn font-bold">حفظ موعد المتابعة ✓</button>
+                        <div class="flex justify-end gap-2 pt-1">
+                          <button onclick="followupNoShowId=null;noShowFollowupError=false;noShowFollowupNote='';render()" class="h-9 px-3.5 rounded-xl font-bold s-soft">إلغاء</button>
+                          <button onclick="confirmFollowupNoShow('${n.id}')" class="h-9 px-5 rounded-xl s-btn font-bold">حفظ المتابعة ✓</button>
                         </div>
                       </div>` : ''}
                     ${closingNoShowId === String(n.id) ? `
-                      <div class="p-3 rounded-2xl border space-y-2" style="background:var(--danger-soft);border-color:var(--danger);">
-                        <div class="font-bold" style="color:var(--danger);">سبب إغلاق المتابعة (إجباري):</div>
-                        <div class="space-y-1">
-                          <div class="rounded-xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);' : ''}">
-                            ${medvoSelect({ id: 'ns-cls-' + n.id, value: noShowCloseReason, options: CLOSE_REASONS, onSelectFn: 'setNoShowCloseReason', title: 'اختار السبب' })}
+                      <div class="p-4 rounded-2xl border space-y-3" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                        <div class="flex items-center justify-between">
+                          <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
+                            <span class="font-bold s-ink">سبب الإغلاق</span>
                           </div>
-                          ${noShowCloseError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى اختيار سبب الإغلاق أولاً</div>` : ''}
+                          ${noShowCloseError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
+                          ${CLOSE_REASONS.filter(r => r.value).map(r => {
+                            const active = noShowCloseReason === r.value;
+                            return `<button type="button" onclick="setNoShowCloseReason('${r.value}')" class="px-3 py-2 rounded-xl border text-xs font-bold transition"
+                              style="${active ? 'background:var(--ink);border-color:var(--ink);color:var(--bg-surface);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">${r.label}</button>`;
+                          }).join('')}
                         </div>
                         ${noShowCloseReason==='سبب آخر' ? `
                           <div class="space-y-1">
-                            <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-9 px-3 rounded-xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--bg-surface);' : ''}"/>
-                            ${noShowOtherError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب الإغلاق أولاً</div>` : ''}
+                            <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                            ${noShowOtherError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب الإغلاق أولاً</div>` : ''}
                           </div>` : ''}
-                        <div class="flex justify-end gap-2">
-                          <button onclick="closingNoShowId=null;noShowCloseError=false;noShowOtherError=false;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
-                          <button onclick="confirmCloseNoShow('${n.id}')" class="h-8 px-4 rounded-lg s-btn font-bold">تأكيد الإغلاق</button>
+                        <div class="flex justify-end gap-2 pt-1">
+                          <button onclick="closingNoShowId=null;noShowCloseError=false;noShowOtherError=false;render()" class="h-9 px-3.5 rounded-xl font-bold s-soft">إلغاء</button>
+                          <button onclick="confirmCloseNoShow('${n.id}')" class="h-9 px-5 rounded-xl font-bold text-white" style="background:var(--danger);">تأكيد الإغلاق</button>
                         </div>
                       </div>` : ''}
                   </div>`).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-ink">لا يوجد حالات عدم حضور للمتابعة ✓</div>`}
