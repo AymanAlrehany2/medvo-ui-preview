@@ -198,7 +198,7 @@
     const ITEMS = [
       { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + نتائج المكالمة في نفس الكارت' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'اختيار الميعاد والخدمة + تضارب الميعاد' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد المواعيد والغائبين', sub: 'مواعيد بكرة + متابعة No-Show' },
+      { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد مواعيد اليوم وعدم الحضور', sub: 'مواعيد اليوم + متابعة عدم حضور' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's22', code: 'S22', title: 'الحضور المنسي', sub: 'مواعيد أمس بدون تسجيل حضور' },
@@ -727,7 +727,7 @@
       const allOps = [
         { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
         { id: 's17', icon: 'cal', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
-        { id: 's15', icon: 'check', label: 'تأكيد مواعيد بكرة', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's15', icon: 'check', label: 'تأكيد مواعيد اليوم', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
         { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
         { id: 's23', icon: 'home', label: 'الاستشارات الأونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
       ];
@@ -910,7 +910,7 @@
         return;
       }
       if ((['s17','s19','s22','s23'].includes(cur)) && role === 'agent') {
-        box.innerHTML = `${appHeader('الاستقبال والحضور')}${renderRoleLock('شاشات الاستقبال مخصصة للريسيبشن', 'دورك الحالي (كول سنتر) مخصص لمتابعة الحالات وحجز المواعيد وتأكيد مواعيد بكرة.')}${mobileBottomNav()}`;
+        box.innerHTML = `${appHeader('الاستقبال والحضور')}${renderRoleLock('شاشات الاستقبال مخصصة للريسيبشن', 'دورك الحالي (كول سنتر) مخصص لمتابعة الحالات وحجز المواعيد وتأكيد مواعيد اليوم.')}${mobileBottomNav()}`;
         return;
       }
 
@@ -942,7 +942,7 @@
                 <h2 class="text-lg font-bold s-ink">خلصت كل حالاتك دلوقتي</h2>
                 <p class="text-xs s-soft">أول ما توصل رسالة أو فورم جديد هيظهر هنا فوراً.</p>
                 <div class="pt-2 flex justify-center gap-2">
-                  <button onclick="go('s15')" class="h-10 px-4 rounded-xl s-btn text-xs font-bold">مراجعة تأكيدات بكرة</button>
+                  <button onclick="go('s15')" class="h-10 px-4 rounded-xl s-btn text-xs font-bold">مراجعة تأكيد مواعيد اليوم</button>
                   ${role !== 'agent' ? `<button onclick="go('s17')" class="h-10 px-4 rounded-xl s-subtle text-xs font-bold s-ink">حجوزات النهارده</button>` : ''}
                 </div>
               </div>
@@ -1097,7 +1097,7 @@
         if (bookModeType === 'queue') bookConflict = false;
         if (bookConfirmedReceipt) {
           const r = bookConfirmedReceipt;
-          const backLabel = r.returnTo === 's17' ? 'العودة لحجوزات النهارده ←' : r.returnTo === 's15' ? 'العودة لتأكيدات بكرة ←' : 'العودة للحالة التالية ←';
+          const backLabel = r.returnTo === 's17' ? 'العودة لحجوزات النهارده ←' : r.returnTo === 's15' ? 'العودة لتأكيد مواعيد اليوم ←' : 'العودة للحالة التالية ←';
           box.innerHTML = `
             ${appHeader('تأكيد الحجز')}
             <div class="max-w-lg mx-auto s-card rounded-3xl p-6 space-y-5 text-xs">
@@ -1351,10 +1351,10 @@
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">واتساب: طلب تأجيل</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد على واتساب</span>`;
         box.innerHTML = `
-          ${appHeader('تأكيد المواعيد ومتابعة عدم حضور')}
+          ${appHeader('تأكيد مواعيد اليوم ومتابعة عدم حضور')}
           <div class="space-y-3 text-xs">
             <div class="flex gap-1.5">
-              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد المواعيد (${pendingConfirmCnt})</button>
+              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد اليوم (${pendingConfirmCnt})</button>
               <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة عدم حضور (${noShowList.length})</button>
             </div>
 
@@ -1373,8 +1373,10 @@
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                       <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
                       <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold inline-flex items-center gap-1" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
-                      ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `<button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">أكّد الميعاد ✓</button>` : ''}
-                      ${role!=='owner' && role!=='manager' ? `<button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>` : ''}
+                      ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `
+                        <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">أكّد الميعاد ✓</button>
+                        <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>
+                      ` : ''}
                     </div>
                   </div>`).join('')}
               </div>` : `
