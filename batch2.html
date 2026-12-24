@@ -370,6 +370,16 @@
       calledCaseIds.add(id);
       toast('جاري الاتصال بـ ' + phone);
     }
+    function submitFollowupActiveCase() {
+      const note = (document.getElementById('inl-note')?.value || callNote || '').trim();
+      if (!note) {
+        toast('اكتب سبب المتابعة الأول (إجباري)');
+        return;
+      }
+      inlineOutcome = null;
+      callNote = '';
+      completeActiveCase('تمت جدولة المتابعة ليوم ' + callFollowup + ' ✓');
+    }
     function submitNoAnswer(id) {
       if (!calledCaseIds.has(id)) {
         toast('اتصل بالمريض الأول قبل تسجيل عدم الرد');
@@ -999,10 +1009,10 @@
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
                         </div>
                         ${renderMedvoCalendar()}
-                        <input id="inl-note" value="${callNote}" oninput="callNote=this.value" placeholder="ملاحظة سريعة (اختياري)" class="w-full h-10 px-3 rounded-xl s-input text-xs"/>
+                        <input id="inl-note" value="${callNote}" oninput="callNote=this.value" placeholder="سبب / ملاحظة المتابعة (إجباري)" class="w-full h-10 px-3 rounded-xl s-input text-xs"/>
                         <div class="flex justify-end gap-2">
                           <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
-                          <button onclick="inlineOutcome=null;callNote='';completeActiveCase('تمت جدولة المتابعة ليوم '+callFollowup+' ✓')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
+                          <button onclick="submitFollowupActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
                         </div>
                       </div>` : ''}
                     ${inlineOutcome==='close' ? `
