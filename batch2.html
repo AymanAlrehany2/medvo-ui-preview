@@ -199,7 +199,6 @@
     const ITEMS = [
       { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + نتائج المكالمة في نفس الكارت' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'مريضين على نفس الرقم + تضارب الميعاد' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's13', code: 'S13–S14', title: 'ملف الحالة وسجل AI', sub: 'سجل حديث المساعد (قراءة فقط) + إعادة الفتح' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد المواعيد والغائبين', sub: 'مواعيد بكرة + متابعة No-Show' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
@@ -876,7 +875,6 @@
               <div class="p-3.5 rounded-2xl s-subtle space-y-1.5 text-xs">
                 <div class="flex items-center justify-between">
                   <span class="text-[11px] font-bold" style="color:var(--brand);">${activeCase.landline ? 'ملخص المكالمة' : 'ملخص المساعد الذكي'}</span>
-                  <button onclick="openCaseFile('${activeCase.id}')" class="text-[11px] font-bold hover:underline" style="color:var(--brand);">${activeCase.landline ? 'فتح ملف الحالة ←' : 'عرض سجل الحديث ←'}</button>
                 </div>
                 <div class="s-ink leading-relaxed">${activeCase.aiSummary}</div>
               </div>
@@ -890,7 +888,7 @@
               <!-- Clean Action Flow: Oversight ONLY for Owner/Manager (NO booking button!) | 5 PRD Outcomes for Staff -->
               ${isOversight ? `
                 <div class="grid grid-cols-2 gap-2 pt-1">
-                  <button onclick="openCaseFile('${activeCase.id}')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 ملاحظة أو ملف الحالة</button>
+                  <button onclick="toast('تم إرسال ملاحظة المدير على حالة ' + '${activeCase.name}' + ' ✓')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 إضافة ملاحظة للموظف</button>
                   <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
                 </div>` : `
                 <div class="space-y-3 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
@@ -948,7 +946,6 @@
                   <div class="flex items-center justify-between py-1.5 border-b s-border"><span class="s-soft">المصدر</span><span class="font-bold s-ink">${activeCase.source}</span></div>
                   <div class="flex items-center justify-between py-1.5"><span class="s-soft">الفرع</span><span class="font-bold s-ink">${activeCase.branch}</span></div>
                 </div>
-                <button onclick="openCaseFile('${activeCase.id}')" class="w-full h-10 rounded-xl s-subtle font-bold s-ink">فتح سجل حديث المساعد الذكي ←</button>
               </div>` : ''}
           </div>${mobileBottomNav()}`;
       }
@@ -1909,7 +1906,9 @@
     function selectQuickSearchItem(kind, id, name) {
       closeQuickSearch();
       if (kind === 'case' && role !== 'reception') {
-        openCaseFile(id);
+        const idx = queueCases.findIndex(c => c.id === id);
+        if (idx >= 0) queueIdx = idx;
+        go('s09');
       } else if (role === 'agent') {
         go('s09');
       } else {
