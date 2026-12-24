@@ -596,18 +596,11 @@
       if (cur === 's09') {
         el.innerHTML = [
           ['normal', 'حالة عادية'],
-          ['landline', 'أرضي بدون واتساب'],
           ['offline', 'بدون إنترنت'],
-          ['conflict', 'تضارب فوري'],
           ['empty', 'طابور فاضي'],
         ].map(([k, l]) => `<button onclick="workMode='${k}';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${workMode===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('');
       } else if (cur === 's11') {
-        el.innerHTML = [
-          `<button onclick="bookModeType=bookModeType==='slots'?'queue':'slots';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${bookModeType==='queue'?'s-btn':'s-subtle s-soft'}">${bookModeType==='queue'?'نظام: أسبقية الحضور':'نظام: مواعيد محددة'}</button>`,
-          `<button onclick="bookConflict=!bookConflict;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${bookConflict?'s-btn':'s-subtle s-soft'}">تضارب الميعاد</button>`,
-        ].join('');
-      } else if (cur === 's13') {
-        el.innerHTML = `<button onclick="caseClosed=!caseClosed;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${caseClosed?'s-btn':'s-subtle s-soft'}">${caseClosed?'حالة مغلقة (إعادة فتح)':'حالة مفتوحة'}</button>`;
+        el.innerHTML = `<button onclick="bookModeType=bookModeType==='slots'?'queue':'slots';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${bookModeType==='queue'?'s-btn':'s-subtle s-soft'}">${bookModeType==='queue'?'نظام: أسبقية الحضور':'نظام: مواعيد محددة'}</button>`;
       } else {
         el.innerHTML = '';
       }
@@ -1033,15 +1026,12 @@
             </div>
 
             <!-- Visit Type (كشف / استشارة — العيادات والمراكز والمستشفيات فقط) -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="font-bold s-ink">نوع الزيارة:</span>
-                <div class="flex s-subtle p-1 rounded-xl">
-                  <button type="button" onclick="bookVisitType='كشف';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='كشف'?'s-btn':'s-soft'}">كشف</button>
-                  <button type="button" onclick="bookVisitType='استشارة';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='استشارة'?'s-btn':'s-soft'}">استشارة</button>
-                </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold s-ink">نوع الزيارة:</span>
+              <div class="flex s-subtle p-1 rounded-xl">
+                <button type="button" onclick="bookVisitType='كشف';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='كشف'?'s-btn':'s-soft'}">كشف</button>
+                <button type="button" onclick="bookVisitType='استشارة';render()" class="px-3.5 py-1 rounded-lg font-bold ${bookVisitType==='استشارة'?'s-btn':'s-soft'}">استشارة</button>
               </div>
-              <span class="text-[11px] s-faint">الخدمات الإضافية تُسجّل اختيارياً وقت الحضور</span>
             </div>
 
             <!-- Branch, Specialty -> Doctor, Schedule Day -->
@@ -1059,11 +1049,10 @@
                 <button onclick="bookSlot='07:00 م';bookConflict=false;render();toast('تم اختيار 07:00 م ✓')" class="px-2.5 py-1 rounded-lg s-btn whitespace-nowrap">اختار 07:00 م</button>
               </div>` : ''}
 
-            <!-- Time Slots OR Queue Mode (أسبقية الحضور — بدون رقم دور من الكول سنتر) -->
+            <!-- Time Slots OR Queue Mode -->
             ${bookModeType === 'queue' ? `
-              <div class="p-4 rounded-2xl border space-y-1" style="background:var(--brand-soft);border-color:var(--brand);">
-                <div class="font-bold" style="color:var(--brand);">حجز بأسبقية الحضور</div>
-                <div class="s-ink">${bookDay} · مواعيد العمل ١٠:٠٠ ص إلى ١٠:٠٠ م (ترتيب الدخول عند الاستقبال وقت الوصول)</div>
+              <div class="p-3.5 rounded-2xl border font-bold" style="background:var(--brand-soft);border-color:var(--brand);color:var(--brand);">
+                ${bookDay} · مواعيد العمل ١٠:٠٠ ص إلى ١٠:٠٠ م
               </div>` : `
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
