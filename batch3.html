@@ -343,7 +343,13 @@
     document.addEventListener('click', () => { if (openMenuId) { openMenuId = null; render(); } });
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdOpen = !cmdOpen; render(); }
-      if (e.key === 'Escape') { cmdOpen = false; drawerCaseId = null; exportModalOpen = false; render(); }
+      if (e.key === 'Escape') {
+        cmdOpen = false;
+        if (cur === 's26') cur = getRoleMeta().canSeeMgmt ? 's24' : 's28';
+        drawerCaseId = null;
+        exportModalOpen = false;
+        render();
+      }
     });
 
     const ROLES = {

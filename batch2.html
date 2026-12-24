@@ -202,7 +202,7 @@
       { group: 'القسم 2: شغلي (المتابعة)', id: 's13', code: 'S13–S14', title: 'ملف الحالة وسجل AI', sub: 'سجل حديث المساعد (قراءة فقط) + إعادة الفتح' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد المواعيد والغائبين', sub: 'مواعيد بكرة + متابعة No-Show' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
-      { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر (Walk-in)', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
+      { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's22', code: 'S22', title: 'الحضور المنسي', sub: 'مواعيد أمس بدون تسجيل حضور' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's23', code: 'S23', title: 'السحب المنزلي والأونلاين', sub: 'طلبات سحب المعمل + استشارات الفيديو' },
     ];
@@ -366,6 +366,7 @@
     let correctionTarget = null; // id of appointment being corrected by manager
     let appointments = [
       { id: 1, name: 'أحمد حسن علي', phone: '01004412390', service: 'كشف عظام', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '05:00 م', sortMin: 1700, passed: true, status: 'waiting', price: 450, byAi: true },
+      { id: 6, name: 'رامي سعيد محمد', phone: '01066554433', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', branch: 'فرع المعادي', time: '05:15 م', sortMin: 1715, passed: true, status: 'waiting', price: 400, byAi: false },
       { id: 2, name: 'مريم خالد', phone: '01158923410', service: 'جلسة جلدية', doctor: 'د. سارة علي', branch: 'فرع المعادي', time: '05:30 م', sortMin: 1730, passed: true, status: 'attended', price: 600, byAi: false },
       { id: 3, name: 'عمر نبيل', phone: '01287765120', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', branch: 'فرع مدينة نصر', time: '06:00 م', sortMin: 1800, passed: false, status: 'waiting', price: 400, byAi: true },
       { id: 4, name: 'دينا سمير', phone: '01091122334', service: 'إعادة كشف', doctor: 'د. طارق منصور', branch: 'فرع المعادي', time: '06:30 م', sortMin: 1830, passed: true, status: 'noshow', price: 200, byAi: false },

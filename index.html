@@ -189,10 +189,10 @@
 
   <script>
     const ITEMS = [
-      { id: 's01', code: 'S01', title: 'تسجيل الدخول', sub: 'إيميل / موبايل + OTP + حالات الخطأ' },
+      { id: 's01', code: 'S01', title: 'تسجيل الدخول', sub: 'موبايل / إيميل + واتساب + جوجل' },
       { id: 's02', code: 'S02', title: 'استعادة كلمة المرور', sub: 'طلب الرابط ← إرسال ← كلمة مرور جديدة' },
       { id: 's03', code: 'S03', title: 'إنشاء حساب (تجربة 7 أيام)', sub: 'التسجيل الذاتي + البلد والعملة' },
-      { id: 's04', code: 'S04', title: 'التحقق من الموبايل (OTP)', sub: 'كود 6 أرقام واتساب/SMS + عداد إعادة الإرسال' },
+      { id: 's04', code: 'S04', title: 'التحقق من الموبايل', sub: 'كود 6 أرقام واتساب + عداد إعادة الإرسال' },
       { id: 's05', code: 'S05–S07', title: 'معالج التجهيز السريع (3 خطوات)', sub: 'مبني على نوع المنشأة بدون أي حقول غير مناسبة' },
       { id: 's08', code: 'S08', title: 'حالات الإيقاف والطوارئ', sub: 'انتهاء اشتراك / فرع موقوف / حساب موقوف' },
       { id: 's63', code: 'S63', title: 'مركز الإشعارات', sub: 'عاجل 15 د / كوتة 80% / حضور منسي / فاضي' },
@@ -968,7 +968,7 @@
 
       else if (cur === 's63') {
         const roleNotifs = notifs.filter(n => !n.roles || n.roles.includes(role));
-        const unreadCount = roleNotifs.filter(n => n.unread).length;
+        const unreadCount = notifEmpty ? 0 : roleNotifs.filter(n => n.unread).length;
         const list = roleNotifs.filter(n => notifFilter==='all' ? true : notifFilter==='urgent' ? n.type==='urgent' : n.unread);
 
         box.innerHTML = `
