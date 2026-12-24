@@ -209,6 +209,8 @@
     // Core UI State
     let cur = 's09';
     let vp = 'desktop';
+    let mobNavStyle = 'pills'; // 'pills' (Pattern 1: top pills + calm 2-item dock) | 'sheet' (Pattern 2: header switcher + bottom sheet, no bottom bar)
+    let mobSheetOpen = false;
     let layoutProp = 'full'; // 'full' (Proposal 1: unified full-width) | 'focus' (Proposal 2: wider centered max-w-4xl)
     function setLayoutProp(m) {
       layoutProp = m;
@@ -671,7 +673,11 @@
       const el = document.getElementById('studio-states');
       if (!el) return;
       if (cur === 's09') {
-        el.innerHTML = [
+        const navToggle = vp === 'mobile' ? [
+          `<button onclick="mobNavStyle='pills';mobSheetOpen=false;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${mobNavStyle==='pills'?'s-btn':'s-subtle s-soft'}">موبايل: نمط 1 (كبسولات)</button>`,
+          `<button onclick="mobNavStyle='sheet';mobSheetOpen=false;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${mobNavStyle==='sheet'?'s-btn':'s-subtle s-soft'}">موبايل: نمط 2 (Bottom Sheet)</button>`,
+        ].join('') : '';
+        el.innerHTML = navToggle + [
           ['normal', 'حالة عادية'],
           ['offline', 'بدون إنترنت'],
           ['empty', 'طابور فاضي'],
@@ -679,7 +685,10 @@
       } else if (cur === 's11') {
         el.innerHTML = `<button onclick="bookModeType=bookModeType==='slots'?'queue':'slots';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${bookModeType==='queue'?'s-btn':'s-subtle s-soft'}">${bookModeType==='queue'?'نظام: أسبقية الحضور':'نظام: مواعيد محددة'}</button>`;
       } else {
-        el.innerHTML = '';
+        el.innerHTML = vp === 'mobile' ? [
+          `<button onclick="mobNavStyle='pills';mobSheetOpen=false;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${mobNavStyle==='pills'?'s-btn':'s-subtle s-soft'}">موبايل: نمط 1 (كبسولات)</button>`,
+          `<button onclick="mobNavStyle='sheet';mobSheetOpen=false;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${mobNavStyle==='sheet'?'s-btn':'s-subtle s-soft'}">موبايل: نمط 2 (Bottom Sheet)</button>`,
+        ].join('') : '';
       }
     }
 
@@ -813,17 +822,40 @@
 
     function appHeader(title, rightHtml = '') {
       const isMob = vp === 'mobile';
+      const isCCScreen = ['s09', 's15', 's16'].includes(cur);
+      const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
+      const pillsBar = (isMob && mobNavStyle === 'pills' && isCCScreen && role !== 'reception') ? `
+        <div class="flex items-center gap-1.5 mb-3.5 overflow-x-auto no-scrollbar">
+          ${[
+            ['s09', 'العملاء', queueCases.length, false],
+            ['s15', 'التأكيدات', pendingConfirmCnt, false],
+            ['s16', 'عدم الحضور', noShowList.length, noShowList.length > 0],
+          ].map(([id, lbl, cnt, isRed]) => {
+            const act = cur === id;
+            return `<button type="button" onclick="go('${id}')" class="flex-1 py-2 px-2.5 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap border transition"
+              style="${act ? 'background:var(--brand);border-color:var(--brand);color:#fff;' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
+              <span>${lbl}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums" style="${act ? 'background:rgba(255,255,255,0.22);color:#fff;' : isRed ? 'background:var(--danger-soft);color:var(--danger);' : 'background:var(--bg-subtle);color:var(--ink);'}">${cnt}</span>
+            </button>`;
+          }).join('')}
+        </div>` : '';
       return `
-        <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b s-border">
-          <div class="flex items-center gap-2.5 min-w-0">
-            ${isMob ? `${medvoLogo(17)}<span class="s-faint">/</span>` : ''}
-            <h1 class="${isMob?'text-sm':'text-lg'} font-bold s-ink truncate">${title}</h1>
+        <div class="flex items-center justify-between gap-2 pb-3 mb-3.5 border-b s-border">
+          <div class="flex items-center gap-2 min-w-0">
+            ${isMob && mobNavStyle === 'sheet' ? `
+              <button type="button" onclick="mobSheetOpen=true;render()" class="h-9 px-3 rounded-full border flex items-center gap-1.5 text-xs font-extrabold s-ink transition" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                <span class="truncate">${title}</span>
+                <svg class="w-3.5 h-3.5 s-soft shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+              </button>` : `
+              ${isMob ? `${medvoLogo(17)}<span class="s-faint">/</span>` : ''}
+              <h1 class="${isMob?'text-sm':'text-lg'} font-bold s-ink truncate">${title}</h1>`}
           </div>
           <div class="flex items-center gap-2 shrink-0">
             ${isMob ? `<button onclick="openQuickSearch()" class="w-8 h-8 rounded-xl s-subtle flex items-center justify-center s-ink" title="بحث سريع">${ICONS.search}</button>` : ''}
             ${rightHtml}
           </div>
-        </div>`;
+        </div>
+        ${pillsBar}`;
     }
     function renderMobileChrome() {
       const topBar = document.getElementById('mob-status-bar');
@@ -835,9 +867,62 @@
           <div class="w-20 h-4 rounded-full bg-black/85"></div>
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
+
+      // Pattern 2: Bottom Sheet (NO bottom bar at all -> 100% full screen!)
+      if (mobNavStyle === 'sheet') {
+        const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
+        const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
+        const sheetRows = [
+          role !== 'reception' ? { group: 'المتابعة', id: 's09', ic: 'zap', lbl: 'متابعة العملاء', cnt: queueCases.length, red: false } : null,
+          role !== 'reception' ? { group: 'المتابعة', id: 's15', ic: 'check', lbl: 'تأكيد المواعيد', cnt: pendingConfirmCnt, red: false } : null,
+          role !== 'reception' ? { group: 'المتابعة', id: 's16', ic: 'clock', lbl: 'عدم الحضور', cnt: noShowList.length, red: noShowList.length > 0 } : null,
+          role !== 'agent' ? { group: 'الاستقبال', id: 's17', ic: 'cal', lbl: 'الاستقبال (حجوزات اليوم)', cnt: waitingCnt, red: false } : null,
+          role !== 'agent' && missedList.length > 0 ? { group: 'الاستقبال', id: 's22', ic: 'clock', lbl: 'الحضور المنسي', cnt: missedList.length, red: true } : null,
+        ].filter(Boolean);
+        botBar.innerHTML = mobSheetOpen ? `
+          <div class="absolute inset-0 z-[110] flex flex-col justify-end" style="background:rgba(0,0,0,0.42);" onclick="mobSheetOpen=false;render()">
+            <div class="rounded-t-3xl p-4 pb-6 space-y-2 shadow-2xl" style="background:var(--bg-surface);" onclick="event.stopPropagation()">
+              <div class="w-10 h-1 rounded-full mx-auto mb-2" style="background:var(--border-strong);"></div>
+              <div class="text-xs font-extrabold s-ink px-2 pb-1">التنقل السريع</div>
+              ${sheetRows.map(r => {
+                const act = cur === r.id;
+                return `<button type="button" onclick="mobSheetOpen=false;go('${r.id}')" class="w-full px-3.5 py-3 rounded-2xl flex items-center justify-between transition"
+                  style="${act ? 'background:var(--brand-soft);color:var(--brand);' : 'background:var(--bg-app);color:var(--ink);'}">
+                  <span class="flex items-center gap-2.5 text-xs font-bold">${ICONS[r.ic]}<span>${r.lbl}</span></span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums" style="${r.red ? 'background:var(--danger-soft);color:var(--danger);' : act ? 'background:var(--brand);color:#fff;' : 'background:var(--bg-subtle);color:var(--ink-soft);'}">${r.cnt}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>` : '';
+        return;
+      }
+
+      // Pattern 1: Calm minimal bottom dock (2 clean items for Hybrid: المتابعة | الاستقبال)
+      if (role === 'agent') {
+        botBar.innerHTML = '';
+        return;
+      }
+      if (role === 'hybrid') {
+        const ccTotal = queueCases.length + noShowList.length;
+        const recTotal = appointments.filter(a => a.status === 'waiting').length;
+        const inCC = ['s09','s11','s12','s13','s15','s16'].includes(cur);
+        const inRec = ['s17','s19','s22','s23'].includes(cur);
+        botBar.innerHTML = `
+          <div class="px-3 pt-2 pb-2.5 border-t s-border grid grid-cols-2 gap-2 text-xs shrink-0" style="background:var(--bg-surface);">
+            <button onclick="go('s09')" class="h-11 rounded-2xl flex items-center justify-center gap-2 font-bold transition"
+              style="${inCC ? 'background:var(--brand);color:#fff;' : 'background:var(--bg-app);color:var(--ink-soft);'}">
+              ${ICONS.zap}<span>المتابعة</span><span class="text-[10px] px-1.5 py-0.5 rounded-full tabular-nums" style="${inCC ? 'background:rgba(255,255,255,0.22);color:#fff;' : 'background:var(--bg-subtle);color:var(--ink);'}">${ccTotal}</span>
+            </button>
+            <button onclick="go('s17')" class="h-11 rounded-2xl flex items-center justify-center gap-2 font-bold transition"
+              style="${inRec ? 'background:var(--brand);color:#fff;' : 'background:var(--bg-app);color:var(--ink-soft);'}">
+              ${ICONS.cal}<span>الاستقبال</span><span class="text-[10px] px-1.5 py-0.5 rounded-full tabular-nums" style="${inRec ? 'background:rgba(255,255,255,0.22);color:#fff;' : 'background:var(--bg-subtle);color:var(--ink);'}">${recTotal}</span>
+            </button>
+          </div>`;
+        return;
+      }
       const allTabs = [
-        ['s09', 'zap', role === 'hybrid' ? 'المتابعات' : 'متابعة العملاء', queueCases.length],
-        ['s15', 'check', role === 'hybrid' ? 'التأكيدات' : 'تأكيد المواعيد', confirmList.filter(c=>c.status!=='confirmed').length],
+        ['s09', 'zap', 'المتابعات', queueCases.length],
+        ['s15', 'check', 'التأكيدات', confirmList.filter(c=>c.status!=='confirmed').length],
         ['s16', 'clock', 'عدم الحضور', noShowList.length],
         ['s17', 'cal', 'الاستقبال', appointments.filter(a=>a.status==='waiting').length],
         ['s22', 'clock', 'منسي', missedList.length],
