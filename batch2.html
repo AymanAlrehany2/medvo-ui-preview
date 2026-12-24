@@ -451,6 +451,8 @@
     let closeReason = '';
     let closeOtherText = '';
     let closeOptOut = false;
+    let closeReasonError = false;
+    let closeOtherError = false;
     const CLOSE_REASONS = [
       { value: '', label: 'اختار سبب الإقفال...' },
       { value: 'السعر', label: 'السعر غير مناسب' },
@@ -1028,15 +1030,24 @@
                     ${inlineOutcome==='close' ? `
                       <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--danger-soft);border-color:var(--danger);">
                         <div class="font-bold text-xs" style="color:var(--danger);">سبب الإقفال (إجباري):</div>
-                        ${medvoSelect({ id: 'cls-rsn', value: closeReason, options: CLOSE_REASONS, onSelectFn: 'setCloseReason', title: 'اختار سبب الإقفال' })}
-                        ${closeReason==='سبب آخر' ? `<input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value" placeholder="اكتب السبب..." class="w-full h-10 px-3 rounded-xl s-input text-xs"/>` : ''}
+                        <div class="space-y-1">
+                          <div class="rounded-xl transition" style="${closeReasonError ? 'border:1.5px solid var(--danger);' : ''}">
+                            ${medvoSelect({ id: 'cls-rsn', value: closeReason, options: CLOSE_REASONS, onSelectFn: 'setCloseReason', title: 'اختار سبب الإقفال' })}
+                          </div>
+                          ${closeReasonError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى اختيار سبب الإقفال أولاً</div>` : ''}
+                        </div>
+                        ${closeReason==='سبب آخر' ? `
+                          <div class="space-y-1">
+                            <input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value;if(closeOtherError&&this.value.trim()){closeOtherError=false;render();setTimeout(()=>{const el=document.getElementById('cls-other-inp');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${closeOtherError ? 'اكتب سبب الإقفال هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-10 px-3 rounded-xl s-input text-xs transition" style="${closeOtherError ? 'border:1.5px solid var(--danger);background:var(--bg-surface);' : ''}"/>
+                            ${closeOtherError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب الإقفال أولاً</div>` : ''}
+                          </div>` : ''}
                         <label class="flex items-center gap-2 text-xs font-bold s-ink cursor-pointer">
                           <input type="checkbox" ${closeOptOut?'checked':''} onchange="closeOptOut=this.checked" class="accent-red-600"/>
                           <span>قال «ماتبعتوليش» (إيقاف الرسائل التسويقية)</span>
                         </label>
                         <div class="flex justify-end gap-2">
-                          <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
-                          <button onclick="submitCloseActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">تأكيد: مش مهتم ✓</button>
+                          <button onclick="inlineOutcome=null;closeReasonError=false;closeOtherError=false;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
+                          <button onclick="submitCloseActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">تأكيد الإقفال ✓</button>
                         </div>
                       </div>` : ''}
                   </div>
@@ -1755,8 +1766,15 @@
       toast(msg);
     }
     function submitCloseActiveCase() {
-      if (!closeReason) { toast('اختار سبب الإقفال أولاً (إجباري)'); return; }
-      if (closeReason === 'سبب آخر' && !closeOtherText.trim()) { toast('اكتب سبب الإقفال أولاً'); return; }
+      if (!closeReason) { closeReasonError = true; render(); return; }
+      if (closeReason === 'سبب آخر' && !closeOtherText.trim()) {
+        closeOtherError = true;
+        render();
+        setTimeout(() => document.getElementById('cls-other-inp')?.focus(), 0);
+        return;
+      }
+      closeReasonError = false;
+      closeOtherError = false;
       const finalRsn = closeReason === 'سبب آخر' ? closeOtherText.trim() : closeReason;
       closedCaseReason = finalRsn;
       completeActiveCase('تم إقفال الحالة (' + finalRsn + (closeOptOut ? ' · بدون رسائل تسويقية' : '') + ')');
@@ -1921,7 +1939,7 @@
       if (a) a.status = st;
       render(); toast(msg);
     }
-    function setCloseReason(v) { closeReason = v; }
+    function setCloseReason(v) { closeReason = v; closeReasonError = false; closeOtherError = false; }
     function reopenClosedCase() {
       const r = document.getElementById('reopen-rsn')?.value?.trim();
       if (!r) { toast('اكتب سبب إعادة الفتح أولاً (إجباري)'); return; }
