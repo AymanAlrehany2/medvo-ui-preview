@@ -1027,7 +1027,7 @@
                         </div>
                         ${renderMedvoCalendar()}
                         <div class="space-y-1">
-                          <input id="inl-note" value="${callNote}" oninput="callNote=this.value;if(fuNoteError&&this.value.trim()){fuNoteError=false;render();setTimeout(()=>{const el=document.getElementById('inl-note');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${fuNoteError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${fuNoteError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                          <input id="inl-note" value="${callNote}" oninput="callNote=this.value;if(fuNoteError&&this.value.trim()){fuNoteError=false;render();setTimeout(()=>{const el=document.getElementById('inl-note');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${fuNoteError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${fuNoteError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
                           ${fuNoteError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
                         </div>
                         <div class="flex items-center justify-end gap-2 pt-1">
@@ -1054,7 +1054,7 @@
                         </div>
                         ${closeReason==='سبب آخر' ? `
                           <div class="space-y-1">
-                            <input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value;if(closeOtherError&&this.value.trim()){closeOtherError=false;render();setTimeout(()=>{const el=document.getElementById('cls-other-inp');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${closeOtherError ? 'اكتب سبب الإقفال هنا (مطلوب)' : 'اكتب السبب بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${closeOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                            <input id="cls-other-inp" value="${closeOtherText}" oninput="closeOtherText=this.value;if(closeOtherError&&this.value.trim()){closeOtherError=false;render();setTimeout(()=>{const el=document.getElementById('cls-other-inp');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${closeOtherError ? 'اكتب سبب الإقفال هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${closeOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
                             ${closeOtherError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب الإقفال أولاً</div>` : ''}
                           </div>` : ''}
                         <button type="button" onclick="closeOptOut=!closeOptOut;render()" class="w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between transition" style="background:var(--bg-app);border-color:var(--border-hair);">
@@ -1415,7 +1415,7 @@
                         </div>
                         ${renderMedvoCalendar()}
                         <div class="space-y-1">
-                          <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                          <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
                           ${noShowFollowupError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
                         </div>
                         <div class="flex justify-end gap-2 pt-1">
@@ -1442,7 +1442,7 @@
                         </div>
                         ${noShowCloseReason==='سبب آخر' ? `
                           <div class="space-y-1">
-                            <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب بإيجاز...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                            <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
                             ${noShowOtherError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب الإغلاق أولاً</div>` : ''}
                           </div>` : ''}
                         <div class="flex justify-end gap-2 pt-1">
