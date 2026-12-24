@@ -198,7 +198,7 @@
   <script>
     const ITEMS = [
       { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + نتائج المكالمة في نفس الكارت' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'مريضين على نفس الرقم + تضارب الميعاد' },
+      { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'اختيار الميعاد والخدمة + تضارب الميعاد' },
       { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد المواعيد والغائبين', sub: 'مواعيد بكرة + متابعة No-Show' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
@@ -963,26 +963,9 @@
                 ${isResched ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">تعديل نفس الحجز</span>` : ''}
               </div>
               <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2">
-                <input value="${bookPatientName}" oninput="bookPatientName=this.value" ${isResched?'disabled':''} class="w-full h-11 px-3.5 rounded-xl s-input font-bold ${isResched?'opacity-75':''}"/>
-                <input value="${bookPhone}" oninput="bookPhone=this.value" ${isResched?'disabled':''} dir="ltr" class="w-full h-11 px-3.5 rounded-xl s-input tabular-nums font-bold ${isResched?'opacity-75':''}"/>
+                <input value="${bookPatientName}" oninput="bookPatientName=this.value" ${isResched?'disabled':''} placeholder="اسم المريض" class="w-full h-11 px-3.5 rounded-xl s-input font-bold ${isResched?'opacity-75':''}"/>
+                <input value="${bookPhone}" oninput="bookPhone=this.value" ${isResched?'disabled':''} dir="ltr" placeholder="رقم الموبايل" class="w-full h-11 px-3.5 rounded-xl s-input tabular-nums font-bold ${isResched?'opacity-75':''}"/>
               </div>
-              ${!isResched ? `
-                <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-app);border-color:var(--border-hair);">
-                  <div class="text-[11px] font-bold s-soft">لو فيه أكتر من مريض على نفس الرقم:</div>
-                  <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-2">
-                    ${[
-                      ['active', bookPatientName, 'المريض الحالي'],
-                      ['p2', 'مريض آخر (الابن/الأب)', 'بنفس الرقم'],
-                      ['new', '+ مريض جديد', 'تسجيل اسم جديد'],
-                    ].map(([k, n, s]) => `
-                      <button type="button" onclick="bookPatient='${k}';render()" class="p-2.5 rounded-xl border text-right transition"
-                        style="${bookPatient===k?'background:var(--brand-soft);border-color:var(--brand);':'background:var(--bg-surface);border-color:var(--border-hair);'}">
-                        <div class="font-bold truncate" style="color:${bookPatient===k?'var(--brand)':'var(--ink)'}">${n}</div>
-                        <div class="text-[10px] s-faint">${s}</div>
-                      </button>`).join('')}
-                  </div>
-                  ${bookPatient==='new' ? `<input value="${bookNewName}" oninput="bookNewName=this.value" placeholder="اكتب اسم المريض الجديد" class="w-full h-10 px-3 rounded-xl s-input"/>` : ''}
-                </div>` : ''}
             </div>
 
             <!-- Visit Type (كشف / استشارة) + Branch, Service, Doctor, Day -->
@@ -1323,15 +1306,15 @@
         box.innerHTML = `
           ${appHeader('حجز مباشر', `<button onclick="go('s17')" class="text-xs font-bold s-soft">→ حجوزات النهارده</button>`)}
           <div class="max-w-lg mx-auto s-card rounded-3xl p-5 space-y-4 text-xs">
-            <div class="space-y-2">
-              <label class="font-bold s-ink block">رقم الموبايل</label>
-              <input id="wk-phone" value="${walkPhone}" dir="ltr" class="w-full h-11 px-3.5 rounded-xl s-input tabular-nums font-bold"/>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${[['p1','أحمد سمير'],['p2','ياسين أحمد'],['new','+ مريض جديد']].map(([k,l]) => `
-                  <button type="button" onclick="walkPatient='${k}';render()" class="py-2 px-2 rounded-xl border font-bold truncate transition"
-                    style="${walkPatient===k?'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);':'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink-soft);'}">${l}</button>`).join('')}
+            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
+              <div>
+                <label class="font-bold s-ink block mb-1">اسم المريض</label>
+                <input id="wk-new-name" value="أحمد سمير" placeholder="اسم المريض الكامل" class="w-full h-11 px-3.5 rounded-xl s-input font-bold"/>
               </div>
-              ${walkPatient==='new' ? `<input id="wk-new-name" placeholder="اسم المريض الكامل" class="w-full h-11 px-3.5 rounded-xl s-input"/>` : ''}
+              <div>
+                <label class="font-bold s-ink block mb-1">رقم الموبايل</label>
+                <input id="wk-phone" value="${walkPhone}" dir="ltr" class="w-full h-11 px-3.5 rounded-xl s-input tabular-nums font-bold"/>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
@@ -1666,7 +1649,7 @@
         go('s15');
         return;
       }
-      const pName = bookPatient === 'active' ? bookPatientName : bookPatient === 'p2' ? 'مريض آخر (الابن)' : (bookNewName.trim() || 'مريض جديد');
+      const pName = bookPatientName.trim() || 'مريض';
       const priceMatch = bookService.match(/(\d+)/);
       const parsedPrice = priceMatch ? Number(priceMatch[1]) : 450;
       const isTomorrow = bookDay.includes('بكرة') || bookDay.includes('غداً') || bookDay.includes('الثلاثاء');
@@ -1795,7 +1778,7 @@
     function setWalkDoctor(v) { walkDoctor = v; }
     function setWalkSource(v) { walkSource = v; }
     function saveWalkIn() {
-      const pName = walkPatient === 'p1' ? 'أحمد سمير' : walkPatient === 'p2' ? 'ياسين أحمد' : (document.getElementById('wk-new-name')?.value?.trim() || 'مريض مباشر');
+      const pName = document.getElementById('wk-new-name')?.value?.trim() || 'مريض مباشر';
       appointments.unshift({
         id: Date.now(), name: pName, phone: document.getElementById('wk-phone')?.value || walkPhone,
         service: walkService.split(' (')[0], doctor: walkDoctor, branch: 'فرع المعادي',
