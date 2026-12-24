@@ -1550,11 +1550,11 @@
         box.innerHTML = `
           ${appHeader('حجز اليوم', role==='owner'||role==='manager' ? '' : `<button onclick="go('s19')" class="h-9 px-3.5 rounded-xl s-btn text-xs font-bold whitespace-nowrap">+ حجز مباشر</button>`)}
           <div class="space-y-3 text-xs">
-            <!-- 10-Minute Undo Bar (Tracks LAST action clearly!) -->
+            <!-- 5-Second Floating Undo Snackbar (Auto-dismisses cleanly!) -->
             ${undoBanner ? `
-              <div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-white" style="background:var(--brand);">
-                <span class="font-bold">تم تسجيل ${undoBanner.actionLabel} «${undoBanner.name}» · تراجع خلال ١٠ دقايق</span>
-                <button onclick="undoAttendance()" class="px-3 py-1 rounded-lg bg-white text-[#111D17] font-bold whitespace-nowrap">تراجع ↶</button>
+              <div class="${isMob ? 'fixed bottom-20 left-1/2 -translate-x-1/2 w-[340px]' : 'fixed bottom-6 left-1/2 -translate-x-1/2'} z-[118] px-4 py-2.5 rounded-2xl flex items-center justify-between gap-4 text-white text-xs shadow-2xl" style="background:#141619;border:1px solid rgba(255,255,255,0.12);">
+                <span class="font-bold truncate">تم تسجيل ${undoBanner.actionLabel} «${undoBanner.name}»</span>
+                <button onclick="undoAttendance()" class="px-2.5 py-1 rounded-lg font-extrabold whitespace-nowrap shrink-0" style="background:rgba(255,255,255,0.14);color:#7FE3B2;">تراجع</button>
               </div>` : ''}
 
             <!-- Active Search Chip ONLY (Branch switching is unified in Sidebar / Mobile Header!) -->
@@ -2041,6 +2041,10 @@
       render(); toast('تم إغلاق المتابعة ✓');
     }
     function setRecBranch(v) { recBranch = v; }
+    function startUndoTimer() {
+      clearTimeout(undoTimerRef);
+      undoTimerRef = setTimeout(() => { undoBanner = null; render(); }, 5000);
+    }
     function finalizeAttendance(id, withService) {
       const a = appointments.find(x => x.id === id);
       if (!a) return;
@@ -2054,7 +2058,8 @@
       }
       attendingApptId = null;
       attendingAddService = false;
-      undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'حضور', sec: 600 };
+      undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'حضور' };
+      startUndoTimer();
       render();
     }
     function markAttended(id) {
@@ -2069,11 +2074,13 @@
       if (!noShowList.some(x => String(x.id) === nsId)) {
         noShowList.unshift({ id: nsId, name: a.name, phone: a.phone, service: a.service, time: 'اليوم · ' + a.time, status: 'pending' });
       }
-      undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'عدم حضور', addedNoShowId: nsId, sec: 600 };
+      undoBanner = { id: a.id, name: a.name, prevStatus: prev, actionLabel: 'عدم حضور', addedNoShowId: nsId };
+      startUndoTimer();
       render();
     }
     function undoAttendance() {
       if (!undoBanner) return;
+      clearTimeout(undoTimerRef);
       const a = appointments.find(x => x.id === undoBanner.id);
       if (a) a.status = undoBanner.prevStatus;
       if (undoBanner.addedNoShowId) {
@@ -2081,7 +2088,7 @@
       }
       const lbl = undoBanner.actionLabel;
       undoBanner = null;
-      render(); toast('تم التراجع عن تسجيل الـ' + lbl + ' ↶');
+      render(); toast('تم التراجع عن تسجيل الـ' + lbl);
     }
     function setApptStatus(id, st, msg) {
       const a = appointments.find(x => x.id === id);
