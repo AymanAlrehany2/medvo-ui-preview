@@ -187,7 +187,7 @@
     <main id="app-main" class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
       <div id="phone-shell" class="relative">
         <div id="mob-status-bar"></div>
-        <div id="toast" class="hidden z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl text-center" style="background:#141619;border:1px solid rgba(255,255,255,0.12);"></div>
+        <div id="toast" class="hidden z-[120] px-4 py-2.5 rounded-2xl text-white text-xs font-bold shadow-xl text-center" style="background:var(--brand);box-shadow:0 8px 24px rgba(17,59,39,0.28);"></div>
         <div id="canvas" class="w-full max-w-[1320px] mx-auto fade"></div>
         <div id="mob-bottom-bar"></div>
       </div>
@@ -1552,9 +1552,9 @@
           <div class="space-y-3 text-xs">
             <!-- 5-Second Floating Undo Snackbar (Auto-dismisses cleanly!) -->
             ${undoBanner ? `
-              <div class="${isMob ? 'fixed bottom-20 left-1/2 -translate-x-1/2 w-[340px]' : 'fixed bottom-6 left-1/2 -translate-x-1/2'} z-[118] px-4 py-2.5 rounded-2xl flex items-center justify-between gap-4 text-white text-xs shadow-2xl" style="background:#141619;border:1px solid rgba(255,255,255,0.12);">
+              <div class="${isMob ? 'fixed bottom-20 left-1/2 -translate-x-1/2 w-[340px]' : 'fixed bottom-6 left-1/2 -translate-x-1/2'} z-[118] px-4 py-2.5 rounded-2xl flex items-center justify-between gap-4 text-white text-xs" style="background:var(--brand);box-shadow:0 10px 28px rgba(17,59,39,0.28);">
                 <span class="font-bold truncate">تم تسجيل ${undoBanner.actionLabel} «${undoBanner.name}»</span>
-                <button onclick="undoAttendance()" class="px-2.5 py-1 rounded-lg font-extrabold whitespace-nowrap shrink-0" style="background:rgba(255,255,255,0.14);color:#7FE3B2;">تراجع</button>
+                <button onclick="undoAttendance()" class="px-3 py-1 rounded-xl font-extrabold whitespace-nowrap shrink-0 bg-white text-[#113B27]">تراجع</button>
               </div>` : ''}
 
             <!-- Active Search Chip ONLY (Branch switching is unified in Sidebar / Mobile Header!) -->
