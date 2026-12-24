@@ -196,9 +196,10 @@
 
   <script>
     const ITEMS = [
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's09', code: 'S09–S10', title: 'شغلي (الطابور التتابعي)', sub: 'حالة بحالة + نتائج المكالمة في نفس الكارت' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'اختيار الميعاد والخدمة + تضارب الميعاد' },
-      { group: 'القسم 2: شغلي (المتابعة)', id: 's15', code: 'S15–S16', title: 'تأكيد مواعيد اليوم وعدم الحضور', sub: 'مواعيد اليوم + متابعة عدم حضور' },
+      { group: 'القسم 2: الكول سنتر', id: 's09', code: 'S09–S10', title: 'متابعة العملاء', sub: 'حالة بحالة + نتائج المكالمة في نفس الكارت' },
+      { group: 'القسم 2: الكول سنتر', id: 's11', code: 'S11', title: 'حجز ميعاد', sub: 'اختيار الميعاد والتخصص والدكتور' },
+      { group: 'القسم 2: الكول سنتر', id: 's15', code: 'S15', title: 'تأكيد المواعيد', sub: 'مكالمات تأكيد مواعيد اليوم + حالة واتساب' },
+      { group: 'القسم 2: الكول سنتر', id: 's16', code: 'S16', title: 'عدم الحضور', sub: 'متابعة الحالات التي لم تحضر وإعادة الحجز' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's17', code: 'S17–S21', title: 'حجوزات النهارده', sub: 'حضور بضغطة + تراجع 10 د + تعديل وإلغاء' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's19', code: 'S19', title: 'حجز مباشر', sub: 'تسجيل مريض حضر بدون حجز مسبق' },
       { group: 'القسم 3: الاستقبال والحضور', id: 's22', code: 'S22', title: 'الحضور المنسي', sub: 'مواعيد أمس بدون تسجيل حضور' },
@@ -242,11 +243,11 @@
     let openMenuDropUp = false;
 
     const ROLES = {
-      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي',    canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s17','s15','s22','s23'] },
-      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15'] },
+      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
+      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي',    canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
+      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16'] },
       reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
-      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s17','s15','s22','s23'] },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16','s17','s22','s23'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
@@ -716,14 +717,15 @@
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
       const rCfg = ROLES[role];
       const allOps = [
-        { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
+        { id: 's09', icon: 'zap', label: 'متابعة العملاء', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
+        { id: 's15', icon: 'check', label: 'تأكيد المواعيد', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's16', icon: 'clock', label: 'عدم الحضور', badge: noShowList.length, urgent: noShowList.length > 0 },
         { id: 's17', icon: 'cal', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
-        { id: 's15', icon: 'check', label: 'تأكيد مواعيد اليوم', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
         { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
         { id: 's23', icon: 'home', label: 'الاستشارات الأونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
       ];
       const hybridFilter = role === 'hybrid'
-        ? (hybridMode === 'agent' ? ['s09','s15'] : ['s17','s22','s23'])
+        ? (hybridMode === 'agent' ? ['s09','s15','s16'] : ['s17','s22','s23'])
         : rCfg.nav;
       const navOps = allOps.filter(x => hybridFilter.includes(x.id));
       const navMgmt = [
@@ -859,24 +861,26 @@
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
       const allTabs = [
-        ['s09', 'zap', 'شغلي'],
-        ['s17', 'cal', 'اليوم'],
-        ['s15', 'check', 'تأكيدات'],
-        ['s22', 'clock', 'منسي'],
-        ['s23', 'home', 'أونلاين'],
+        ['s09', 'zap', 'متابعة العملاء', queueCases.length],
+        ['s15', 'check', 'تأكيد المواعيد', confirmList.filter(c=>c.status!=='confirmed').length],
+        ['s16', 'clock', 'عدم الحضور', noShowList.length],
+        ['s17', 'cal', 'اليوم', appointments.filter(a=>a.status==='waiting').length],
+        ['s22', 'clock', 'منسي', missedList.length],
+        ['s23', 'home', 'أونلاين', 0],
       ];
       const allowedIds = role === 'hybrid'
-        ? (hybridMode === 'agent' ? ['s09','s15'] : ['s17','s22','s23'])
+        ? (hybridMode === 'agent' ? ['s09','s15','s16'] : ['s17','s22','s23'])
         : ROLES[role].nav;
       const tabs = allTabs.filter(([id]) => allowedIds.includes(id));
       botBar.innerHTML = `
         <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);grid-template-columns:repeat(${tabs.length},minmax(0,1fr));">
-          ${tabs.map(([id, ic, lbl]) => {
+          ${tabs.map(([id, ic, lbl, cnt]) => {
             const active = cur === id || (id === 's09' && ['s11','s12','s13'].includes(cur)) || (id === 's17' && cur === 's19');
-            return `<button onclick="go('${id}')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${active?'font-bold':'s-soft'}"
+            return `<button onclick="go('${id}')" class="relative py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${active?'font-bold':'s-soft'}"
               style="${active?'background:var(--brand-soft);color:var(--brand);':''}">
               ${ICONS[ic]}
               <span>${lbl}</span>
+              ${cnt > 0 ? `<span class="absolute top-1 left-2 min-w-[15px] h-[15px] px-1 rounded-full text-[9px] font-bold flex items-center justify-center tabular-nums" style="background:${id==='s16'||id==='s22'?'var(--danger)':'var(--brand)'};color:#fff;">${cnt}</span>` : ''}
             </button>`;
           }).join('')}
         </div>`;
@@ -896,8 +900,8 @@
       // ============================================================
       // S09-S10: شغلي (Sequential Agent Focus Queue)
       // ============================================================
-      if ((['s09','s13','s15'].includes(cur) || (cur === 's11' && !bookFromRec)) && role === 'reception') {
-        box.innerHTML = `${appHeader('شغلي')}${renderRoleLock('شاشة «شغلي» مخصصة لفريق الكول سنتر', 'دورك الحالي (ريسيبشن) مخصص للاستقبال وتسجيل الحضور والمواعيد اليومية.')}${mobileBottomNav()}`;
+      if ((['s09','s13','s15','s16'].includes(cur) || (cur === 's11' && !bookFromRec)) && role === 'reception') {
+        box.innerHTML = `${appHeader('متابعة العملاء')}${renderRoleLock('هذه الشاشة مخصصة لفريق الكول سنتر', 'دورك الحالي (ريسيبشن) مخصص للاستقبال وتسجيل الحضور والمواعيد اليومية.')}${mobileBottomNav()}`;
         return;
       }
       if ((['s17','s19','s22','s23'].includes(cur)) && role === 'agent') {
@@ -926,7 +930,7 @@
 
         if (workMode === 'empty' || remaining === 0) {
           box.innerHTML = `
-            ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--positive-soft);color:var(--positive);">0 حالات متبقية</span>`)}
+            ${appHeader('متابعة العملاء', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--positive-soft);color:var(--positive);">0 حالات متبقية</span>`)}
             <div class="max-w-md mx-auto min-h-[520px] flex flex-col justify-center">
               <div class="s-card rounded-3xl p-8 text-center space-y-3">
                 <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl font-black" style="background:var(--positive-soft);color:var(--positive);">✓</div>
@@ -945,7 +949,7 @@
         const isOversight = role === 'owner' || role === 'manager';
         const s09WrapClass = isMob ? 'space-y-3' : (layoutProp === 'full' ? 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-start' : 'max-w-4xl mx-auto space-y-3');
         box.innerHTML = `
-          ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${remaining}</span>`)}
+          ${appHeader('متابعة العملاء', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${remaining}</span>`)}
           ${topAlerts ? `<div class="${isMob || layoutProp==='full' ? 'mb-3' : 'max-w-4xl mx-auto mb-3'}">${topAlerts}</div>` : ''}
           <div class="${s09WrapClass}">
             <!-- Pure 1-Case Sequential Focus Card -->
@@ -1098,7 +1102,7 @@
         if (bookModeType === 'queue') bookConflict = false;
         if (bookConfirmedReceipt) {
           const r = bookConfirmedReceipt;
-          const backLabel = r.returnTo === 's17' ? 'العودة لحجوزات النهارده ←' : r.returnTo === 's15' ? 'العودة لتأكيد مواعيد اليوم ←' : 'العودة للحالة التالية ←';
+          const backLabel = r.returnTo === 's17' ? 'العودة لحجوزات النهارده ←' : r.returnTo === 's15' ? 'العودة لتأكيد المواعيد ←' : r.returnTo === 's16' ? 'العودة لعدم الحضور ←' : 'العودة للحالة التالية ←';
           box.innerHTML = `
             ${appHeader('تأكيد الحجز')}
             <div class="max-w-lg mx-auto s-card rounded-3xl p-6 space-y-5 text-xs">
@@ -1342,7 +1346,7 @@
       }
 
       // ============================================================
-      // S15-S16: تأكيد المواعيد ومتابعة الغائبين (No-Show)
+      // S15: تأكيد المواعيد (شاشة مستقلة)
       // ============================================================
       else if (cur === 's15') {
         const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
@@ -1352,106 +1356,106 @@
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">واتساب: طلب تأجيل</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد على واتساب</span>`;
         box.innerHTML = `
-          ${appHeader('تأكيد مواعيد اليوم ومتابعة عدم حضور')}
-          <div class="space-y-3 text-xs">
-            <div class="flex gap-1.5">
-              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد اليوم (${pendingConfirmCnt})</button>
-              <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة عدم حضور (${noShowList.length})</button>
-            </div>
+          ${appHeader('تأكيد المواعيد', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${pendingConfirmCnt}</span>`)}
+          <div class="space-y-2 text-xs">
+            ${confirmList.map(c => `
+              <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-bold text-sm s-ink">${c.name}</span>
+                    ${waBadge(c.waReply)}
+                    ${c.status==='confirmed' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">تم الاتصال ✓</span>` : ''}
+                  </div>
+                  <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums">${c.time}</span></div>
+                </div>
+                <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
+                  <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
+                    <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
+                    <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
+                  </div>
+                  ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `
+                    <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
+                      <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">أكّد الميعاد ✓</button>
+                      <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">تأجيل</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>`).join('')}
+          </div>`;
+      }
 
-            ${followTab === 'confirm' ? `
-              <div class="space-y-2">
-                ${confirmList.map(c => `
-                  <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="font-bold text-sm s-ink">${c.name}</span>
-                        ${waBadge(c.waReply)}
-                        ${c.status==='confirmed' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">تم الاتصال ✓</span>` : ''}
-                      </div>
-                      <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums">${c.time}</span></div>
+      // ============================================================
+      // S16: عدم الحضور (شاشة مستقلة)
+      // ============================================================
+      else if (cur === 's16') {
+        box.innerHTML = `
+          ${appHeader('عدم الحضور', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:${noShowList.length?'var(--danger-soft)':'var(--positive-soft)'};color:${noShowList.length?'var(--danger)':'var(--positive)'};">${noShowList.length} حالة</span>`)}
+          <div class="space-y-2 text-xs">
+            ${noShowList.map(n => `
+              <div class="s-card rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-sm s-ink">${n.name}</div>
+                    <div class="s-soft mt-0.5"><span dir="ltr" class="tabular-nums font-bold s-ink">${n.phone}</span> · ${n.service} · <span style="color:var(--danger);">لم يحضر (${n.time})</span></div>
+                  </div>
+                  <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
+                    <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
+                      <button onclick="toast('اتصال بـ ${n.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
+                      <a href="https://wa.me/2${n.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
                     </div>
-                    <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
-                      <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
-                        <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
-                        <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
+                    ${role!=='owner' && role!=='manager' ? `
+                      <div class="${isMob ? 'grid grid-cols-3 gap-1.5' : 'flex items-center gap-1.5'}">
+                        <button onclick="openRebookNoShow('${n.id}')" class="h-9 px-3 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">إعادة حجز</button>
+                        <button onclick="followupNoShowId=followupNoShowId==='${n.id}'?null:'${n.id}';closingNoShowId=null;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">متابعة لاحقاً</button>
+                        <button onclick="closingNoShowId=closingNoShowId==='${n.id}'?null:'${n.id}';followupNoShowId=null;noShowCloseReason='';noShowCloseOther='';render()" class="h-9 px-3 rounded-xl s-subtle font-bold flex items-center justify-center whitespace-nowrap" style="color:var(--danger);">إغلاق</button>
                       </div>
-                      ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `
-                        <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
-                          <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">أكّد الميعاد ✓</button>
-                          <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">تأجيل</button>
-                        </div>
-                      ` : ''}
+                    ` : ''}
+                  </div>
+                </div>
+                ${followupNoShowId === String(n.id) ? `
+                  <div class="p-4 rounded-2xl border space-y-3" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold s-ink">يوم المتابعة</span>
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
                     </div>
-                  </div>`).join('')}
-              </div>` : `
-              <div class="space-y-2">
-                ${noShowList.map(n => `
-                  <div class="s-card rounded-2xl p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <div class="font-bold text-sm s-ink">${n.name}</div>
-                        <div class="s-soft mt-0.5"><span dir="ltr" class="tabular-nums font-bold s-ink">${n.phone}</span> · ${n.service} · <span style="color:var(--danger);">لم يحضر (${n.time})</span></div>
-                      </div>
-                      <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
-                        <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
-                          <button onclick="toast('اتصال بـ ${n.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
-                          <a href="https://wa.me/2${n.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
-                        </div>
-                        ${role!=='owner' && role!=='manager' ? `
-                          <div class="${isMob ? 'grid grid-cols-3 gap-1.5' : 'flex items-center gap-1.5'}">
-                            <button onclick="openRebookNoShow('${n.id}')" class="h-9 px-3 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">إعادة حجز</button>
-                            <button onclick="followupNoShowId=followupNoShowId==='${n.id}'?null:'${n.id}';closingNoShowId=null;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">متابعة لاحقاً</button>
-                            <button onclick="closingNoShowId=closingNoShowId==='${n.id}'?null:'${n.id}';followupNoShowId=null;noShowCloseReason='';noShowCloseOther='';render()" class="h-9 px-3 rounded-xl s-subtle font-bold flex items-center justify-center whitespace-nowrap" style="color:var(--danger);">إغلاق</button>
-                          </div>
-                        ` : ''}
-                      </div>
+                    ${renderMedvoCalendar()}
+                    <div class="space-y-1">
+                      <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                      ${noShowFollowupError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
                     </div>
-                    ${followupNoShowId === String(n.id) ? `
-                      <div class="p-4 rounded-2xl border space-y-3" style="background:var(--bg-surface);border-color:var(--border-hair);">
-                        <div class="flex items-center justify-between">
-                          <span class="font-bold s-ink">يوم المتابعة</span>
-                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
-                        </div>
-                        ${renderMedvoCalendar()}
-                        <div class="space-y-1">
-                          <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'اكتب سبب المتابعة...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
-                          ${noShowFollowupError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
-                        </div>
-                        <div class="flex justify-end gap-2 pt-1">
-                          <button onclick="followupNoShowId=null;noShowFollowupError=false;noShowFollowupNote='';render()" class="h-9 px-3.5 rounded-xl font-bold s-soft">إلغاء</button>
-                          <button onclick="confirmFollowupNoShow('${n.id}')" class="h-9 px-5 rounded-xl s-btn font-bold">حفظ المتابعة ✓</button>
-                        </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                      <button onclick="followupNoShowId=null;noShowFollowupError=false;noShowFollowupNote='';render()" class="h-9 px-3.5 rounded-xl font-bold s-soft">إلغاء</button>
+                      <button onclick="confirmFollowupNoShow('${n.id}')" class="h-9 px-5 rounded-xl s-btn font-bold">حفظ المتابعة ✓</button>
+                    </div>
+                  </div>` : ''}
+                ${closingNoShowId === String(n.id) ? `
+                  <div class="p-4 rounded-2xl border space-y-3" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
+                        <span class="font-bold s-ink">سبب الإغلاق</span>
+                      </div>
+                      ${noShowCloseError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
+                    </div>
+                    <div class="${isMob ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'} p-1 rounded-2xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
+                      ${CLOSE_REASONS.filter(r => r.value).map((r, idx, arr) => {
+                        const active = noShowCloseReason === r.value;
+                        const spanFull = isMob && idx === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : '';
+                        return `<button type="button" onclick="setNoShowCloseReason('${r.value}')" class="${spanFull} h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-center transition"
+                          style="${active ? 'background:var(--ink);border-color:var(--ink);color:var(--bg-surface);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">${r.label}</button>`;
+                      }).join('')}
+                    </div>
+                    ${noShowCloseReason==='سبب آخر' ? `
+                      <div class="space-y-1">
+                        <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                        ${noShowOtherError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب الإغلاق أولاً</div>` : ''}
                       </div>` : ''}
-                    ${closingNoShowId === String(n.id) ? `
-                      <div class="p-4 rounded-2xl border space-y-3" style="background:var(--bg-surface);border-color:var(--border-hair);">
-                        <div class="flex items-center justify-between">
-                          <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
-                            <span class="font-bold s-ink">سبب الإغلاق</span>
-                          </div>
-                          ${noShowCloseError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
-                        </div>
-                        <div class="${isMob ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'} p-1 rounded-2xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
-                          ${CLOSE_REASONS.filter(r => r.value).map((r, idx, arr) => {
-                            const active = noShowCloseReason === r.value;
-                            const spanFull = isMob && idx === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : '';
-                            return `<button type="button" onclick="setNoShowCloseReason('${r.value}')" class="${spanFull} h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-center transition"
-                              style="${active ? 'background:var(--ink);border-color:var(--ink);color:var(--bg-surface);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">${r.label}</button>`;
-                          }).join('')}
-                        </div>
-                        ${noShowCloseReason==='سبب آخر' ? `
-                          <div class="space-y-1">
-                            <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-11 px-3.5 rounded-2xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
-                            ${noShowOtherError ? `<div class="text-[11px] font-bold px-1" style="color:var(--danger);">يرجى كتابة سبب الإغلاق أولاً</div>` : ''}
-                          </div>` : ''}
-                        <div class="flex justify-end gap-2 pt-1">
-                          <button onclick="closingNoShowId=null;noShowCloseError=false;noShowOtherError=false;render()" class="h-9 px-3.5 rounded-xl font-bold s-soft">إلغاء</button>
-                          <button onclick="confirmCloseNoShow('${n.id}')" class="h-9 px-5 rounded-xl font-bold text-white" style="background:var(--danger);">تأكيد الإغلاق</button>
-                        </div>
-                      </div>` : ''}
-                  </div>`).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-ink">لا يوجد حالات عدم حضور للمتابعة ✓</div>`}
-              </div>`}
+                    <div class="flex justify-end gap-2 pt-1">
+                      <button onclick="closingNoShowId=null;noShowCloseError=false;noShowOtherError=false;render()" class="h-9 px-3.5 rounded-xl font-bold s-soft">إلغاء</button>
+                      <button onclick="confirmCloseNoShow('${n.id}')" class="h-9 px-5 rounded-xl font-bold text-white" style="background:var(--danger);">تأكيد الإغلاق</button>
+                    </div>
+                  </div>` : ''}
+              </div>`).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-ink">لا يوجد حالات عدم حضور للمتابعة ✓</div>`}
           </div>`;
       }
 
@@ -1784,7 +1788,7 @@
       bookFromCaseId = null;
       bookFromNoShowId = String(n.id);
       bookFromRec = false;
-      bookReturnScreen = 's15';
+      bookReturnScreen = 's16';
       bookPatientName = n.name;
       bookPhone = n.phone;
       bookService = matchServiceOption(n.service);
@@ -1917,7 +1921,7 @@
       }
       const wasFromRec = bookFromRec;
       bookFromRec = false;
-      const returnTo = (wasFromRec || role === 'reception' || (role === 'hybrid' && hybridMode === 'reception')) ? 's17' : (bookReturnScreen === 's15' ? 's15' : 's09');
+      const returnTo = (wasFromRec || role === 'reception' || (role === 'hybrid' && hybridMode === 'reception')) ? 's17' : (bookReturnScreen === 's15' ? 's15' : bookReturnScreen === 's16' ? 's16' : 's09');
       bookConfirmedReceipt = { name: pName, phone: bookPhone, visitType: bookVisitType, specialty: bookSpecialty, doctor: bookDoctor, branch: bookBranch, day: bookDay, slotLabel, isResched: false, returnTo };
       render();
     }
