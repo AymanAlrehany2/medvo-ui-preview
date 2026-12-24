@@ -511,9 +511,9 @@
     // S15–S16 Confirmations & No-Show State
     let followTab = 'confirm'; // confirm | noshow
     let confirmList = [
-      { id: 1, name: 'سلمى طارق', phone: '01061239841', service: 'كشف عظام', doctor: 'د. طارق منصور', time: 'بكرة · 05:00 م', status: 'pending' },
-      { id: 2, name: 'كريم مجدي', phone: '01223348901', service: 'جلسة جلدية', doctor: 'د. سارة علي', time: 'بكرة · 06:00 م', status: 'confirmed' },
-      { id: 3, name: 'هالة إبراهيم', phone: '01098812340', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', time: 'بكرة · 07:30 م', status: 'pending' },
+      { id: 1, name: 'سلمى طارق', phone: '01061239841', service: 'كشف عظام', doctor: 'د. طارق منصور', time: 'اليوم · 05:00 م', status: 'pending', waReply: 'no_reply' },
+      { id: 2, name: 'كريم مجدي', phone: '01223348901', service: 'كشف جلدية', doctor: 'د. سارة علي', time: 'اليوم · 06:00 م', status: 'pending', waReply: 'confirmed' },
+      { id: 3, name: 'هالة إبراهيم', phone: '01098812340', service: 'كشف باطنة', doctor: 'د. محمد عبد الله', time: 'اليوم · 07:30 م', status: 'pending', waReply: 'reschedule' },
     ];
     let noShowList = [
       { id: 11, name: 'يوسف شريف', phone: '01015547820', service: 'كشف عظام', time: 'أمس · 07:00 م', status: 'pending' },
@@ -1342,11 +1342,16 @@
       // ============================================================
       else if (cur === 's15') {
         const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
+        const waBadge = (w) => w === 'confirmed'
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--positive-soft);color:var(--positive);">واتساب: أكّد ✓</span>`
+          : w === 'reschedule'
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">واتساب: طلب تأجيل</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد على واتساب</span>`;
         box.innerHTML = `
-          ${appHeader('تأكيد مواعيد بكرة والغائبين')}
+          ${appHeader('تأكيد المواعيد والغائبين')}
           <div class="space-y-3 text-xs">
             <div class="flex gap-1.5">
-              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد مواعيد بكرة (${pendingConfirmCnt})</button>
+              <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد المواعيد (${pendingConfirmCnt})</button>
               <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة الغائبين (${noShowList.length})</button>
             </div>
 
@@ -1355,16 +1360,18 @@
                 ${confirmList.map(c => `
                   <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                     <div class="min-w-0">
-                      <div class="flex items-center gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
                         <span class="font-bold text-sm s-ink">${c.name}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${c.status==='confirmed'?'var(--positive-soft)':'var(--warn-soft)'};color:${c.status==='confirmed'?'var(--positive)':'var(--warn)'};">${c.status==='confirmed'?'مؤكّد ✓':'بانتظار التأكيد'}</span>
+                        ${waBadge(c.waReply)}
+                        ${c.status==='confirmed' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">تم الاتصال ✓</span>` : ''}
                       </div>
                       <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums">${c.time}</span></div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
+                      <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold inline-flex items-center gap-1" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
                       ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `<button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">أكّد الميعاد ✓</button>` : ''}
                       ${role!=='owner' && role!=='manager' ? `<button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>` : ''}
-                      <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞</button>
                     </div>
                   </div>`).join('')}
               </div>` : `
