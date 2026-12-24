@@ -525,7 +525,8 @@
     ];
 
     // S17–S21 Reception Queue State (Sorted chronologically + passed flag so لم يحضر only appears after appointment time!)
-    let recFilter = 'all';
+    let recFilter = 'waiting';
+    let recHistoryOpen = false;
     let recBranch = 'الكل';
     let recSearch = '';
     let undoBanner = null; // { id, name, prevStatus, actionLabel, sec }
@@ -1560,18 +1561,40 @@
             <!-- Active Search Chip ONLY (Branch switching is unified in Sidebar / Mobile Header!) -->
             ${recSearch ? `
               <div class="flex items-center">
-                <button onclick="recSearch='';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
+                <button onclick="recSearch='';recFilter='waiting';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
                   <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
                 </button>
               </div>` : ''}
 
-            <!-- Status Tabs -->
-            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pe-4">
-              ${[['all','الكل'],['waiting','منتظر'],['attended','حضر'],['noshow','لم يحضر'],['cancelled','ملغي']].map(([k,l]) => `
-                <button onclick="recFilter='${k}';render()" class="px-3 py-1.5 rounded-xl whitespace-nowrap font-bold transition ${recFilter===k?'s-btn':'s-subtle s-soft'}">
-                  ${l} <span class="opacity-75 tabular-nums">(${counts[k]})</span>
-                </button>`).join('')}
-            </div>
+            <!-- Calm Waiting Header + On-Demand History Toggle (NO 5-tab clutter!) -->
+            ${!recSearch ? `
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 px-0.5">
+                  ${recFilter === 'waiting' ? `
+                    <span class="text-xs font-extrabold s-ink">منتظر الدخول <span class="s-faint font-bold tabular-nums">(${counts.waiting})</span></span>
+                    <button type="button" onclick="recHistoryOpen=!recHistoryOpen;render()" class="h-8 px-3 rounded-full border text-[11px] font-bold flex items-center gap-1.5 transition" style="background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);">
+                      <span>السجل</span>
+                      <span class="tabular-nums opacity-75">(${counts.attended + counts.noshow + counts.cancelled})</span>
+                      <svg class="w-3 h-3 transition-transform ${recHistoryOpen?'rotate-180':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                  ` : `
+                    <button type="button" onclick="recFilter='waiting';recHistoryOpen=false;render()" class="h-8 px-3 rounded-full s-btn text-[11px] font-bold flex items-center gap-1.5">
+                      <span>→ رجوع للمنتظرين</span><span class="tabular-nums opacity-85">(${counts.waiting})</span>
+                    </button>
+                    <span class="text-[11px] font-bold s-faint">سجل اليوم</span>
+                  `}
+                </div>
+                ${recHistoryOpen || recFilter !== 'waiting' ? `
+                  <div class="p-1 rounded-2xl grid grid-cols-3 gap-1" style="background:var(--bg-subtle);">
+                    ${[['attended','حضر'],['noshow','لم يحضر'],['cancelled','ملغي']].map(([k,l]) => {
+                      const act = recFilter === k;
+                      return `<button type="button" onclick="recFilter='${k}';render()" class="py-1.5 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition"
+                        style="${act ? 'background:var(--bg-surface);color:var(--brand);font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--ink-soft);font-weight:600;'}">
+                        <span>${l}</span><span class="text-[10px] tabular-nums opacity-75">(${counts[k]})</span>
+                      </button>`;
+                    }).join('')}
+                  </div>` : ''}
+              </div>` : ''}
 
             <!-- Queue List Container (Updated live without rebuilding search input) -->
             <div id="rec-list-box" class="space-y-2">${buildRecListHtml(filtered)}</div>
@@ -2248,6 +2271,7 @@
       if (role === 'reception') {
         if (kind === 'appt') {
           recSearch = name;
+          recFilter = 'all';
           go('s17');
           toast('تم عرض حجز ' + name);
         } else {
