@@ -211,6 +211,13 @@
     let vp = 'desktop';
     let mobNavStyle = 'pills'; // 'pills' (Pattern 1: top pills + calm 2-item dock) | 'sheet' (Pattern 2: header switcher + bottom sheet, no bottom bar)
     let mobSheetOpen = false;
+    let branchMenuOpen = false;
+    function pickActiveBranch(v) {
+      recBranch = v;
+      branchMenuOpen = false;
+      render();
+      toast('النطاق الحالي: ' + (v === 'الكل' ? 'كل الفروع' : v));
+    }
     let layoutProp = 'full'; // 'full' (Proposal 1: unified full-width) | 'focus' (Proposal 2: wider centered max-w-4xl)
     function setLayoutProp(m) {
       layoutProp = m;
@@ -249,7 +256,7 @@
       manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  multiBranch: true,  nav: [] },
       agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: false, nav: ['s09','s15','s16'] },
       reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: false, nav: ['s17','s22','s23'] },
-      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: false, nav: ['s09','s15','s16','s17','s22','s23'] },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · كل الفروع', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
@@ -759,17 +766,39 @@
             </a>
           </div>
 
-          <!-- Active Workspace / Branch Card -->
-          <button onclick="toast('تبديل الفرع النشط')" class="w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2 text-right transition hover:border-emerald-700/40" style="background:var(--bg-app);border-color:var(--border-hair);">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
-              <div class="min-w-0">
-                <div class="text-xs font-bold s-ink truncate">عيادات النور</div>
-                <div class="text-[10.5px] s-faint truncate">فرع المعادي</div>
-              </div>
-            </div>
-            <svg class="w-3.5 h-3.5 s-faint shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
-          </button>
+          <!-- Active Workspace / Unified Branch Switcher (Clickable ONLY for multi-branch staff!) -->
+          <div class="relative">
+            ${rCfg.multiBranch ? `
+              <button type="button" onclick="branchMenuOpen=!branchMenuOpen;render()" class="w-full p-2.5 rounded-2xl border flex items-center justify-between gap-2 text-right transition hover:border-emerald-700/40" style="background:var(--bg-app);border-color:${branchMenuOpen?'var(--brand)':'var(--border-hair)'};">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold s-ink truncate">عيادات النور</div>
+                    <div class="text-[10.5px] font-bold truncate" style="color:var(--brand);">${recBranch === 'الكل' ? 'كل الفروع' : recBranch}</div>
+                  </div>
+                </div>
+                <svg class="w-3.5 h-3.5 s-soft shrink-0 transition-transform ${branchMenuOpen?'rotate-180':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              ${branchMenuOpen ? `
+                <div class="mt-1.5 p-1.5 rounded-2xl border shadow-lg space-y-0.5 text-xs" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                  ${[['الكل','كل الفروع'],['فرع المعادي','فرع المعادي'],['فرع مدينة نصر','فرع مدينة نصر']].map(([v,l]) => {
+                    const act = recBranch === v;
+                    return `<button type="button" onclick="pickActiveBranch('${v}')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between text-right transition"
+                      style="${act ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink);'}">
+                      <span>${l}</span>
+                      ${act ? '<span>✓</span>' : ''}
+                    </button>`;
+                  }).join('')}
+                </div>` : ''}
+            ` : `
+              <div class="w-full p-2.5 rounded-2xl border flex items-center gap-2.5 text-right" style="background:var(--bg-app);border-color:var(--border-hair);">
+                <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold s-ink truncate">عيادات النور</div>
+                  <div class="text-[10.5px] s-faint truncate">فرع المعادي</div>
+                </div>
+              </div>`}
+          </div>
 
           <!-- Quick Search ⌘K (Available for ALL roles on their home screen) -->
           <button onclick="openQuickSearch()" class="w-full h-9 px-3 rounded-xl border flex items-center justify-between text-xs s-soft hover:s-ink transition" style="background:var(--bg-app);border-color:var(--border-hair);">
@@ -851,17 +880,38 @@
         ['s22', 'عدم تسجيل حضور', missedList.length, missedList.length > 0],
         ['s23', 'الكشف أونلاين', onlineCnt, false],
       ]) : '';
+      const activeBranchShort = recBranch === 'الكل' ? 'كل الفروع' : recBranch.replace('فرع ', '');
       return `
         <div class="flex items-center justify-between gap-2 ${isMob ? 'pb-2.5 mb-2' : 'pb-3 mb-4 border-b s-border'}">
           <div class="flex items-center gap-2 min-w-0">
             <h1 class="${isMob ? 'text-base font-extrabold' : 'text-lg font-bold'} s-ink truncate">${title}</h1>
+            ${isMob && ROLES[role].multiBranch ? `
+              <button type="button" onclick="branchMenuOpen=true;render()" class="h-7 px-2.5 rounded-full border text-[10.5px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition" style="background:var(--bg-surface);border-color:var(--border-hair);color:var(--brand);">
+                <span>${activeBranchShort}</span>
+                <svg class="w-3 h-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
+              </button>` : ''}
           </div>
           <div class="flex items-center gap-2 shrink-0">
             ${isMob ? `<button onclick="openQuickSearch()" class="w-9 h-9 rounded-full s-subtle flex items-center justify-center s-ink hover:opacity-80 transition" title="بحث سريع">${ICONS.search}</button>` : ''}
             ${rightHtml}
           </div>
         </div>
-        ${ccPillsBar}${recPillsBar}`;
+        ${ccPillsBar}${recPillsBar}
+        ${isMob && branchMenuOpen && ROLES[role].multiBranch ? `
+          <div class="fixed inset-0 z-[115] flex flex-col justify-end" style="background:rgba(0,0,0,0.4);" onclick="branchMenuOpen=false;render()">
+            <div class="w-full max-w-[390px] mx-auto rounded-t-3xl p-4 pb-6 space-y-2 shadow-2xl" style="background:var(--bg-surface);" onclick="event.stopPropagation()">
+              <div class="w-10 h-1 rounded-full mx-auto mb-2" style="background:var(--border-strong);"></div>
+              <div class="text-xs font-extrabold s-ink px-2 pb-1">اختر الفرع</div>
+              ${[['الكل','كل الفروع'],['فرع المعادي','فرع المعادي'],['فرع مدينة نصر','فرع مدينة نصر']].map(([v,l]) => {
+                const act = recBranch === v;
+                return `<button type="button" onclick="pickActiveBranch('${v}')" class="w-full px-3.5 py-3 rounded-2xl flex items-center justify-between text-xs font-bold transition"
+                  style="${act ? 'background:var(--brand-soft);color:var(--brand);' : 'background:var(--bg-app);color:var(--ink);'}">
+                  <span>${l}</span>
+                  ${act ? '<span>✓</span>' : ''}
+                </button>`;
+              }).join('')}
+            </div>
+          </div>` : ''}`;
     }
     function renderMobileChrome() {
       const topBar = document.getElementById('mob-status-bar');
@@ -1506,19 +1556,12 @@
                 <button onclick="undoAttendance()" class="px-3 py-1 rounded-lg bg-white text-[#111D17] font-bold whitespace-nowrap">تراجع ↶</button>
               </div>` : ''}
 
-            <!-- Branch Pills (ONLY when staff is assigned to multiple branches!) + Active Search Chip -->
-            ${ROLES[role].multiBranch || recSearch ? `
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                ${ROLES[role].multiBranch ? `
-                  <div class="flex items-center gap-1 p-1 rounded-xl s-subtle text-[11px]">
-                    ${[['الكل','كل الفروع'],['فرع المعادي','المعادي'],['فرع مدينة نصر','مدينة نصر']].map(([v,l]) => `
-                      <button type="button" onclick="recBranch='${v}';render()" class="px-2.5 py-1 rounded-lg font-bold transition ${recBranch===v?'s-card s-ink shadow-sm':'s-soft'}">${l}</button>
-                    `).join('')}
-                  </div>` : '<div></div>'}
-                ${recSearch ? `
-                  <button onclick="recSearch='';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
-                    <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
-                  </button>` : ''}
+            <!-- Active Search Chip ONLY (Branch switching is unified in Sidebar / Mobile Header!) -->
+            ${recSearch ? `
+              <div class="flex items-center">
+                <button onclick="recSearch='';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
+                  <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
+                </button>
               </div>` : ''}
 
             <!-- Status Tabs -->
