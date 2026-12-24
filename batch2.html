@@ -478,7 +478,10 @@
     let noShowCloseReason = '';
     let noShowCloseOther = '';
     let followupNoShowId = null;
-    let noShowFollowupTime = 'بكرة · 06:00 م';
+    let noShowFollowupNote = '';
+    let noShowFollowupError = false;
+    let noShowCloseError = false;
+    let noShowOtherError = false;
     let cancellingApptId = null;
     let cancelApptReason = '';
     let readyMsgOpen = false;
@@ -1348,11 +1351,11 @@
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">واتساب: طلب تأجيل</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد على واتساب</span>`;
         box.innerHTML = `
-          ${appHeader('تأكيد المواعيد والغائبين')}
+          ${appHeader('تأكيد المواعيد ومتابعة عدم حضور')}
           <div class="space-y-3 text-xs">
             <div class="flex gap-1.5">
               <button onclick="followTab='confirm';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='confirm'?'s-btn':'s-subtle s-soft'}">تأكيد المواعيد (${pendingConfirmCnt})</button>
-              <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة الغائبين (${noShowList.length})</button>
+              <button onclick="followTab='noshow';render()" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${followTab==='noshow'?'s-btn':'s-subtle s-soft'}">متابعة عدم حضور (${noShowList.length})</button>
             </div>
 
             ${followTab === 'confirm' ? `
@@ -1394,25 +1397,41 @@
                       </div>
                     </div>
                     ${followupNoShowId === String(n.id) ? `
-                      <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-app);border-color:var(--brand);">
-                        <div class="font-bold s-ink">اختار يوم وساعة المتابعة:</div>
-                        ${medvoSelect({ id: 'ns-fu-' + n.id, value: noShowFollowupTime, options: FOLLOWUP_OPTS, onSelectFn: 'setNoShowFollowupTime', title: 'موعد المتابعة' })}
+                      <div class="p-3 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold s-ink">اختار يوم المتابعة</span>
+                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
+                        </div>
+                        ${renderMedvoCalendar()}
+                        <div class="space-y-1">
+                          <input id="ns-fu-note-${n.id}" value="${noShowFollowupNote}" oninput="noShowFollowupNote=this.value;if(noShowFollowupError&&this.value.trim()){noShowFollowupError=false;render();setTimeout(()=>{const el=document.getElementById('ns-fu-note-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowFollowupError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'سبب / ملاحظة المتابعة (إجباري)'}" class="w-full h-10 px-3 rounded-xl s-input text-xs transition" style="${noShowFollowupError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                          ${noShowFollowupError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
+                        </div>
                         <div class="flex justify-end gap-2">
-                          <button onclick="followupNoShowId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                          <button onclick="followupNoShowId=null;noShowFollowupError=false;noShowFollowupNote='';render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
                           <button onclick="confirmFollowupNoShow('${n.id}')" class="h-8 px-4 rounded-lg s-btn font-bold">حفظ موعد المتابعة ✓</button>
                         </div>
                       </div>` : ''}
                     ${closingNoShowId === String(n.id) ? `
                       <div class="p-3 rounded-2xl border space-y-2" style="background:var(--danger-soft);border-color:var(--danger);">
-                        <div class="font-bold" style="color:var(--danger);">سبب إغلاق متابعة الغائب (إجباري):</div>
-                        ${medvoSelect({ id: 'ns-cls-' + n.id, value: noShowCloseReason, options: CLOSE_REASONS, onSelectFn: 'setNoShowCloseReason', title: 'اختار السبب' })}
-                        ${noShowCloseReason==='سبب آخر' ? `<input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value" placeholder="اكتب السبب..." class="w-full h-9 px-3 rounded-xl s-input text-xs"/>` : ''}
+                        <div class="font-bold" style="color:var(--danger);">سبب إغلاق المتابعة (إجباري):</div>
+                        <div class="space-y-1">
+                          <div class="rounded-xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);' : ''}">
+                            ${medvoSelect({ id: 'ns-cls-' + n.id, value: noShowCloseReason, options: CLOSE_REASONS, onSelectFn: 'setNoShowCloseReason', title: 'اختار السبب' })}
+                          </div>
+                          ${noShowCloseError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى اختيار سبب الإغلاق أولاً</div>` : ''}
+                        </div>
+                        ${noShowCloseReason==='سبب آخر' ? `
+                          <div class="space-y-1">
+                            <input id="ns-other-${n.id}" value="${noShowCloseOther}" oninput="noShowCloseOther=this.value;if(noShowOtherError&&this.value.trim()){noShowOtherError=false;render();setTimeout(()=>{const el=document.getElementById('ns-other-${n.id}');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${noShowOtherError ? 'اكتب سبب الإغلاق هنا (مطلوب)' : 'اكتب السبب...'}" class="w-full h-9 px-3 rounded-xl s-input text-xs transition" style="${noShowOtherError ? 'border:1.5px solid var(--danger);background:var(--bg-surface);' : ''}"/>
+                            ${noShowOtherError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب الإغلاق أولاً</div>` : ''}
+                          </div>` : ''}
                         <div class="flex justify-end gap-2">
-                          <button onclick="closingNoShowId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                          <button onclick="closingNoShowId=null;noShowCloseError=false;noShowOtherError=false;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
                           <button onclick="confirmCloseNoShow('${n.id}')" class="h-8 px-4 rounded-lg s-btn font-bold">تأكيد الإغلاق</button>
                         </div>
                       </div>` : ''}
-                  </div>`).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-ink">لا يوجد غائبين للمتابعة ✓</div>`}
+                  </div>`).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-ink">لا يوجد حالات عدم حضور للمتابعة ✓</div>`}
               </div>`}
           </div>`;
       }
@@ -1800,23 +1819,39 @@
       closedCaseReason = finalRsn;
       completeActiveCase('تم إقفال الحالة (' + finalRsn + (closeOptOut ? ' · بدون رسائل تسويقية' : '') + ')');
     }
-    function setNoShowCloseReason(v) { noShowCloseReason = v; render(); }
-    function setNoShowFollowupTime(v) { noShowFollowupTime = v; }
+    function setNoShowCloseReason(v) { noShowCloseReason = v; noShowCloseError = false; noShowOtherError = false; render(); }
     function confirmFollowupNoShow(id) {
+      const note = (document.getElementById('ns-fu-note-' + id)?.value || noShowFollowupNote || '').trim();
+      if (!note) {
+        noShowFollowupError = true;
+        render();
+        setTimeout(() => document.getElementById('ns-fu-note-' + id)?.focus(), 0);
+        return;
+      }
       const n = noShowList.find(x => String(x.id) === String(id));
+      noShowList = noShowList.filter(x => String(x.id) !== String(id));
       followupNoShowId = null;
+      noShowFollowupNote = '';
+      noShowFollowupError = false;
       render();
-      toast('تمت جدولة متابعة «' + (n ? n.name : '') + '» في ' + noShowFollowupTime + ' ✓');
+      toast('تمت جدولة متابعة «' + (n ? n.name : '') + '» ليوم ' + callFollowup + ' ✓');
     }
     function confirmCloseNoShow(id) {
-      if (!noShowCloseReason) { toast('اختار سبب الإغلاق أولاً (إجباري)'); return; }
-      if (noShowCloseReason === 'سبب آخر' && !noShowCloseOther.trim()) { toast('اكتب سبب الإغلاق أولاً'); return; }
+      if (!noShowCloseReason) { noShowCloseError = true; render(); return; }
+      if (noShowCloseReason === 'سبب آخر' && !noShowCloseOther.trim()) {
+        noShowOtherError = true;
+        render();
+        setTimeout(() => document.getElementById('ns-other-' + id)?.focus(), 0);
+        return;
+      }
       noShowList = noShowList.filter(x => String(x.id) !== String(id));
       closingNoShowId = null;
       noShowCloseReason = '';
       noShowCloseOther = '';
+      noShowCloseError = false;
+      noShowOtherError = false;
       render();
-      toast('تم إغلاق متابعة الغائب بتسجيل السبب ✓');
+      toast('تم إغلاق المتابعة بتسجيل السبب ✓');
     }
     function confirmCancelAppt(id) {
       const rsn = document.getElementById('cncl-rsn-' + id)?.value?.trim() || cancelApptReason.trim();
