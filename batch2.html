@@ -858,38 +858,9 @@
 
     function appHeader(title, rightHtml = '') {
       const isMob = vp === 'mobile';
-      const isCCScreen = ['s09', 's15', 's16'].includes(cur);
-      const isRecScreen = ['s17', 's22', 's23'].includes(cur);
-      const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
-      const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
-      const onlineCnt = onlineOrders.filter(o => o.status !== 'done').length;
-      const renderSegmented = (items) => `
-        <div class="p-1 rounded-2xl grid gap-1 mb-3.5" style="background:var(--bg-subtle);grid-template-columns:repeat(${items.length},minmax(0,1fr));">
-          ${items.map(([id, lbl, cnt, isUrgent]) => {
-            const act = cur === id;
-            const badgeHtml = cnt > 0
-              ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center shrink-0 ${isUrgent && !act ? 'animate-pulse' : ''}" style="${isUrgent ? 'background:var(--danger);color:#fff;' : act ? 'background:var(--brand);color:#fff;' : 'background:var(--ink);color:var(--bg-surface);opacity:0.85;'}">${cnt}</span>`
-              : '';
-            return `<button type="button" onclick="go('${id}')" class="py-2 px-1 rounded-xl text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition-all"
-              style="${act ? 'background:var(--bg-surface);color:var(--brand);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.06);' : 'color:var(--ink-soft);font-weight:700;'}">
-              <span>${lbl}</span>
-              ${badgeHtml}
-            </button>`;
-          }).join('')}
-        </div>`;
-      const ccPillsBar = (isMob && isCCScreen && role !== 'reception') ? renderSegmented([
-        ['s09', 'شغلي', queueCases.length, queueCases.some(c => c.urgent)],
-        ['s15', 'تأكيد حجز', pendingConfirmCnt, false],
-        ['s16', 'عدم حضور', noShowList.length, noShowList.length > 0],
-      ]) : '';
-      const recPillsBar = (isMob && isRecScreen && role !== 'agent') ? renderSegmented([
-        ['s17', 'اليوم', waitingCnt, false],
-        ['s22', 'مواعيد أمس', missedList.length, missedList.length > 0],
-        ['s23', 'أونلاين', onlineCnt, false],
-      ]) : '';
       const activeBranchShort = recBranch === 'الكل' ? 'كل الفروع' : recBranch.replace('فرع ', '');
       return `
-        <div class="flex items-center justify-between gap-2 ${isMob ? 'pb-2.5 mb-2' : 'pb-3 mb-4 border-b s-border'}">
+        <div class="flex items-center justify-between gap-2 ${isMob ? 'pb-3 mb-3 border-b s-border' : 'pb-3 mb-4 border-b s-border'}">
           <div class="flex items-center gap-2 min-w-0">
             <h1 class="${isMob ? 'text-base font-extrabold' : 'text-lg font-bold'} s-ink truncate">${title}</h1>
             ${isMob && ROLES[role].multiBranch ? `
@@ -904,7 +875,6 @@
             ${rightHtml}
           </div>
         </div>
-        ${ccPillsBar}${recPillsBar}
         ${isMob && branchMenuOpen && ROLES[role].multiBranch ? `
           <div class="fixed inset-0 z-[115] flex flex-col justify-end" style="background:rgba(0,0,0,0.4);" onclick="branchMenuOpen=false;render()">
             <div class="w-full max-w-[390px] mx-auto rounded-t-3xl p-4 pb-6 space-y-2 shadow-2xl" style="background:var(--bg-surface);" onclick="event.stopPropagation()">
@@ -932,29 +902,41 @@
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
 
-      // Pure Call Center, Pure Reception, or Management: no hybrid bottom dock
-      if (role !== 'hybrid') {
+      if (role === 'owner' || role === 'manager') {
         botBar.innerHTML = '';
         return;
       }
 
-      // Hybrid (كول سنتر + ريسيبشن) & Oversight: Floating 2026 Pill Dock (كول سنتر | استقبال)
-      const ccTotal = queueCases.length + confirmList.filter(c=>c.status!=='confirmed').length + noShowList.length;
-      const recTotal = appointments.filter(a => a.status === 'waiting').length + missedList.length;
-      const inCC = ['s09','s11','s12','s13','s15','s16'].includes(cur);
-      const inRec = ['s17','s19','s22','s23'].includes(cur);
+      const pendingConf = confirmList.filter(c => c.status !== 'confirmed').length;
+      const waitingRec = appointments.filter(a => a.status === 'waiting').length;
+      const tabs = role === 'agent' ? [
+        ['s09', 'zap', 'شغلي', queueCases.length > 0],
+        ['s15', 'check', 'التأكيدات', pendingConf > 0],
+        ['s16', 'clock', 'عدم الحضور', noShowList.length > 0],
+      ] : role === 'reception' ? [
+        ['s17', 'cal', 'اليوم', waitingRec > 0],
+        ['s22', 'clock', 'مواعيد أمس', missedList.length > 0],
+        ['s23', 'home', 'أونلاين', false],
+      ] : [
+        ['s09', 'zap', 'شغلي', queueCases.length > 0],
+        ['s15', 'check', 'التأكيدات', pendingConf > 0],
+        ['s16', 'clock', 'عدم الحضور', noShowList.length > 0],
+        ['s17', 'cal', 'الاستقبال', waitingRec > 0 || missedList.length > 0],
+      ];
+
       botBar.innerHTML = `
-        <div class="px-5 pt-1.5 pb-3 shrink-0" style="background:var(--bg-app);">
-          <div class="p-1 rounded-full border grid grid-cols-2 gap-1 text-xs shadow-lg" style="background:var(--bg-surface);border-color:var(--border-hair);">
-            <button onclick="go('s09')" class="h-10 rounded-full flex items-center justify-center gap-1.5 font-bold transition-all"
-              style="${inCC ? 'background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.22);' : 'color:var(--ink-soft);'}">
-              ${ICONS.zap}<span>كول سنتر</span>${ccTotal > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center ${!inCC && (noShowList.length > 0 || queueCases.some(c=>c.urgent)) ? 'animate-pulse' : ''}" style="${inCC ? 'background:rgba(255,255,255,0.25);color:#fff;' : 'background:var(--danger);color:#fff;'}">${ccTotal}</span>` : ''}
-            </button>
-            <button onclick="go('s17')" class="h-10 rounded-full flex items-center justify-center gap-1.5 font-bold transition-all"
-              style="${inRec ? 'background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.22);' : 'color:var(--ink-soft);'}">
-              ${ICONS.cal}<span>استقبال</span>${recTotal > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center ${!inRec && missedList.length > 0 ? 'animate-pulse' : ''}" style="${inRec ? 'background:rgba(255,255,255,0.25);color:#fff;' : 'background:var(--danger);color:#fff;'}">${recTotal}</span>` : ''}
-            </button>
-          </div>
+        <div class="px-2 pt-2 pb-2.5 border-t s-border grid gap-1 text-[10.5px] shrink-0" style="background:var(--bg-surface);grid-template-columns:repeat(${tabs.length},minmax(0,1fr));">
+          ${tabs.map(([id, ic, lbl, hasDot]) => {
+            const active = cur === id || (id === 's09' && ['s11','s12','s13'].includes(cur)) || (id === 's17' && ['s19','s22','s23'].includes(cur) && role === 'hybrid');
+            return `<button type="button" onclick="go('${id}')" class="py-1 flex flex-col items-center justify-center gap-1 transition whitespace-nowrap"
+              style="color:${active ? 'var(--brand)' : 'var(--ink-faint)'};font-weight:${active ? '800' : '600'};">
+              <span class="relative inline-flex">
+                ${ICONS[ic]}
+                ${hasDot && !active ? `<span class="w-1.5 h-1.5 rounded-full absolute -top-0.5 -left-1" style="background:var(--danger);"></span>` : ''}
+              </span>
+              <span>${lbl}</span>
+            </button>`;
+          }).join('')}
         </div>`;
     }
     function mobileBottomNav() { return ''; }
@@ -992,16 +974,16 @@
         const subList = workSubTab === 'followup' ? fuCases : newCases;
         const remaining = subList.length;
         const subToggleBar = `
-          <div class="grid grid-cols-2 gap-1.5 mb-3">
-            <button type="button" onclick="workSubTab='new';queueIdx=0;render()" class="h-10 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition"
-              style="${workSubTab==='new' ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
+          <div class="flex items-center gap-6 border-b s-border mb-4 px-1">
+            <button type="button" onclick="workSubTab='new';queueIdx=0;render()" class="pb-2.5 text-xs flex items-center gap-1.5 border-b-2 transition"
+              style="${workSubTab==='new' ? 'border-color:var(--brand);color:var(--brand);font-weight:800;' : 'border-color:transparent;color:var(--ink-faint);font-weight:600;'}">
               <span>جديد</span>
-              ${newCases.length > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center" style="${workSubTab==='new' ? 'background:var(--brand);color:#fff;' : 'background:var(--danger);color:#fff;'}">${newCases.length}</span>` : ''}
+              <span class="tabular-nums opacity-75">(${newCases.length})</span>
             </button>
-            <button type="button" onclick="workSubTab='followup';queueIdx=0;render()" class="h-10 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition"
-              style="${workSubTab==='followup' ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
+            <button type="button" onclick="workSubTab='followup';queueIdx=0;render()" class="pb-2.5 text-xs flex items-center gap-1.5 border-b-2 transition"
+              style="${workSubTab==='followup' ? 'border-color:var(--brand);color:var(--brand);font-weight:800;' : 'border-color:transparent;color:var(--ink-faint);font-weight:600;'}">
               <span>متابعة</span>
-              ${fuCases.length > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center" style="${workSubTab==='followup' ? 'background:var(--brand);color:#fff;' : 'background:var(--warn);color:#fff;'}">${fuCases.length}</span>` : ''}
+              <span class="tabular-nums opacity-75">(${fuCases.length})</span>
             </button>
           </div>`;
         if (workMode === 'empty' || remaining === 0) {
@@ -1585,6 +1567,13 @@
                   <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
                 </button>
               </div>` : ''}
+
+            <!-- Hybrid Mobile: Clean subtle 1-line link for yesterday's missed appointments (disappears when 0) -->
+            ${isMob && role === 'hybrid' && missedList.length > 0 ? `
+              <button type="button" onclick="go('s22')" class="w-full px-3.5 py-2.5 rounded-2xl border flex items-center justify-between text-xs transition" style="background:var(--bg-surface);border-color:var(--border-hair);">
+                <span class="flex items-center gap-2 font-bold s-ink"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--danger);"></span><span>مواعيد أمس بدون تسجيل (${missedList.length})</span></span>
+                <span class="font-bold" style="color:var(--brand);">مراجعة ←</span>
+              </button>` : ''}
 
             <!-- Locked Design 2: 4 Compact Clickable Stat Cards (منتظر · حضر · لم يحضر · ملغي) -->
             ${!recSearch ? `
