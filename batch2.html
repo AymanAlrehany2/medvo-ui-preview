@@ -321,15 +321,12 @@
     let attendingAddService = false;
     let attendingServiceVal = 'جلسة ليزر (600 ج.م)';
     const calledCaseIds = new Set();
-    let fuCalMonth = 11; // 0-indexed: 11 = ديسمبر 2026
-    let fuCalYear = 2026;
+    let fuCalOffsetDays = 0; // 0 = starting today (2026-12-24), steps of 14 days
     let fuSelectedDate = '2026-12-25';
     const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    const AR_WEEKDAYS = ['س','ح','ن','ث','ر','خ','ج'];
-    function shiftFuCal(delta) {
-      fuCalMonth += delta;
-      if (fuCalMonth > 11) { fuCalMonth = 0; fuCalYear++; }
-      if (fuCalMonth < 0) { fuCalMonth = 11; fuCalYear--; }
+    const AR_DAYS_SHORT = ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+    function shiftFuCal(deltaWeeks) {
+      fuCalOffsetDays = Math.max(0, fuCalOffsetDays + deltaWeeks * 14);
       render();
     }
     function pickFuDate(iso) {
@@ -339,33 +336,34 @@
       render();
     }
     function renderMedvoCalendar() {
-      const firstDay = new Date(fuCalYear, fuCalMonth, 1).getDay(); // 0=Sun..6=Sat
-      const satOffset = (firstDay + 1) % 7; // Sat=0, Sun=1, ..., Fri=6
-      const daysInMonth = new Date(fuCalYear, fuCalMonth + 1, 0).getDate();
-      const todayIso = '2026-12-24';
+      const base = new Date(2026, 11, 24); // 24 Dec 2026
+      const start = new Date(base.getTime() + fuCalOffsetDays * 86400000);
+      const end = new Date(start.getTime() + 13 * 86400000);
+      const headerLbl = start.getMonth() === end.getMonth()
+        ? `${AR_MONTHS[start.getMonth()]} ${start.getFullYear()}`
+        : `${AR_MONTHS[start.getMonth()]} – ${AR_MONTHS[end.getMonth()]} ${end.getFullYear()}`;
       let cells = '';
-      for (let i = 0; i < satOffset; i++) cells += `<div></div>`;
-      for (let d = 1; d <= daysInMonth; d++) {
-        const mm = String(fuCalMonth + 1).padStart(2, '0');
-        const dd = String(d).padStart(2, '0');
-        const iso = `${fuCalYear}-${mm}-${dd}`;
-        const isPast = iso < todayIso;
+      for (let i = 0; i < 14; i++) {
+        const dt = new Date(start.getTime() + i * 86400000);
+        const y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isSel = iso === fuSelectedDate;
-        const isToday = iso === todayIso;
-        cells += `<button type="button" ${isPast ? 'disabled' : ''} onclick="pickFuDate('${iso}')" class="h-8 rounded-lg text-[11px] font-bold tabular-nums transition ${isPast ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-90'}"
-          style="${isSel ? 'background:var(--brand);color:#fff;' : isToday ? 'background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand);' : 'background:var(--bg-surface);color:var(--ink);'}">${d}</button>`;
+        const isToday = fuCalOffsetDays === 0 && i === 0;
+        const dayLbl = isToday ? 'اليوم' : (fuCalOffsetDays === 0 && i === 1 ? 'بكرة' : AR_DAYS_SHORT[dt.getDay()]);
+        cells += `<button type="button" onclick="pickFuDate('${iso}')" class="py-1.5 px-1 rounded-xl border text-center transition flex flex-col items-center justify-center gap-0.5"
+          style="${isSel ? 'background:var(--brand);border-color:var(--brand);color:#fff;' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink);'}">
+          <span class="text-[9.5px] font-semibold ${isSel ? 'opacity-90' : 's-faint'}">${dayLbl}</span>
+          <span class="text-xs font-extrabold tabular-nums">${d}</span>
+        </button>`;
       }
       return `
-        <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
-          <div class="flex items-center justify-between">
-            <button type="button" onclick="shiftFuCal(-1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink">‹</button>
-            <span class="text-xs font-extrabold s-ink">${AR_MONTHS[fuCalMonth]} ${fuCalYear}</span>
+        <div class="p-2.5 rounded-2xl border space-y-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
+          <div class="flex items-center justify-between px-1">
+            <button type="button" ${fuCalOffsetDays===0?'disabled':''} onclick="shiftFuCal(-1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink ${fuCalOffsetDays===0?'opacity-30 cursor-not-allowed':''}">‹</button>
+            <span class="text-[11px] font-extrabold s-ink">${headerLbl}</span>
             <button type="button" onclick="shiftFuCal(1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink">›</button>
           </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold s-faint">
-            ${AR_WEEKDAYS.map(w => `<div>${w}</div>`).join('')}
-          </div>
-          <div class="grid grid-cols-7 gap-1">${cells}</div>
+          <div class="grid grid-cols-7 gap-1.5">${cells}</div>
         </div>`;
     }
     function callActiveCase(id, phone) {
