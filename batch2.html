@@ -461,7 +461,7 @@
     ];
     const DAY_OPTS = [
       { value: 'اليوم · الأحد', label: 'اليوم · الأحد' },
-      { value: 'غداً · الإثنين', label: 'غداً · الإثنين' },
+      { value: 'بكرة · الإثنين', label: 'بكرة · الإثنين' },
       { value: 'الثلاثاء ٢٢ ديسمبر', label: 'الثلاثاء ٢٢ ديسمبر' },
     ];
     const FOLLOWUP_OPTS = [
@@ -1674,7 +1674,7 @@
       const pName = bookPatient === 'active' ? bookPatientName : bookPatient === 'p2' ? 'مريض آخر (الابن)' : (bookNewName.trim() || 'مريض جديد');
       const priceMatch = bookService.match(/(\d+)/);
       const parsedPrice = priceMatch ? Number(priceMatch[1]) : 450;
-      const isTomorrow = bookDay.includes('بكرة') || bookDay.includes('الثلاثاء');
+      const isTomorrow = bookDay.includes('بكرة') || bookDay.includes('غداً') || bookDay.includes('الثلاثاء');
       if (isTomorrow) {
         confirmList.unshift({ id: Date.now(), name: pName, phone: bookPhone, service: srvClean, doctor: bookDoctor, time: bookDay.split(' · ')[0] + ' · ' + slotLabel, status: 'pending' });
       } else {
