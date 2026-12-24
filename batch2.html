@@ -321,6 +321,53 @@
     let attendingAddService = false;
     let attendingServiceVal = 'جلسة ليزر (600 ج.م)';
     const calledCaseIds = new Set();
+    let fuCalMonth = 11; // 0-indexed: 11 = ديسمبر 2026
+    let fuCalYear = 2026;
+    let fuSelectedDate = '2026-12-25';
+    const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const AR_WEEKDAYS = ['س','ح','ن','ث','ر','خ','ج'];
+    function shiftFuCal(delta) {
+      fuCalMonth += delta;
+      if (fuCalMonth > 11) { fuCalMonth = 0; fuCalYear++; }
+      if (fuCalMonth < 0) { fuCalMonth = 11; fuCalYear--; }
+      render();
+    }
+    function pickFuDate(iso) {
+      fuSelectedDate = iso;
+      const [y, m, d] = iso.split('-').map(Number);
+      callFollowup = d + ' ' + AR_MONTHS[m - 1] + ' ' + y;
+      render();
+    }
+    function renderMedvoCalendar() {
+      const firstDay = new Date(fuCalYear, fuCalMonth, 1).getDay(); // 0=Sun..6=Sat
+      const satOffset = (firstDay + 1) % 7; // Sat=0, Sun=1, ..., Fri=6
+      const daysInMonth = new Date(fuCalYear, fuCalMonth + 1, 0).getDate();
+      const todayIso = '2026-12-24';
+      let cells = '';
+      for (let i = 0; i < satOffset; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(fuCalMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const iso = `${fuCalYear}-${mm}-${dd}`;
+        const isPast = iso < todayIso;
+        const isSel = iso === fuSelectedDate;
+        const isToday = iso === todayIso;
+        cells += `<button type="button" ${isPast ? 'disabled' : ''} onclick="pickFuDate('${iso}')" class="h-8 rounded-lg text-[11px] font-bold tabular-nums transition ${isPast ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-90'}"
+          style="${isSel ? 'background:var(--brand);color:#fff;' : isToday ? 'background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand);' : 'background:var(--bg-surface);color:var(--ink);'}">${d}</button>`;
+      }
+      return `
+        <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="shiftFuCal(-1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink">‹</button>
+            <span class="text-xs font-extrabold s-ink">${AR_MONTHS[fuCalMonth]} ${fuCalYear}</span>
+            <button type="button" onclick="shiftFuCal(1)" class="w-7 h-7 rounded-lg s-subtle font-bold s-ink">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold s-faint">
+            ${AR_WEEKDAYS.map(w => `<div>${w}</div>`).join('')}
+          </div>
+          <div class="grid grid-cols-7 gap-1">${cells}</div>
+        </div>`;
+    }
     function callActiveCase(id, phone) {
       calledCaseIds.add(id);
       toast('جاري الاتصال بـ ' + phone);
@@ -401,7 +448,7 @@
       { value: 'رقم غلط', label: 'رقم غلط' },
       { value: 'سبب آخر', label: 'سبب آخر' },
     ];
-    let callFollowup = 'بكرة · 06:00 م';
+    let callFollowup = '25 ديسمبر 2026';
     let callNote = '';
     let hybridMode = 'agent'; // 'agent' | 'reception' for hybrid (كول سنتر + ريسيبشن)
     let closingNoShowId = null;
@@ -943,18 +990,21 @@
                     <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
                       <button onclick="openBookingForActiveCase()" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
                       <button onclick="submitNoAnswer('${activeCase.id}')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">لم يتم الرد</button>
-                      <button onclick="inlineOutcome=inlineOutcome==='agreed'?null:'agreed';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${inlineOutcome==='agreed'?'s-btn':'s-subtle s-ink'}">متابعة متفق عليها</button>
+                      <button onclick="inlineOutcome=inlineOutcome==='agreed'?null:'agreed';render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${inlineOutcome==='agreed'?'s-btn':'s-subtle s-ink'}">متابعة</button>
                       <button onclick="completeActiveCase('تم التسجيل: هيكلمنا هو (متابعة بعد أسبوع)')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">هيكلمنا هو</button>
                       <button onclick="inlineOutcome=inlineOutcome==='close'?null:'close';closeReason='';closeOtherText='';closeOptOut=false;render()" class="h-11 rounded-xl font-bold whitespace-nowrap ${isMob?'col-span-2':''}" style="background:${inlineOutcome==='close'?'var(--danger)':'var(--bg-subtle)'};color:${inlineOutcome==='close'?'#fff':'var(--danger)'};">إقفال الحالة</button>
                     </div>
                     ${inlineOutcome==='agreed' ? `
                       <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--brand);">
-                        <div class="font-bold s-ink text-xs">موعد المتابعة المتفق عليه</div>
-                        ${medvoSelect({ id: 'inl-fu', value: callFollowup, options: FOLLOWUP_OPTS, onSelectFn: 'setCallFollowup', title: 'موعد المتابعة المتفق عليه' })}
+                        <div class="flex items-center justify-between">
+                          <span class="font-bold s-ink text-xs">اختار يوم المتابعة</span>
+                          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
+                        </div>
+                        ${renderMedvoCalendar()}
                         <input id="inl-note" value="${callNote}" oninput="callNote=this.value" placeholder="ملاحظة سريعة (اختياري)" class="w-full h-10 px-3 rounded-xl s-input text-xs"/>
                         <div class="flex justify-end gap-2">
                           <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
-                          <button onclick="inlineOutcome=null;callNote='';completeActiveCase('تمت جدولة المتابعة المتفق عليها ('+callFollowup+') ✓')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
+                          <button onclick="inlineOutcome=null;callNote='';completeActiveCase('تمت جدولة المتابعة ليوم '+callFollowup+' ✓')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
                         </div>
                       </div>` : ''}
                     ${inlineOutcome==='close' ? `
@@ -1094,7 +1144,7 @@
       // ============================================================
       else if (cur === 's12') {
         const outcomes = [
-          ['agreed', 'متابعة متفق عليها', 'تحديد اليوم والساعة (أولوية أعلى)'],
+          ['agreed', 'متابعة', 'اختيار يوم المتابعة من التقويم'],
           ['no_answer', 'لم يتم الرد', 'تُحسب محاولة تلقائياً (حتى ٣ محاولات)'],
           ['will_call', 'هيكلمنا هو', 'رسالة + مكالمة تلقائياً بعد أسبوع'],
           ['not_interested', 'مش مهتم', 'إقفال الحالة فوراً'],
