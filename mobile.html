@@ -25,29 +25,33 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:#DAD8D0;min-height:100vh}
-body{font-family:'Tajawal',system-ui,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;padding:14px 12px 28px;gap:12px}
+body{font-family:'Tajawal',system-ui,sans-serif;color:var(--ink);display:flex;align-items:flex-start;justify-content:center;padding:16px;gap:20px}
 button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-svg.i{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.i.s{width:17px;height:17px}
-svg.i.xs{width:14px;height:14px}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:18px;height:18px}
+svg.i.xs{width:15px;height:15px}
 
-/* preview control bar (outside phone) */
-.pbar{width:100%;max-width:760px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid rgba(17,59,39,.12);border-radius:18px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 18px rgba(17,59,39,.08)}
-.pbar-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#113B27}
+/* preview control panel (side panel on desktop so 390x844 phone fits 100% cleanly) */
+.pbar{width:220px;flex:none;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid rgba(17,59,39,.1);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 20px rgba(17,59,39,.08);position:sticky;top:16px}
+.pbar-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;color:#113B27;padding-bottom:8px;border-bottom:1px solid #E6E3DA}
 .pbar-logo{width:26px;height:26px;border-radius:8px;background:#113B27;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
-.pbar-ctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pctl{height:32px;padding:0 10px;border-radius:10px;background:#F4F3EE;border:1px solid #E6E3DA;font-size:12.5px;font-weight:700;color:#131D19;display:inline-flex;align-items:center;gap:5px}
+.pbar-ctrls{display:flex;flex-direction:column;gap:8px}
+.pbar-lbl{font-size:11.5px;font-weight:700;color:#55615C;margin-bottom:-4px}
+.pctl{height:36px;padding:0 12px;border-radius:11px;background:#F4F3EE;border:1px solid #E6E3DA;font-size:13px;font-weight:700;color:#131D19;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%}
 .pctl.on{background:#113B27;color:#fff;border-color:#113B27}
-.pselect{height:32px;padding:0 8px;border-radius:10px;background:#F4F3EE;border:1px solid #E6E3DA;font-family:'Tajawal',sans-serif;font-size:12.5px;font-weight:700;color:#131D19;cursor:pointer}
+.pselect{height:36px;padding:0 10px;border-radius:11px;background:#F4F3EE;border:1px solid #E6E3DA;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;color:#131D19;cursor:pointer;width:100%}
 
-/* phone frame */
-.phone{width:390px;height:844px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:46px;box-shadow:0 24px 70px rgba(10,37,25,.24),0 0 0 10px #1A211E,0 0 0 12px #36413C}
-@media (max-width:440px){
-  body{padding:0;gap:0;background:var(--bg)}
-  .pbar{border-radius:0;border-left:0;border-right:0;border-top:0;padding:8px 10px}
-  .phone{width:100vw;height:calc(100dvh - 54px);border-radius:0;box-shadow:none}
+/* phone frame (exact 390x844 clean iOS-26 canvas like mockup) */
+.phone{width:390px;height:844px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:42px;box-shadow:0 18px 50px rgba(10,37,25,.18);flex:none}
+@media (max-width:660px){
+  body{flex-direction:column;align-items:center;padding:0;gap:0;background:var(--bg)}
+  .pbar{width:100%;border-radius:0;border:0;border-bottom:1px solid #E6E3DA;padding:8px 10px;flex-direction:row;flex-wrap:wrap;position:static}
+  .pbar-brand,.pbar-lbl{display:none}
+  .pbar-ctrls{flex-direction:row;flex-wrap:wrap;width:100%;gap:6px}
+  .pselect,.pctl{width:auto;height:32px;font-size:12px;flex:1;min-width:90px}
+  .phone{width:100vw;height:calc(100dvh - 50px);border-radius:0;box-shadow:none}
   .status{display:none!important}
 }
 
@@ -144,13 +148,12 @@ svg.i.xs{width:14px;height:14px}
 .dark .tabs button.on{color:var(--g600)}
 .tabs .bd{position:absolute;top:4px;right:18px;min-width:18px;height:18px;border-radius:9px;background:var(--g800);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;font-weight:800}
 
-/* 4 compact stat cards for Reception */
-.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 16px 0;flex:none}
-.scard{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .15s}
-.scard b{font-size:20px;font-weight:800;line-height:1}
-.scard span{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
-.scard.on{background:var(--g800);border-color:var(--g800);color:#fff;box-shadow:0 6px 16px rgba(17,59,39,.22)}
-.scard.on span{color:rgba(255,255,255,.88)}
+/* sleek iOS-26 filter chips for Reception (exact mockup style) */
+.filters{display:flex;gap:7px;margin:12px 18px 0;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px}
+.filters::-webkit-scrollbar{display:none}
+.fchip{height:36px;padding:0 13px;border-radius:18px;background:var(--surface);border:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.fchip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fchip b{font-weight:800}
 
 /* list (confirm + no-show + reception) */
 .grp{font-size:12.5px;font-weight:800;color:var(--ink3);margin:14px 4px 8px;display:flex;align-items:center;gap:8px}
@@ -284,18 +287,21 @@ svg.i.xs{width:14px;height:14px}
 </head>
 <body>
 <div class="pbar">
-  <div class="pbar-brand"><span class="pbar-logo">M</span> MEDVO · الموبايل الجديد</div>
+  <div class="pbar-brand"><span class="pbar-logo">M</span> MEDVO · إعدادات المعاينة</div>
   <div class="pbar-ctrls">
+    <div class="pbar-lbl">الصلاحية</div>
     <select id="roleSel" class="pselect" title="الصلاحية">
       <option value="hybrid">كول سنتر + استقبال</option>
       <option value="cc">كول سنتر فقط</option>
       <option value="rc">استقبال فقط</option>
       <option value="owner">صاحب المكان / مدير</option>
     </select>
+    <div class="pbar-lbl">الفروع</div>
     <select id="branchModeSel" class="pselect" title="نظام الفروع">
       <option value="multi">أكثر من فرع</option>
       <option value="single">فرع واحد (المعادي)</option>
     </select>
+    <div class="pbar-lbl">نظام الحجز</div>
     <select id="schedModeSel" class="pselect" title="نظام الحجز">
       <option value="slots">مواعيد ثابتة</option>
       <option value="fcfs">أسبقية الحضور</option>
@@ -734,11 +740,11 @@ function renderRcToday(){
       <button class="icbtn" data-act="notif" aria-label="إشعارات">${ic('bell','s')}</button>
     </div>
   </div>
-  <div class="stat4">
-    <button class="scard ${state.rcFilter==='wait'?'on':''}" data-act="rc-filter" data-v="wait"><b>${counts.wait}</b><span>منتظر</span></button>
-    <button class="scard ${state.rcFilter==='attended'?'on':''}" data-act="rc-filter" data-v="attended"><b>${counts.attended}</b><span>حضر</span></button>
-    <button class="scard ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow"><b>${counts.noshow}</b><span>لم يحضر</span></button>
-    <button class="scard ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled"><b>${counts.cancelled}</b><span>ملغي</span></button>
+  <div class="filters">
+    <button class="fchip ${state.rcFilter==='wait'?'on':''}" data-act="rc-filter" data-v="wait">منتظر <b>${counts.wait}</b></button>
+    <button class="fchip ${state.rcFilter==='attended'?'on':''}" data-act="rc-filter" data-v="attended">حضر <b>${counts.attended}</b></button>
+    <button class="fchip ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow">لم يحضر <b>${counts.noshow}</b></button>
+    <button class="fchip ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">ملغي <b>${counts.cancelled}</b></button>
   </div>
   <div class="scroll" style="padding-bottom:156px">${bodyHtml}</div>
   <button class="fab" data-act="open-walkin">${ic('plus','s')} حجز مباشر</button>
