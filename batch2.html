@@ -1788,7 +1788,7 @@
       const sorted = [...filtered].sort((a, b) => (a.sortMin || 9999) - (b.sortMin || 9999));
       if (!sorted.length) {
         return `<div class="s-card rounded-3xl p-10 text-center space-y-1.5">
-          <div class="text-sm font-bold s-ink">${recFilter === 'waiting' ? 'لا يوجد مرضى بانتظار الدخول حالياً ✓' : 'لا توجد حجوزات في هذا القسم'}</div>
+          <div class="text-sm font-bold s-ink">${recFilter === 'waiting' ? 'لا يوجد مرضى منتظرين حالياً ✓' : 'لا توجد حجوزات في هذا القسم'}</div>
         </div>`;
       }
       const isMob = vp === 'mobile';
