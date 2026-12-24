@@ -1370,12 +1370,16 @@
                       </div>
                       <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums">${c.time}</span></div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                      <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
-                      <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold inline-flex items-center gap-1" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
+                    <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
+                      <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
+                        <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
+                        <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
+                      </div>
                       ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `
-                        <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">أكّد الميعاد ✓</button>
-                        <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>
+                        <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
+                          <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">أكّد الميعاد ✓</button>
+                          <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">تأجيل</button>
+                        </div>
                       ` : ''}
                     </div>
                   </div>`).join('')}
@@ -1388,13 +1392,17 @@
                         <div class="font-bold text-sm s-ink">${n.name}</div>
                         <div class="s-soft mt-0.5"><span dir="ltr" class="tabular-nums font-bold s-ink">${n.phone}</span> · ${n.service} · <span style="color:var(--danger);">لم يحضر (${n.time})</span></div>
                       </div>
-                      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                        <button onclick="toast('اتصال بـ ${n.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
-                      <a href="https://wa.me/2${n.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold inline-flex items-center gap-1" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
+                      <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
+                        <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
+                          <button onclick="toast('اتصال بـ ${n.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
+                          <a href="https://wa.me/2${n.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
+                        </div>
                         ${role!=='owner' && role!=='manager' ? `
-                          <button onclick="openRebookNoShow('${n.id}')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">إعادة حجز</button>
-                          <button onclick="followupNoShowId=followupNoShowId==='${n.id}'?null:'${n.id}';closingNoShowId=null;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">متابعة لاحقاً</button>
-                          <button onclick="closingNoShowId=closingNoShowId==='${n.id}'?null:'${n.id}';followupNoShowId=null;noShowCloseReason='';noShowCloseOther='';render()" class="h-9 px-3 rounded-xl s-subtle font-bold whitespace-nowrap" style="color:var(--danger);">إغلاق</button>
+                          <div class="${isMob ? 'grid grid-cols-3 gap-1.5' : 'flex items-center gap-1.5'}">
+                            <button onclick="openRebookNoShow('${n.id}')" class="h-9 px-3 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">إعادة حجز</button>
+                            <button onclick="followupNoShowId=followupNoShowId==='${n.id}'?null:'${n.id}';closingNoShowId=null;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">متابعة لاحقاً</button>
+                            <button onclick="closingNoShowId=closingNoShowId==='${n.id}'?null:'${n.id}';followupNoShowId=null;noShowCloseReason='';noShowCloseOther='';render()" class="h-9 px-3 rounded-xl s-subtle font-bold flex items-center justify-center whitespace-nowrap" style="color:var(--danger);">إغلاق</button>
+                          </div>
                         ` : ''}
                       </div>
                     </div>
