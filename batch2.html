@@ -278,7 +278,7 @@
         source: 'فورم فيسبوك', campaign: 'حملة العظام', waitMin: 14, urgent: true,
         stage: 'بانتظار الرد', branch: 'فرع المعادي', service: 'كشف عظام',
         aiSummary: 'يسأل عن سعر كشف د. طارق ومواعيد النهارده مساءً.',
-        managerNote: 'د. أحمد: قدمله ميعاد الساعة ٧ م لو مناسب.',
+        managerNote: '',
         lockOwner: null, lockMin: 10,
       },
       {
@@ -879,17 +879,10 @@
                 <div class="s-ink leading-relaxed">${activeCase.aiSummary}</div>
               </div>
 
-              <!-- Manager Note -->
-              ${activeCase.managerNote ? `
-                <div class="p-3 rounded-2xl border text-xs font-bold" style="background:var(--warn-soft);border-color:var(--warn);color:var(--warn);">
-                  ${activeCase.managerNote}
-                </div>` : ''}
-
               <!-- Clean Action Flow: Oversight ONLY for Owner/Manager (NO booking button!) | 5 PRD Outcomes for Staff -->
               ${isOversight ? `
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                  <button onclick="toast('تم إرسال ملاحظة المدير على حالة ' + '${activeCase.name}' + ' ✓')" class="h-11 rounded-xl s-btn text-xs font-bold whitespace-nowrap">📝 إضافة ملاحظة للموظف</button>
-                  <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
+                <div class="pt-1">
+                  <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="w-full h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
                 </div>` : `
                 <div class="space-y-3 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
                   <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2">

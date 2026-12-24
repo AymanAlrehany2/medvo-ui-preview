@@ -538,11 +538,7 @@
                   ${medvoSelect({ id: 'drw-agent', value: c.agent, options: AGENT_OPTS, onSelectFn: 'reassignDrawerAgent', title: 'اختار الموظف' })}
                 </div>
 
-                <div class="space-y-1.5">
-                  <label class="font-bold s-ink block">ملاحظة المدير (تظهر للموظف فوراً)</label>
-                  <textarea id="drw-note-inp" rows="2" placeholder="اكتب توجيه سريع للموظف..." class="w-full p-3 rounded-xl s-input resize-none">${c.managerNote}</textarea>
-                  <button onclick="saveDrawerNote('${c.id}')" class="h-10 px-4 rounded-xl s-btn font-bold">حفظ الملاحظة ✓</button>
-                </div>
+                <!-- Manager Note removed per product decision -->
 
                 <div class="pt-3 border-t s-border">
                   <a href="./batch2.html" class="w-full h-10 rounded-xl s-subtle font-bold s-ink flex items-center justify-center">فتح ملف الحالة للمتابعة ←</a>
@@ -647,7 +643,6 @@
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:${c.urgent?'var(--danger-soft)':c.stage==='حضر'?'var(--positive-soft)':'var(--brand-soft)'};color:${c.urgent?'var(--danger)':c.stage==='حضر'?'var(--positive)':'var(--brand)'};">${c.stage}</span>
             </div>
             <div class="text-xs s-soft">${c.service} · ${c.agent} · ${c.source}</div>
-            ${c.managerNote ? `<div class="text-[11px] font-bold truncate" style="color:var(--warn);">📝 ${c.managerNote}</div>` : ''}
           </button>`).join('') || `<div class="s-card rounded-2xl p-6 text-center s-soft">لا توجد حالات مطابقة</div>`;
       }
       return `
