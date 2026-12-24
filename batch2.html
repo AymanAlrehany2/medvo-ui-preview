@@ -185,15 +185,14 @@
     <aside id="medvo-sidebar" class="w-60 shrink-0 s-card border-y-0 border-l border-r-0 p-3.5 flex flex-col justify-between gap-4"></aside>
 
     <main id="app-main" class="flex-1 p-4 sm:p-6 overflow-y-auto" style="background-image: var(--glow);">
-      <div id="phone-shell">
+      <div id="phone-shell" class="relative">
         <div id="mob-status-bar"></div>
+        <div id="toast" class="hidden z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl text-center" style="background:#141619;border:1px solid rgba(255,255,255,0.12);"></div>
         <div id="canvas" class="w-full max-w-[1320px] mx-auto fade"></div>
         <div id="mob-bottom-bar"></div>
       </div>
     </main>
   </div>
-
-  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl" style="background:#141619;border:1px solid rgba(255,255,255,0.12);"></div>
 
   <script>
     const ITEMS = [
@@ -366,8 +365,11 @@
           <div class="grid grid-cols-7 gap-1.5">${cells}</div>
         </div>`;
     }
+    let callFirstWarn = false;
     function callActiveCase(id, phone) {
       calledCaseIds.add(id);
+      callFirstWarn = false;
+      render();
       toast('جاري الاتصال بـ ' + phone);
     }
     function submitFollowupActiveCase() {
@@ -385,9 +387,11 @@
     }
     function submitNoAnswer(id) {
       if (!calledCaseIds.has(id)) {
-        toast('اتصل بالمريض الأول قبل تسجيل عدم الرد');
+        callFirstWarn = true;
+        render();
         return;
       }
+      callFirstWarn = false;
       completeActiveCase('تم التسجيل: لم يتم الرد (محاولة ١ من ٣) + إرسال رسالة واتساب تلقائية');
     }
     const SLOTS = ['05:00 م', '05:30 م', '06:00 م', '06:30 م', '07:00 م', '07:30 م', '08:00 م', '08:30 م'];
@@ -887,7 +891,7 @@
       const shell = document.getElementById('phone-shell');
       const box = document.getElementById('canvas');
       const isMob = vp === 'mobile';
-      shell.className = isMob ? 'mobile-frame flex flex-col' : '';
+      shell.className = isMob ? 'mobile-frame relative flex flex-col' : 'relative';
       box.className = isMob ? 'flex-1 overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
 
       // ============================================================
@@ -1004,6 +1008,11 @@
                   </div>
                   <div class="space-y-2">
                     <div class="text-[11px] font-bold s-faint">نتيجة المكالمة:</div>
+                    ${callFirstWarn ? `
+                      <div class="px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2" style="background:var(--warn-soft);border-color:var(--warn);color:var(--warn);">
+                        <span>اتصل بالمريض الأول قبل تسجيل عدم الرد</span>
+                        <button type="button" onclick="callFirstWarn=false;render()" class="opacity-70 hover:opacity-100">✕</button>
+                      </div>` : ''}
                     <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
                       <button onclick="openBookingForActiveCase()" class="h-11 rounded-xl font-bold whitespace-nowrap border" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">✓ حجز ميعاد</button>
                       <button onclick="submitNoAnswer('${activeCase.id}')" class="h-11 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">لم يتم الرد</button>
@@ -2044,7 +2053,15 @@
       render();
     }
     let tt;
-    function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => el.classList.add('hidden'), 2400); }
+    function toast(m) {
+      const el = document.getElementById('toast');
+      el.textContent = m;
+      el.className = vp === 'mobile'
+        ? 'absolute top-12 left-3 right-3 z-[120] px-3.5 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl text-center'
+        : 'fixed top-20 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl text-center';
+      clearTimeout(tt);
+      tt = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
 
     // Global Quick Patient Search (⌘K) for Call Center & Reception & All Roles
     let qsOpen = false;
