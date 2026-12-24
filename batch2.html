@@ -533,7 +533,9 @@
     ];
 
     // S19 Walk-in State
+    let walkName = 'أحمد سمير';
     let walkPhone = '01002223344';
+    let walkFromCaseId = null;
     let walkPatient = 'p1';
     let walkService = 'كشف عظام (450 ج.م)';
     let walkDoctor = 'د. طارق منصور';
@@ -1499,12 +1501,13 @@
                 <button onclick="undoAttendance()" class="px-3 py-1 rounded-lg bg-white text-[#111D17] font-bold whitespace-nowrap">تراجع ↶</button>
               </div>` : ''}
 
-            <!-- Search & Branch Filter (No Focus Loss on Typing!) -->
-            <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-2">
-              <div class="${isMob?'':'sm:col-span-2'}">
-                <input id="rec-search-inp" value="${recSearch}" oninput="recSearch=this.value;renderRecListOnly()" placeholder="ابحث باسم المريض أو رقم الموبايل..." class="w-full h-11 px-3.5 rounded-xl s-input"/>
-              </div>
-              <div>${medvoSelect({ id: 'rec-br', value: recBranch, options: BRANCH_OPTS, onSelectFn: 'setRecBranch', title: 'اختار الفرع' })}</div>
+            <!-- Branch Filter + Active Search Chip (Single Global Search in Header/Sidebar!) -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="w-44">${medvoSelect({ id: 'rec-br', value: recBranch, options: BRANCH_OPTS, onSelectFn: 'setRecBranch', title: 'اختار الفرع' })}</div>
+              ${recSearch ? `
+                <button onclick="recSearch='';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
+                  <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
+                </button>` : ''}
             </div>
 
             <!-- Status Tabs -->
@@ -1530,7 +1533,7 @@
             <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-3">
               <div>
                 <label class="font-bold s-ink block mb-1">اسم المريض</label>
-                <input id="wk-new-name" value="أحمد سمير" placeholder="اسم المريض الكامل" class="w-full h-11 px-3.5 rounded-xl s-input font-bold"/>
+                <input id="wk-new-name" value="${walkName}" oninput="walkName=this.value" placeholder="اسم المريض الكامل" class="w-full h-11 px-3.5 rounded-xl s-input font-bold"/>
               </div>
               <div>
                 <label class="font-bold s-ink block mb-1">رقم الموبايل</label>
@@ -2048,13 +2051,20 @@
     function setWalkDoctor(v) { walkDoctor = v; }
     function setWalkSource(v) { walkSource = v; }
     function saveWalkIn() {
-      const pName = document.getElementById('wk-new-name')?.value?.trim() || 'مريض مباشر';
+      const pName = document.getElementById('wk-new-name')?.value?.trim() || walkName || 'مريض مباشر';
+      const pPhone = document.getElementById('wk-phone')?.value?.trim() || walkPhone;
       appointments.unshift({
-        id: Date.now(), name: pName, phone: document.getElementById('wk-phone')?.value || walkPhone,
+        id: Date.now(), name: pName, phone: pPhone,
         service: walkService.split(' (')[0], doctor: walkDoctor, branch: 'فرع المعادي',
-        time: 'الآن (مباشر)', status: walkMarkAttended ? 'attended' : 'waiting', price: 450, byAi: false
+        time: 'الآن (مباشر)', sortMin: 1, passed: false, status: walkMarkAttended ? 'attended' : 'waiting', price: 450, byAi: false
       });
-      toast('تم تسجيل «' + pName + '» في حجوزات النهارده ✓');
+      if (walkFromCaseId) {
+        queueCases = queueCases.filter(x => x.id !== walkFromCaseId);
+        if (queueIdx >= queueCases.length) queueIdx = 0;
+        walkFromCaseId = null;
+      }
+      recSearch = '';
+      toast('تم تسجيل «' + pName + '» كحجز مباشر ✓');
       go('s17');
     }
     function resolveMissed(id, label) {
@@ -2152,8 +2162,10 @@
     function closeQuickSearch() { qsOpen = false; renderQuickSearch(); }
     function getQuickSearchItems(q) {
       const all = [
-        ...queueCases.map(c => ({ id: c.id, kind: 'case', name: c.name, phone: c.phone, meta: c.service + ' · ' + c.branch, tag: 'حالة متابعة' })),
-        ...appointments.map(r => ({ id: r.id, kind: 'appt', name: r.name, phone: r.phone, meta: r.service + ' · ' + r.time, tag: 'حجز اليوم' })),
+        ...appointments.map(r => ({ id: r.id, kind: 'appt', name: r.name, phone: r.phone, meta: r.service + ' · ' + r.time, tag: 'حجز اليوم', tone: 'positive' })),
+        ...confirmList.map(c => ({ id: c.id, kind: 'confirm', name: c.name, phone: c.phone, meta: c.service + ' · ' + c.time, tag: 'تأكيد حجز', tone: 'brand' })),
+        ...queueCases.map(c => ({ id: c.id, kind: 'case', name: c.name, phone: c.phone, meta: c.service + ' · ' + c.branch, tag: role === 'reception' ? 'غير محجوز · متابعة' : 'في المتابعة', tone: 'warn' })),
+        ...noShowList.map(n => ({ id: n.id, kind: 'noshow', name: n.name, phone: n.phone, meta: n.service + ' · ' + n.time, tag: 'عدم حضور', tone: 'danger' })),
       ];
       const seen = new Set();
       return all.filter(x => {
@@ -2162,12 +2174,37 @@
         return !q || x.name.includes(q) || x.phone.includes(q) || x.meta.includes(q);
       });
     }
-    function selectQuickSearchItem(kind, id, name) {
+    function startWalkInFromSearch(name, phone, caseId) {
       closeQuickSearch();
+      walkName = name || '';
+      walkPhone = phone || '';
+      walkFromCaseId = caseId || null;
+      go('s19');
+    }
+    function selectQuickSearchItem(kind, id, name, phone) {
+      closeQuickSearch();
+      if (role === 'reception') {
+        if (kind === 'appt') {
+          recSearch = name;
+          go('s17');
+          toast('تم عرض حجز ' + name);
+        } else {
+          walkName = name;
+          walkPhone = phone || '';
+          walkFromCaseId = kind === 'case' ? id : null;
+          go('s19');
+          toast('المريض غير محجوز اليوم — جاهز لتسجيل حجز مباشر');
+        }
+        return;
+      }
       if (kind === 'case' && role !== 'reception') {
         const idx = queueCases.findIndex(c => c.id === id);
         if (idx >= 0) queueIdx = idx;
         go('s09');
+      } else if (kind === 'confirm') {
+        go('s15');
+      } else if (kind === 'noshow') {
+        go('s16');
       } else if (role === 'agent') {
         go('s09');
       } else {
@@ -2179,12 +2216,39 @@
     function renderQuickSearchResults() {
       const box = document.getElementById('qs-results');
       if (!box) return;
-      const items = getQuickSearchItems(qsQuery.trim());
-      box.innerHTML = items.length ? items.map(it => `
-        <button onclick="selectQuickSearchItem('${it.kind}','${it.id}','${it.name}')" class="w-full p-2.5 rounded-xl hover:s-subtle flex items-center justify-between gap-2 text-right transition">
-          <div><div class="font-bold s-ink">${it.name}</div><div class="text-[11px] s-faint"><span dir="ltr" class="tabular-nums">${it.phone}</span> · ${it.meta}</div></div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:var(--brand-soft);color:var(--brand);">${it.tag}</span>
-        </button>`).join('') : `<div class="p-6 text-center s-faint">لا توجد نتائج مطابقة</div>`;
+      const q = qsQuery.trim();
+      const items = getQuickSearchItems(q);
+      const toneStyle = (t) => t === 'positive'
+        ? 'background:var(--positive-soft);color:var(--positive);'
+        : t === 'warn'
+          ? 'background:var(--warn-soft);color:var(--warn);'
+          : t === 'danger'
+            ? 'background:var(--danger-soft);color:var(--danger);'
+            : 'background:var(--brand-soft);color:var(--brand);';
+      if (items.length) {
+        box.innerHTML = items.map(it => {
+          const isRecWalkIn = role === 'reception' && it.kind !== 'appt';
+          return `
+            <button onclick="selectQuickSearchItem('${it.kind}','${it.id}','${it.name}','${it.phone}')" class="w-full p-2.5 rounded-xl hover:s-subtle flex items-center justify-between gap-2 text-right transition">
+              <div class="min-w-0">
+                <div class="font-bold s-ink truncate">${it.name}</div>
+                <div class="text-[11px] s-faint truncate"><span dir="ltr" class="tabular-nums">${it.phone}</span> · ${it.meta}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="${toneStyle(it.tone)}">${it.tag}</span>
+                ${isRecWalkIn ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-btn">+ حجز مباشر</span>` : ''}
+              </div>
+            </button>`;
+        }).join('');
+      } else {
+        const isNum = /^\d+$/.test(q);
+        box.innerHTML = `
+          <div class="p-6 text-center space-y-3">
+            <div class="s-faint">لا يوجد سجل مطابق لـ «${q}»</div>
+            ${role === 'reception' || role === 'hybrid' ? `
+              <button onclick="startWalkInFromSearch('${isNum ? '' : q}','${isNum ? q : ''}','')" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">+ تسجيل حجز مباشر لـ «${q}»</button>` : ''}
+          </div>`;
+      }
     }
     function renderQuickSearch() {
       let el = document.getElementById('qs-overlay');
