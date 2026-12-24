@@ -885,9 +885,15 @@
                   <button onclick="toast('تم تحويل الحالة إلى ندى محسن ✓')" class="w-full h-11 rounded-xl s-subtle text-xs font-bold s-ink whitespace-nowrap">🔄 تحويل لموظف تاني</button>
                 </div>` : `
                 <div class="space-y-3 pt-1 ${isLocked || workMode==='offline' ? 'opacity-45 pointer-events-none' : ''}">
-                  <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="w-full h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2">
-                    <span>📞 اتصال بـ</span><span dir="ltr" class="tabular-nums">${activeCase.phone}</span>
-                  </button>
+                  <div class="${activeCase.landline ? '' : 'grid grid-cols-12 gap-2'}">
+                    <button onclick="toast('جاري الاتصال بـ ' + '${activeCase.phone}')" class="${activeCase.landline ? 'w-full' : 'col-span-8'} h-12 rounded-2xl s-btn text-sm font-bold flex items-center justify-center gap-2">
+                      <span>📞 اتصال بـ</span><span dir="ltr" class="tabular-nums">${activeCase.phone}</span>
+                    </button>
+                    ${!activeCase.landline ? `
+                      <a href="https://wa.me/2${activeCase.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="col-span-4 h-12 rounded-2xl border text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">
+                        <span>💬 واتساب</span>
+                      </a>` : ''}
+                  </div>
                   <div class="space-y-2">
                     <div class="text-[11px] font-bold s-faint">نتيجة المكالمة:</div>
                     <div class="grid grid-cols-2 ${isMob?'':'sm:grid-cols-5'} gap-2 text-xs">
@@ -1231,6 +1237,7 @@
                       </div>
                       <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                         <button onclick="toast('اتصال بـ ${n.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞 اتصال</button>
+                      <a href="https://wa.me/2${n.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold inline-flex items-center gap-1" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
                         ${role!=='owner' && role!=='manager' ? `
                           <button onclick="openRebookNoShow('${n.id}')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">إعادة حجز</button>
                           <button onclick="followupNoShowId=followupNoShowId==='${n.id}'?null:'${n.id}';closingNoShowId=null;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">متابعة لاحقاً</button>
