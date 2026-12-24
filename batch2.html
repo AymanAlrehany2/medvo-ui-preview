@@ -833,7 +833,10 @@
             ${isMob ? `${medvoLogo(17)}<span class="s-faint">/</span>` : ''}
             <h1 class="${isMob?'text-sm':'text-lg'} font-bold s-ink truncate">${title}</h1>
           </div>
-          <div class="flex items-center gap-2 shrink-0">${rightHtml}</div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${isMob ? `<button onclick="openQuickSearch()" class="w-8 h-8 rounded-xl s-subtle flex items-center justify-center s-ink" title="بحث سريع">${ICONS.search}</button>` : ''}
+            ${rightHtml}
+          </div>
         </div>`;
     }
     function renderMobileChrome() {
