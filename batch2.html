@@ -555,7 +555,6 @@
       if (cur === 's09') {
         el.innerHTML = [
           ['normal', 'حالة عادية'],
-          ['locked', 'مقفولة (Soft-Lock)'],
           ['landline', 'أرضي بدون واتساب'],
           ['offline', 'بدون إنترنت'],
           ['conflict', 'تضارب فوري'],
@@ -853,9 +852,8 @@
                     <span>·</span><span>${activeCase.branch}</span>
                   </div>
                 </div>
-                <span class="text-[10.5px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 tabular-nums" style="background:${isOversight?'var(--bg-subtle)':isLocked?'var(--warn-soft)':'var(--positive-soft)'};color:${isOversight?'var(--ink-soft)':isLocked?'var(--warn)':'var(--positive)'};">
-                  ${isOversight ? '👁 إشراف · عند سارة' : isLocked ? '🔒 عند سارة · 11 د' : '🔒 محجوزة لك · ' + activeCase.lockMin + ' د'}
-                </span>
+                ${isOversight ? `
+                  <span class="text-[10.5px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0" style="background:var(--bg-subtle);color:var(--ink-soft);">👁 إشراف · عند سارة</span>` : ''}
               </div>
 
               <!-- Soft-Lock Banner -->
