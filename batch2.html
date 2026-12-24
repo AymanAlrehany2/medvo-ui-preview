@@ -245,17 +245,17 @@
     let openMenuDropUp = false;
 
     const ROLES = {
-      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
-      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي',    canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
-      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16'] },
-      reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
-      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16','s17','s22','s23'] },
+      owner:     { label: 'صاحب المركز',       name: 'د. أحمد الشريف', initial: 'أ', title: 'صاحب المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: true,  canSeeMgmt: true,  multiBranch: true,  nav: [] },
+      manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · كل الفروع',      canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  multiBranch: true,  nav: [] },
+      agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: false, nav: ['s09','s15','s16'] },
+      reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: false, nav: ['s17','s22','s23'] },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, multiBranch: false, nav: ['s09','s15','s16','s17','s22','s23'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
       role = r;
       const cfg = ROLES[r];
-      if (!cfg.nav.includes(cur) && !(r === 'agent' && ['s11','s12','s13'].includes(cur)) && !(r === 'reception' && cur === 's19')) {
+      if (cfg.nav.length && !cfg.nav.includes(cur) && !(r === 'agent' && ['s11','s12','s13'].includes(cur)) && !(r === 'reception' && cur === 's19')) {
         cur = cfg.nav[0];
       }
       renderList(); render();
@@ -874,8 +874,8 @@
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
 
-      // Pure Call Center or Pure Reception: clean segmented top bar only, zero bottom clutter
-      if (role === 'agent' || role === 'reception') {
+      // Pure Call Center, Pure Reception, or Management: no hybrid bottom dock
+      if (role !== 'hybrid') {
         botBar.innerHTML = '';
         return;
       }
@@ -914,6 +914,11 @@
       // ============================================================
       // S09-S10: شغلي (Sequential Agent Focus Queue)
       // ============================================================
+      // Owner & Manager do NOT enter daily Call Center / Reception queues
+      if (role === 'owner' || role === 'manager') {
+        box.innerHTML = `${appHeader('التشغيل اليومي')}${renderRoleLock('شاشات التشغيل اليومي لفريق الكول سنتر والاستقبال فقط', 'دورك الحالي (' + ROLES[role].label + ') مخصص للمتابعة والإشراف من لوحة «الشغل النهارده» والتقارير.')}`;
+        return;
+      }
       if ((['s09','s13','s15','s16'].includes(cur) || (cur === 's11' && !bookFromRec)) && role === 'reception') {
         box.innerHTML = `${appHeader('متابعة العملاء')}${renderRoleLock('هذه الشاشة مخصصة لفريق الكول سنتر', 'دورك الحالي (ريسيبشن) مخصص للاستقبال وتسجيل الحضور والمواعيد اليومية.')}${mobileBottomNav()}`;
         return;
@@ -1501,14 +1506,20 @@
                 <button onclick="undoAttendance()" class="px-3 py-1 rounded-lg bg-white text-[#111D17] font-bold whitespace-nowrap">تراجع ↶</button>
               </div>` : ''}
 
-            <!-- Branch Filter + Active Search Chip (Single Global Search in Header/Sidebar!) -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="w-44">${medvoSelect({ id: 'rec-br', value: recBranch, options: BRANCH_OPTS, onSelectFn: 'setRecBranch', title: 'اختار الفرع' })}</div>
-              ${recSearch ? `
-                <button onclick="recSearch='';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
-                  <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
-                </button>` : ''}
-            </div>
+            <!-- Branch Pills (ONLY when staff is assigned to multiple branches!) + Active Search Chip -->
+            ${ROLES[role].multiBranch || recSearch ? `
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                ${ROLES[role].multiBranch ? `
+                  <div class="flex items-center gap-1 p-1 rounded-xl s-subtle text-[11px]">
+                    ${[['الكل','كل الفروع'],['فرع المعادي','المعادي'],['فرع مدينة نصر','مدينة نصر']].map(([v,l]) => `
+                      <button type="button" onclick="recBranch='${v}';render()" class="px-2.5 py-1 rounded-lg font-bold transition ${recBranch===v?'s-card s-ink shadow-sm':'s-soft'}">${l}</button>
+                    `).join('')}
+                  </div>` : '<div></div>'}
+                ${recSearch ? `
+                  <button onclick="recSearch='';render()" class="px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:var(--brand-soft);color:var(--brand);">
+                    <span>نتيجة البحث: ${recSearch}</span><span>✕</span>
+                  </button>` : ''}
+              </div>` : ''}
 
             <!-- Status Tabs -->
             <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 pe-4">
