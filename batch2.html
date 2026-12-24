@@ -2043,7 +2043,7 @@
     function setRecBranch(v) { recBranch = v; }
     function startUndoTimer() {
       clearTimeout(undoTimerRef);
-      undoTimerRef = setTimeout(() => { undoBanner = null; render(); }, 5000);
+      undoTimerRef = setTimeout(() => { undoBanner = null; render(); }, 2500);
     }
     function finalizeAttendance(id, withService) {
       const a = appointments.find(x => x.id === id);
@@ -2214,7 +2214,7 @@
         ? 'absolute top-12 left-3 right-3 z-[120] px-3.5 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl text-center'
         : 'fixed top-20 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-2xl text-center';
       clearTimeout(tt);
-      tt = setTimeout(() => el.classList.add('hidden'), 2400);
+      tt = setTimeout(() => el.classList.add('hidden'), 1800);
     }
 
     // Global Quick Patient Search (⌘K) for Call Center & Reception & All Roles
