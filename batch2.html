@@ -1742,79 +1742,88 @@
     }
     function buildRecListHtml(filtered) {
       const sorted = [...filtered].sort((a, b) => (a.sortMin || 9999) - (b.sortMin || 9999));
-      return sorted.map(a => {
+      if (!sorted.length) {
+        return `<div class="s-card rounded-3xl p-10 text-center space-y-1.5">
+          <div class="text-sm font-bold s-ink">${recFilter === 'waiting' ? 'لا يوجد مرضى بانتظار الدخول حالياً ✓' : 'لا توجد حجوزات في هذا القسم'}</div>
+        </div>`;
+      }
+      const isMob = vp === 'mobile';
+      return `<div class="s-card rounded-3xl overflow-hidden divide-y s-border">${sorted.map(a => {
         const sm = statusMeta(a.status);
         const isCorr = correctionTarget === a.id;
+        const showStatusPill = recFilter !== 'waiting';
         return `
-          <div class="s-card rounded-2xl p-3.5 sm:p-4 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-bold text-sm s-ink">${a.name}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${sm.bg};color:${sm.color};">${sm.label}</span>
-                  ${a.byAi ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">حجز AI</span>` : ''}
+          <div class="p-3.5 sm:px-5 sm:py-4 space-y-3 transition hover:bg-black/[0.015] dark:hover:bg-white/[0.02]">
+            <div class="flex ${isMob ? 'flex-col gap-3' : 'items-center justify-between gap-4'}">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-[66px] py-2 rounded-2xl text-center shrink-0 tabular-nums" style="background:${a.status==='waiting'&&a.passed?'var(--warn-soft)':'var(--bg-app)'};color:${a.status==='waiting'&&a.passed?'var(--warn)':'var(--ink)'};">
+                  <div class="text-xs font-extrabold leading-tight">${a.time.replace(' (مباشر)','')}</div>
                 </div>
-                <div class="s-soft mt-0.5">${a.service} · ${a.doctor} · <span class="tabular-nums font-semibold s-ink">${a.time}</span></div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-extrabold text-[14.5px] s-ink truncate">${a.name}</span>
+                    ${showStatusPill ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:${sm.bg};color:${sm.color};">${sm.label}</span>` : ''}
+                  </div>
+                  <div class="text-xs s-soft truncate mt-0.5">${a.service} · ${a.doctor}</div>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center ${isMob ? 'justify-end' : ''} gap-1.5 shrink-0">
                 ${a.status === 'waiting' && role !== 'owner' && role !== 'manager' ? `
-                  <button onclick="attendingApptId=attendingApptId===${a.id}?null:${a.id};attendingAddService=false;render()" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">حضر ✓</button>
-                  ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">لم يحضر</button>` : ''}
-                  <button onclick="cancellingApptId=cancellingApptId===${a.id}?null:${a.id};cancelApptReason='';render()" class="h-9 px-2.5 rounded-xl s-subtle font-bold" style="color:var(--danger);" title="إلغاء">✕</button>
+                  <button onclick="attendingApptId=attendingApptId===${a.id}?null:${a.id};attendingAddService=false;cancellingApptId=null;render()" class="h-9 px-4 rounded-full s-btn font-bold whitespace-nowrap">حضر</button>
+                  ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-9 px-3.5 rounded-full s-subtle font-bold s-soft hover:s-ink whitespace-nowrap">لم يحضر</button>` : ''}
+                  <button onclick="cancellingApptId=cancellingApptId===${a.id}?null:${a.id};attendingApptId=null;cancelApptReason='';render()" class="w-9 h-9 rounded-full s-subtle font-bold s-soft hover:s-ink flex items-center justify-center" title="إلغاء الحجز">⋯</button>
                 ` : a.status === 'noshow' ? `
-                  <button onclick="toast('اتصال بـ ${a.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink">📞</button>
-                  ${role !== 'owner' && role !== 'manager' ? `<button onclick="openRebookAppt(${a.id})" class="h-9 px-3 rounded-xl s-btn font-bold whitespace-nowrap">إعادة حجز</button>` : ''}
-                  ${ROLES[role].canCorrectAppt ? `<button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>` : ''}
+                  <button onclick="toast('اتصال بـ ${a.phone}')" class="h-9 px-3 rounded-full s-subtle font-bold s-ink">📞</button>
+                  ${role !== 'owner' && role !== 'manager' ? `<button onclick="openRebookAppt(${a.id})" class="h-9 px-4 rounded-full s-btn font-bold whitespace-nowrap">إعادة حجز</button>` : ''}
+                  ${ROLES[role].canCorrectAppt ? `<button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-full s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>` : ''}
                 ` : a.status === 'cancelled' && role !== 'owner' && role !== 'manager' ? `
-                  <button onclick="setApptStatus(${a.id},'waiting','تمت استعادة الحجز ✓')" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">استعادة الحجز</button>
+                  <button onclick="setApptStatus(${a.id},'waiting','تمت استعادة الحجز ✓')" class="h-9 px-4 rounded-full s-subtle font-bold s-ink whitespace-nowrap">استعادة</button>
                 ` : ROLES[role].canCorrectAppt ? `
-                  <button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>
-                ` : `<span class="text-[11px] s-faint font-bold px-2">تم التسجيل</span>`}
+                  <button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-full s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>
+                ` : `<span class="text-[11px] s-faint font-bold px-2">${a.price} ج.م</span>`}
               </div>
             </div>
             ${attendingApptId === a.id ? `
-              <div class="pt-2.5 border-t s-border space-y-2">
+              <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-bold text-xs s-ink">تسجيل حضور «${a.name}»: هل عمل خدمة إضافية؟</span>
+                  <span class="font-bold text-xs s-ink">هل عمل خدمة إضافية؟</span>
                   <div class="flex items-center gap-1.5">
-                    <button onclick="finalizeAttendance(${a.id}, false)" class="h-8 px-3.5 rounded-lg s-btn font-bold whitespace-nowrap">كشف بس ✓</button>
-                    <button onclick="attendingAddService=!attendingAddService;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-ink whitespace-nowrap">${attendingAddService ? 'إخفاء الخدمات' : '+ عمل خدمة'}</button>
+                    <button onclick="finalizeAttendance(${a.id}, false)" class="h-8 px-4 rounded-full s-btn font-bold whitespace-nowrap">كشف بس ✓</button>
+                    <button onclick="attendingAddService=!attendingAddService;render()" class="h-8 px-3.5 rounded-full border font-bold s-ink whitespace-nowrap" style="background:var(--bg-surface);border-color:var(--border-hair);">${attendingAddService ? 'إغلاق' : '+ عمل خدمة'}</button>
                   </div>
                 </div>
                 ${attendingAddService ? `
                   <div class="flex flex-wrap items-center gap-2 pt-1">
                     <div class="flex-1 min-w-[200px]">${medvoSelect({ id: 'att-srv-' + a.id, value: attendingServiceVal, options: ATTEND_SERVICE_OPTS, onSelectFn: 'setAttendingService', title: 'اختار الخدمة المسعّرة' })}</div>
-                    <button onclick="finalizeAttendance(${a.id}, true)" class="h-10 px-4 rounded-xl s-btn font-bold whitespace-nowrap">تأكيد بالخدمة ✓</button>
+                    <button onclick="finalizeAttendance(${a.id}, true)" class="h-10 px-4 rounded-full s-btn font-bold whitespace-nowrap">تأكيد بالخدمة ✓</button>
                   </div>` : ''}
               </div>` : ''}
             ${cancellingApptId === a.id ? `
-              <div class="pt-2.5 border-t s-border space-y-2">
-                <div class="font-bold text-xs" style="color:var(--danger);">تأكيد إلغاء حجز «${a.name}» (السبب إجباري):</div>
-                <input id="cncl-rsn-${a.id}" value="${cancelApptReason}" oninput="cancelApptReason=this.value" placeholder="اكتب سبب الإلغاء..." class="w-full h-9 px-3 rounded-xl s-input text-xs"/>
+              <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+                <div class="flex items-center gap-2 font-bold text-xs s-ink">
+                  <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
+                  <span>إلغاء حجز «${a.name}»</span>
+                </div>
+                <input id="cncl-rsn-${a.id}" value="${cancelApptReason}" oninput="cancelApptReason=this.value" placeholder="اكتب سبب الإلغاء (إجباري)..." class="w-full h-10 px-3.5 rounded-xl s-input text-xs"/>
                 <div class="flex justify-end gap-2">
-                  <button onclick="cancellingApptId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">تراجع</button>
-                  <button onclick="confirmCancelAppt(${a.id})" class="h-8 px-4 rounded-lg font-bold text-white" style="background:var(--danger);">تأكيد الإلغاء</button>
+                  <button onclick="cancellingApptId=null;render()" class="h-8 px-3.5 rounded-full font-bold s-soft">تراجع</button>
+                  <button onclick="confirmCancelAppt(${a.id})" class="h-8 px-4 rounded-full font-bold text-white" style="background:var(--danger);">تأكيد الإلغاء</button>
                 </div>
               </div>` : ''}
-            ${a.status === 'attended' ? `
-              <div class="pt-2 border-t s-border flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span class="s-faint">الخدمة المنفّذة: <strong class="s-ink">${a.service} (${a.price} ج.م)</strong></span>
-                <button onclick="toast('تم تعديل الخدمة المنفّذة والسعر الفعلي لحساب الإيراد ✓')" class="font-bold hover:underline" style="color:var(--brand);">تعديل الخدمة الفعلية (اختياري)</button>
-              </div>` : ''}
             ${isCorr ? `
-              <div class="pt-2.5 border-t s-border space-y-2">
+              <div class="p-3.5 rounded-2xl border space-y-2" style="background:var(--bg-app);border-color:var(--border-hair);">
                 <input id="corr-rsn-${a.id}" placeholder="سبب تصحيح الحضور (إجباري ويُسجل باسمك)..." class="w-full h-9 px-3 rounded-xl s-input text-xs"/>
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-[11px] font-bold s-soft">اختر الحالة الصحيحة:</span>
                   <div class="flex gap-1.5">
-                    <button onclick="correctAppt(${a.id},'attended')" class="px-3 py-1 rounded-lg font-bold" style="background:var(--positive-soft);color:var(--positive);">حضر</button>
-                    <button onclick="correctAppt(${a.id},'noshow')" class="px-3 py-1 rounded-lg font-bold" style="background:var(--danger-soft);color:var(--danger);">لم يحضر</button>
-                    <button onclick="correctAppt(${a.id},'waiting')" class="px-3 py-1 rounded-lg s-subtle font-bold s-ink">منتظر</button>
+                    <button onclick="correctAppt(${a.id},'attended')" class="px-3 py-1 rounded-full font-bold" style="background:var(--positive-soft);color:var(--positive);">حضر</button>
+                    <button onclick="correctAppt(${a.id},'noshow')" class="px-3 py-1 rounded-full font-bold" style="background:var(--danger-soft);color:var(--danger);">لم يحضر</button>
+                    <button onclick="correctAppt(${a.id},'waiting')" class="px-3 py-1 rounded-full s-subtle font-bold s-ink">منتظر</button>
                   </div>
                 </div>
               </div>` : ''}
           </div>`;
-      }).join('') || `<div class="s-card rounded-3xl p-8 text-center font-bold s-soft">لا توجد حجوزات مطابقة</div>`;
+      }).join('')}</div>`;
     }
     function renderRecListOnly() {
       const el = document.getElementById('rec-list-box');
