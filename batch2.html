@@ -373,9 +373,12 @@
     function submitFollowupActiveCase() {
       const note = (document.getElementById('inl-note')?.value || callNote || '').trim();
       if (!note) {
-        toast('اكتب سبب المتابعة الأول (إجباري)');
+        fuNoteError = true;
+        render();
+        setTimeout(() => document.getElementById('inl-note')?.focus(), 0);
         return;
       }
+      fuNoteError = false;
       inlineOutcome = null;
       callNote = '';
       completeActiveCase('تمت جدولة المتابعة ليوم ' + callFollowup + ' ✓');
@@ -458,6 +461,7 @@
     ];
     let callFollowup = '25 ديسمبر 2026';
     let callNote = '';
+    let fuNoteError = false;
     let hybridMode = 'agent'; // 'agent' | 'reception' for hybrid (كول سنتر + ريسيبشن)
     let closingNoShowId = null;
     let noShowCloseReason = '';
@@ -1012,9 +1016,12 @@
                           <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${callFollowup}</span>
                         </div>
                         ${renderMedvoCalendar()}
-                        <input id="inl-note" value="${callNote}" oninput="callNote=this.value" placeholder="سبب / ملاحظة المتابعة (إجباري)" class="w-full h-10 px-3 rounded-xl s-input text-xs"/>
+                        <div class="space-y-1">
+                          <input id="inl-note" value="${callNote}" oninput="callNote=this.value;if(fuNoteError&&this.value.trim()){fuNoteError=false;render();setTimeout(()=>{const el=document.getElementById('inl-note');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}},0);}" placeholder="${fuNoteError ? 'اكتب سبب المتابعة هنا (مطلوب)' : 'سبب / ملاحظة المتابعة (إجباري)'}" class="w-full h-10 px-3 rounded-xl s-input text-xs transition" style="${fuNoteError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}"/>
+                          ${fuNoteError ? `<div class="text-[11px] font-bold" style="color:var(--danger);">يرجى كتابة سبب المتابعة أولاً</div>` : ''}
+                        </div>
                         <div class="flex justify-end gap-2">
-                          <button onclick="inlineOutcome=null;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
+                          <button onclick="inlineOutcome=null;fuNoteError=false;render()" class="h-9 px-3.5 rounded-xl s-subtle font-bold s-soft text-xs">إلغاء</button>
                           <button onclick="submitFollowupActiveCase()" class="h-9 px-4 rounded-xl s-btn font-bold text-xs">حفظ والتالية ✓</button>
                         </div>
                       </div>` : ''}
