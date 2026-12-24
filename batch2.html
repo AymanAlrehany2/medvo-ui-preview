@@ -247,7 +247,7 @@
       manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي',    canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
       agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16'] },
       reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
-      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16','s17','s22','s23'] },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16','s17'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
@@ -720,14 +720,11 @@
         { id: 's09', icon: 'zap', label: 'متابعة العملاء', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
         { id: 's15', icon: 'check', label: 'تأكيد المواعيد', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
         { id: 's16', icon: 'clock', label: 'عدم الحضور', badge: noShowList.length, urgent: noShowList.length > 0 },
-        { id: 's17', icon: 'cal', label: 'حجوزات النهارده', badge: waitingCnt, urgent: false },
+        { id: 's17', icon: 'cal', label: 'الاستقبال (حجوزات اليوم)', badge: waitingCnt, urgent: false },
         { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
         { id: 's23', icon: 'home', label: 'الاستشارات الأونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
       ];
-      const hybridFilter = role === 'hybrid'
-        ? (hybridMode === 'agent' ? ['s09','s15','s16'] : ['s17','s22','s23'])
-        : rCfg.nav;
-      const navOps = allOps.filter(x => hybridFilter.includes(x.id));
+      const navOps = allOps.filter(x => rCfg.nav.includes(x.id));
       const navMgmt = [
         { icon: 'chart', label: 'الشغل النهارده', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
         { icon: 'users', label: 'المرضى', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
@@ -763,19 +760,8 @@
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
 
-          <!-- Hybrid Role Switcher (كول سنتر | استقبال) -->
-          ${role === 'hybrid' ? `
-            <div class="grid grid-cols-2 s-subtle p-1 rounded-xl text-[11px]">
-              <button onclick="hybridMode='agent';go('s09')" class="py-1.5 px-2 rounded-lg font-bold flex items-center justify-center gap-1 ${hybridMode==='agent'?'s-btn':'s-soft'}">
-                <span>كول سنتر</span><span class="text-[10px] opacity-80 tabular-nums">(${queueCases.length})</span>
-              </button>
-              <button onclick="hybridMode='reception';go('s17')" class="py-1.5 px-2 rounded-lg font-bold flex items-center justify-center gap-1 ${hybridMode==='reception'?'s-btn':'s-soft'}">
-                <span>استقبال</span><span class="text-[10px] opacity-80 tabular-nums">(${waitingCnt})</span>
-              </button>
-            </div>` : ''}
-
-          <!-- Primary CTA (Only Reception/Hybrid in reception mode needs Walk-in CTA) -->
-          ${role==='reception' || (role==='hybrid' && hybridMode==='reception') ? `
+          <!-- Primary CTA (Only Reception needs Walk-in CTA in sidebar; Hybrid has it inside Reception tab) -->
+          ${role==='reception' ? `
             <div class="text-[11.5px]">
               <button onclick="go('s19')" class="w-full h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر</button>
             </div>` : role==='agent' || role==='hybrid' ? '' : `
@@ -827,18 +813,7 @@
 
     function appHeader(title, rightHtml = '') {
       const isMob = vp === 'mobile';
-      const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
-      const hybridMobBar = isMob && role === 'hybrid' ? `
-        <div class="grid grid-cols-2 s-subtle p-1 rounded-xl text-[11px] mb-3">
-          <button onclick="hybridMode='agent';go('s09')" class="py-1.5 px-2 rounded-lg font-bold flex items-center justify-center gap-1 ${hybridMode==='agent'?'s-btn':'s-soft'}">
-            <span>كول سنتر</span><span class="text-[10px] opacity-80 tabular-nums">(${queueCases.length})</span>
-          </button>
-          <button onclick="hybridMode='reception';go('s17')" class="py-1.5 px-2 rounded-lg font-bold flex items-center justify-center gap-1 ${hybridMode==='reception'?'s-btn':'s-soft'}">
-            <span>استقبال</span><span class="text-[10px] opacity-80 tabular-nums">(${waitingCnt})</span>
-          </button>
-        </div>` : '';
       return `
-        ${hybridMobBar}
         <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b s-border">
           <div class="flex items-center gap-2.5 min-w-0">
             ${isMob ? `${medvoLogo(17)}<span class="s-faint">/</span>` : ''}
@@ -861,21 +836,18 @@
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
       const allTabs = [
-        ['s09', 'zap', 'متابعة العملاء', queueCases.length],
-        ['s15', 'check', 'تأكيد المواعيد', confirmList.filter(c=>c.status!=='confirmed').length],
+        ['s09', 'zap', role === 'hybrid' ? 'المتابعات' : 'متابعة العملاء', queueCases.length],
+        ['s15', 'check', role === 'hybrid' ? 'التأكيدات' : 'تأكيد المواعيد', confirmList.filter(c=>c.status!=='confirmed').length],
         ['s16', 'clock', 'عدم الحضور', noShowList.length],
-        ['s17', 'cal', 'اليوم', appointments.filter(a=>a.status==='waiting').length],
+        ['s17', 'cal', 'الاستقبال', appointments.filter(a=>a.status==='waiting').length],
         ['s22', 'clock', 'منسي', missedList.length],
         ['s23', 'home', 'أونلاين', 0],
       ];
-      const allowedIds = role === 'hybrid'
-        ? (hybridMode === 'agent' ? ['s09','s15','s16'] : ['s17','s22','s23'])
-        : ROLES[role].nav;
-      const tabs = allTabs.filter(([id]) => allowedIds.includes(id));
+      const tabs = allTabs.filter(([id]) => ROLES[role].nav.includes(id));
       botBar.innerHTML = `
         <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);grid-template-columns:repeat(${tabs.length},minmax(0,1fr));">
           ${tabs.map(([id, ic, lbl, cnt]) => {
-            const active = cur === id || (id === 's09' && ['s11','s12','s13'].includes(cur)) || (id === 's17' && cur === 's19');
+            const active = cur === id || (id === 's09' && ['s11','s12','s13'].includes(cur)) || (id === 's17' && ['s19','s22'].includes(cur));
             return `<button onclick="go('${id}')" class="relative py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 transition whitespace-nowrap ${active?'font-bold':'s-soft'}"
               style="${active?'background:var(--brand-soft);color:var(--brand);':''}">
               ${ICONS[ic]}
@@ -1478,8 +1450,18 @@
         };
 
         box.innerHTML = `
-          ${appHeader('حجوزات النهارده', role==='owner'||role==='manager' ? '' : `<button onclick="go('s19')" class="h-9 px-3.5 rounded-xl s-btn text-xs font-bold whitespace-nowrap">+ حجز مباشر</button>`)}
+          ${appHeader('الاستقبال · حجوزات اليوم', role==='owner'||role==='manager' ? '' : `<button onclick="go('s19')" class="h-9 px-3.5 rounded-xl s-btn text-xs font-bold whitespace-nowrap">+ حجز مباشر</button>`)}
           <div class="space-y-3 text-xs">
+            <!-- Missed Attendance Top Alert Banner (Disappears automatically when 0) -->
+            ${missedList.length > 0 ? `
+              <button type="button" onclick="go('s22')" class="w-full p-3 rounded-2xl border flex items-center justify-between gap-2 text-right transition hover:opacity-95" style="background:var(--warn-soft);border-color:var(--warn);">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:var(--warn);"></span>
+                  <span class="font-bold truncate" style="color:var(--warn);">${missedList.length} مواعيد من أمس بدون تسجيل حضور</span>
+                </div>
+                <span class="text-[11px] font-extrabold whitespace-nowrap shrink-0" style="color:var(--warn);">مراجعة الآن ←</span>
+              </button>` : ''}
+
             <!-- 10-Minute Undo Bar (Tracks LAST action clearly!) -->
             ${undoBanner ? `
               <div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-white" style="background:var(--brand);">
@@ -1549,7 +1531,7 @@
       else if (cur === 's22') {
         const s22Wrap = isMob ? 'space-y-2.5 text-xs' : (layoutProp === 'full' ? 'w-full space-y-2.5 text-xs' : 'max-w-4xl mx-auto space-y-2.5 text-xs');
         box.innerHTML = `
-          ${appHeader('الحضور المنسي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:${missedList.length?'var(--danger-soft)':'var(--positive-soft)'};color:${missedList.length?'var(--danger)':'var(--positive)'};">${missedList.length} متبقي</span>`)}
+          ${appHeader('الحضور المنسي', `<div class="flex items-center gap-2"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:${missedList.length?'var(--danger-soft)':'var(--positive-soft)'};color:${missedList.length?'var(--danger)':'var(--positive)'};">${missedList.length} متبقي</span><button onclick="go('s17')" class="text-xs font-bold s-soft">→ الاستقبال</button></div>`)}
           <div class="${s22Wrap}">
             ${missedList.map(m => `
               <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
