@@ -336,56 +336,24 @@
       render();
     }
     function renderMedvoCalendar() {
-      const quickDates = [
-        ['2026-12-25', 'بكرة', '٢٥ ديسمبر'],
-        ['2026-12-26', 'بعد يومين', '٢٦ ديسمبر'],
-        ['2026-12-31', 'بعد أسبوع', '٣١ ديسمبر'],
-      ];
       const base = new Date(2026, 11, 24);
-      const start = new Date(base.getTime() + fuCalOffsetDays * 86400000);
-      const end = new Date(start.getTime() + 6 * 86400000);
-      const headerLbl = start.getMonth() === end.getMonth()
-        ? `${AR_MONTHS[start.getMonth()]} ${start.getFullYear()}`
-        : `${AR_MONTHS[start.getMonth()]} – ${AR_MONTHS[end.getMonth()]}`;
-      let cells = '';
-      for (let i = 0; i < 7; i++) {
-        const dt = new Date(start.getTime() + i * 86400000);
+      let cards = '';
+      for (let i = 0; i < 14; i++) {
+        const dt = new Date(base.getTime() + i * 86400000);
         const y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
         const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isSel = iso === fuSelectedDate;
-        const dayLbl = (fuCalOffsetDays === 0 && i === 0) ? 'اليوم' : AR_DAYS_SHORT[dt.getDay()];
-        cells += `<button type="button" onclick="pickFuDate('${iso}')" class="py-2 rounded-2xl text-center transition flex flex-col items-center justify-center gap-0.5"
-          style="${isSel ? 'background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.22);' : 'background:var(--bg-app);color:var(--ink);'}">
-          <span class="text-[9.5px] font-medium ${isSel ? 'opacity-85' : 's-faint'}">${dayLbl}</span>
-          <span class="text-xs font-extrabold tabular-nums">${d}</span>
+        const dayLbl = i === 0 ? 'اليوم' : i === 1 ? 'بكرة' : AR_DAYS_SHORT[dt.getDay()];
+        cards += `<button type="button" onclick="pickFuDate('${iso}')" class="shrink-0 min-w-[56px] py-2 px-2 rounded-2xl border text-center transition flex flex-col items-center justify-center gap-0.5"
+          style="${isSel ? 'background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.2);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">
+          <span class="text-[10px] font-semibold whitespace-nowrap ${isSel ? 'opacity-90' : 's-faint'}">${dayLbl}</span>
+          <span class="text-sm font-extrabold tabular-nums leading-tight">${d}</span>
+          <span class="text-[9px] whitespace-nowrap ${isSel ? 'opacity-80' : 's-faint'}">${AR_MONTHS[m]}</span>
         </button>`;
       }
       return `
-        <div class="space-y-2.5">
-          <div class="grid grid-cols-4 gap-1.5">
-            ${quickDates.map(([iso, lbl, sub]) => {
-              const active = fuSelectedDate === iso && !fuShowCal;
-              return `<button type="button" onclick="fuShowCal=false;pickFuDate('${iso}')" class="py-2 px-1.5 rounded-2xl border text-center transition flex flex-col items-center justify-center gap-0.5"
-                style="${active ? 'background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.18);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">
-                <span class="text-[11px] font-bold whitespace-nowrap">${lbl}</span>
-                <span class="text-[9.5px] ${active ? 'opacity-80' : 's-faint'} whitespace-nowrap">${sub}</span>
-              </button>`;
-            }).join('')}
-            <button type="button" onclick="fuShowCal=!fuShowCal;render()" class="py-2 px-1.5 rounded-2xl border text-center transition flex flex-col items-center justify-center gap-0.5"
-              style="${fuShowCal ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink-soft);'}">
-              <span class="text-[11px] font-bold whitespace-nowrap">يوم آخر</span>
-              <span class="text-[9.5px] opacity-80">التقويم</span>
-            </button>
-          </div>
-          ${fuShowCal ? `
-            <div class="p-2.5 rounded-2xl border space-y-2" style="background:var(--bg-surface);border-color:var(--border-hair);">
-              <div class="flex items-center justify-between px-1">
-                <button type="button" ${fuCalOffsetDays===0?'disabled':''} onclick="shiftFuCal(-1)" class="w-7 h-7 rounded-full s-subtle font-bold s-ink ${fuCalOffsetDays===0?'opacity-30 cursor-not-allowed':''}">‹</button>
-                <span class="text-[11px] font-bold s-ink">${headerLbl}</span>
-                <button type="button" onclick="shiftFuCal(1)" class="w-7 h-7 rounded-full s-subtle font-bold s-ink">›</button>
-              </div>
-              <div class="grid grid-cols-7 gap-1">${cells}</div>
-            </div>` : ''}
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" style="-webkit-overflow-scrolling:touch;">
+          ${cards}
         </div>`;
     }
     let callFirstWarn = false;
@@ -1076,10 +1044,11 @@
                           </div>
                           ${closeReasonError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
                         </div>
-                        <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl transition" style="${closeReasonError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
-                          ${CLOSE_REASONS.filter(r => r.value).map(r => {
+                        <div class="${isMob ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'} p-1 rounded-2xl transition" style="${closeReasonError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
+                          ${CLOSE_REASONS.filter(r => r.value).map((r, idx, arr) => {
                             const active = closeReason === r.value;
-                            return `<button type="button" onclick="setCloseReason('${r.value}');render()" class="px-3 py-2 rounded-xl border text-xs font-bold transition"
+                            const spanFull = isMob && idx === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : '';
+                            return `<button type="button" onclick="setCloseReason('${r.value}');render()" class="${spanFull} h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-center transition"
                               style="${active ? 'background:var(--ink);border-color:var(--ink);color:var(--bg-surface);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">${r.label}</button>`;
                           }).join('')}
                         </div>
@@ -1463,10 +1432,11 @@
                           </div>
                           ${noShowCloseError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
                         </div>
-                        <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
-                          ${CLOSE_REASONS.filter(r => r.value).map(r => {
+                        <div class="${isMob ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'} p-1 rounded-2xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
+                          ${CLOSE_REASONS.filter(r => r.value).map((r, idx, arr) => {
                             const active = noShowCloseReason === r.value;
-                            return `<button type="button" onclick="setNoShowCloseReason('${r.value}')" class="px-3 py-2 rounded-xl border text-xs font-bold transition"
+                            const spanFull = isMob && idx === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : '';
+                            return `<button type="button" onclick="setNoShowCloseReason('${r.value}')" class="${spanFull} h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-center transition"
                               style="${active ? 'background:var(--ink);border-color:var(--ink);color:var(--bg-surface);' : 'background:var(--bg-app);border-color:var(--border-hair);color:var(--ink);'}">${r.label}</button>`;
                           }).join('')}
                         </div>
