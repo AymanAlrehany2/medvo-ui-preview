@@ -527,6 +527,8 @@
     // S17–S21 Reception Queue State (Sorted chronologically + passed flag so لم يحضر only appears after appointment time!)
     let recFilter = 'waiting';
     let recHistoryOpen = false;
+    let recDesign = 'timeline'; // 'timeline' (1) | 'table' (2) | 'cards' (3)
+    let expandedTimelineId = null;
     let recBranch = 'الكل';
     let recSearch = '';
     let undoBanner = null; // { id, name, prevStatus, actionLabel, sec }
@@ -690,6 +692,12 @@
         ].map(([k, l]) => `<button onclick="workMode='${k}';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${workMode===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('');
       } else if (cur === 's11') {
         el.innerHTML = `<button onclick="bookModeType=bookModeType==='slots'?'queue':'slots';render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${bookModeType==='queue'?'s-btn':'s-subtle s-soft'}">${bookModeType==='queue'?'نظام: أسبقية الحضور':'نظام: مواعيد محددة'}</button>`;
+      } else if (cur === 's17') {
+        el.innerHTML = [
+          ['timeline', 'شكل 1: خط زمني'],
+          ['table', 'شكل 2: جدول وأرقام'],
+          ['cards', 'شكل 3: كروت سريعة'],
+        ].map(([k, l]) => `<button onclick="recDesign='${k}';expandedTimelineId=null;render()" class="px-2.5 py-1 rounded-lg font-bold whitespace-nowrap ${recDesign===k?'s-btn':'s-subtle s-soft'}">${l}</button>`).join('');
       } else {
         el.innerHTML = '';
       }
@@ -1566,8 +1574,34 @@
                 </button>
               </div>` : ''}
 
-            <!-- Calm Waiting Header + On-Demand History Toggle (NO 5-tab clutter!) -->
-            ${!recSearch ? `
+            <!-- Top Controls per Design (1: Calm Waiting + History | 2: Clickable KPI Stat Cards | 3: Clean Status Pills) -->
+            ${!recSearch ? (recDesign === 'table' ? `
+              <div class="grid grid-cols-3 gap-2">
+                ${[
+                  ['waiting', 'منتظر الدخول', counts.waiting, 'var(--brand)', 'var(--brand-soft)'],
+                  ['attended', 'حضر اليوم', counts.attended, 'var(--positive)', 'var(--positive-soft)'],
+                  ['noshow', 'لم يحضر', counts.noshow, 'var(--danger)', 'var(--danger-soft)'],
+                ].map(([k, l, cnt, col, bg]) => {
+                  const act = recFilter === k;
+                  return `<button type="button" onclick="recFilter='${k}';render()" class="p-3 rounded-2xl border text-right transition"
+                    style="${act ? 'background:' + bg + ';border-color:' + col + ';' : 'background:var(--bg-surface);border-color:var(--border-hair);'}">
+                    <div class="text-[11px] font-bold ${act ? '' : 's-soft'}" style="${act ? 'color:' + col + ';' : ''}">${l}</div>
+                    <div class="text-xl font-black tabular-nums mt-0.5" style="color:${act ? col : 'var(--ink)'};">${cnt}</div>
+                  </button>`;
+                }).join('')}
+              </div>
+              ${counts.cancelled > 0 ? `<div class="flex justify-end"><button onclick="recFilter=recFilter==='cancelled'?'waiting':'cancelled';render()" class="text-[11px] font-bold s-faint hover:s-ink">الملغية (${counts.cancelled})</button></div>` : ''}
+            ` : recDesign === 'cards' ? `
+              <div class="p-1 rounded-2xl grid grid-cols-3 gap-1" style="background:var(--bg-subtle);">
+                ${[['waiting','منتظر',counts.waiting],['attended','حضر',counts.attended],['noshow','لم يحضر',counts.noshow]].map(([k,l,cnt]) => {
+                  const act = recFilter === k;
+                  return `<button type="button" onclick="recFilter='${k}';render()" class="py-2 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition"
+                    style="${act ? 'background:var(--bg-surface);color:var(--brand);font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,0.06);' : 'color:var(--ink-soft);font-weight:600;'}">
+                    <span>${l}</span><span class="tabular-nums opacity-75">${cnt}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            ` : `
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-2 px-0.5">
                   ${recFilter === 'waiting' ? `
@@ -1594,7 +1628,7 @@
                       </button>`;
                     }).join('')}
                   </div>` : ''}
-              </div>` : ''}
+              </div>`) : ''}
 
             <!-- Queue List Container (Updated live without rebuilding search input) -->
             <div id="rec-list-box" class="space-y-2">${buildRecListHtml(filtered)}</div>
@@ -1740,6 +1774,60 @@
       const m = Math.floor(sec / 60), s = sec % 60;
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
+    function buildRecInlineExpansions(a) {
+      return `
+        ${attendingApptId === a.id ? `
+          <div class="p-3.5 rounded-2xl border space-y-2.5 mt-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-xs s-ink">هل عمل خدمة إضافية؟</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="finalizeAttendance(${a.id}, false)" class="h-8 px-4 rounded-full s-btn font-bold whitespace-nowrap">كشف بس ✓</button>
+                <button onclick="attendingAddService=!attendingAddService;render()" class="h-8 px-3.5 rounded-full border font-bold s-ink whitespace-nowrap" style="background:var(--bg-surface);border-color:var(--border-hair);">${attendingAddService ? 'إغلاق' : '+ عمل خدمة'}</button>
+              </div>
+            </div>
+            ${attendingAddService ? `
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <div class="flex-1 min-w-[200px]">${medvoSelect({ id: 'att-srv-' + a.id, value: attendingServiceVal, options: ATTEND_SERVICE_OPTS, onSelectFn: 'setAttendingService', title: 'اختار الخدمة المسعّرة' })}</div>
+                <button onclick="finalizeAttendance(${a.id}, true)" class="h-10 px-4 rounded-full s-btn font-bold whitespace-nowrap">تأكيد بالخدمة ✓</button>
+              </div>` : ''}
+          </div>` : ''}
+        ${cancellingApptId === a.id ? `
+          <div class="p-3.5 rounded-2xl border space-y-2.5 mt-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
+            <div class="flex items-center gap-2 font-bold text-xs s-ink">
+              <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
+              <span>إلغاء حجز «${a.name}»</span>
+            </div>
+            <input id="cncl-rsn-${a.id}" value="${cancelApptReason}" oninput="cancelApptReason=this.value" placeholder="اكتب سبب الإلغاء (إجباري)..." class="w-full h-10 px-3.5 rounded-xl s-input text-xs"/>
+            <div class="flex justify-end gap-2">
+              <button onclick="cancellingApptId=null;render()" class="h-8 px-3.5 rounded-full font-bold s-soft">تراجع</button>
+              <button onclick="confirmCancelAppt(${a.id})" class="h-8 px-4 rounded-full font-bold text-white" style="background:var(--danger);">تأكيد الإلغاء</button>
+            </div>
+          </div>` : ''}`;
+    }
+    function buildRecActionBtns(a, fullWidth = false) {
+      if (a.status === 'waiting') {
+        if (fullWidth) {
+          return `
+            <div class="flex items-center gap-1.5 pt-2">
+              <button onclick="attendingApptId=attendingApptId===${a.id}?null:${a.id};attendingAddService=false;cancellingApptId=null;render()" class="flex-1 h-10 rounded-xl s-btn font-bold whitespace-nowrap">تسجيل حضور ✓</button>
+              ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-10 px-3 rounded-xl s-subtle font-bold s-soft hover:s-ink whitespace-nowrap">لم يحضر</button>` : ''}
+            </div>`;
+        }
+        return `
+          <button onclick="attendingApptId=attendingApptId===${a.id}?null:${a.id};attendingAddService=false;cancellingApptId=null;render()" class="h-9 px-4 rounded-full s-btn font-bold whitespace-nowrap">حضر</button>
+          ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-9 px-3.5 rounded-full s-subtle font-bold s-soft hover:s-ink whitespace-nowrap">لم يحضر</button>` : ''}
+          <button onclick="cancellingApptId=cancellingApptId===${a.id}?null:${a.id};attendingApptId=null;cancelApptReason='';render()" class="w-9 h-9 rounded-full s-subtle font-bold s-soft hover:s-ink flex items-center justify-center" title="إلغاء الحجز">⋯</button>`;
+      }
+      if (a.status === 'noshow') {
+        return `
+          <button onclick="toast('اتصال بـ ${a.phone}')" class="h-9 px-3 rounded-full s-subtle font-bold s-ink">📞</button>
+          <button onclick="openRebookAppt(${a.id})" class="h-9 px-4 rounded-full s-btn font-bold whitespace-nowrap">إعادة حجز</button>`;
+      }
+      if (a.status === 'cancelled') {
+        return `<button onclick="setApptStatus(${a.id},'waiting','تمت استعادة الحجز ✓')" class="h-9 px-4 rounded-full s-subtle font-bold s-ink whitespace-nowrap">استعادة</button>`;
+      }
+      return `<span class="text-xs font-bold tabular-nums px-2.5 py-1 rounded-full" style="background:var(--positive-soft);color:var(--positive);">${a.price} ج.م ✓</span>`;
+    }
     function buildRecListHtml(filtered) {
       const sorted = [...filtered].sort((a, b) => (a.sortMin || 9999) - (b.sortMin || 9999));
       if (!sorted.length) {
@@ -1748,82 +1836,135 @@
         </div>`;
       }
       const isMob = vp === 'mobile';
-      return `<div class="s-card rounded-3xl overflow-hidden divide-y s-border">${sorted.map(a => {
-        const sm = statusMeta(a.status);
-        const isCorr = correctionTarget === a.id;
-        const showStatusPill = recFilter !== 'waiting';
+
+      // DESIGN 1: Next-Up Hero Focus Card + Calm Vertical Timeline
+      if (recDesign === 'timeline') {
+        const hero = recFilter === 'waiting' ? sorted[0] : null;
+        const rest = hero ? sorted.slice(1) : sorted;
         return `
-          <div class="p-3.5 sm:px-5 sm:py-4 space-y-3 transition hover:bg-black/[0.015] dark:hover:bg-white/[0.02]">
-            <div class="flex ${isMob ? 'flex-col gap-3' : 'items-center justify-between gap-4'}">
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <div class="w-[66px] py-2 rounded-2xl text-center shrink-0 tabular-nums" style="background:${a.status==='waiting'&&a.passed?'var(--warn-soft)':'var(--bg-app)'};color:${a.status==='waiting'&&a.passed?'var(--warn)':'var(--ink)'};">
-                  <div class="text-xs font-extrabold leading-tight">${a.time.replace(' (مباشر)','')}</div>
+          <div class="space-y-4">
+            ${hero ? `
+              <div class="s-card rounded-3xl p-5 space-y-4 border-2" style="border-color:var(--brand);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full" style="background:var(--brand-soft);color:var(--brand);">الميعاد القادم الآن · ${hero.time}</span>
+                  <button onclick="cancellingApptId=cancellingApptId===${hero.id}?null:${hero.id};attendingApptId=null;cancelApptReason='';render()" class="w-8 h-8 rounded-full s-subtle font-bold s-soft hover:s-ink flex items-center justify-center" title="إلغاء الحجز">⋯</button>
                 </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="font-extrabold text-[14.5px] s-ink truncate">${a.name}</span>
-                    ${showStatusPill ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0" style="background:${sm.bg};color:${sm.color};">${sm.label}</span>` : ''}
-                  </div>
-                  <div class="text-xs s-soft truncate mt-0.5">${a.service} · ${a.doctor}</div>
+                <div>
+                  <div class="text-lg font-extrabold s-ink">${hero.name}</div>
+                  <div class="text-xs s-soft mt-0.5">${hero.service} · ${hero.doctor}</div>
                 </div>
-              </div>
-              <div class="flex items-center ${isMob ? 'justify-end' : ''} gap-1.5 shrink-0">
-                ${a.status === 'waiting' && role !== 'owner' && role !== 'manager' ? `
-                  <button onclick="attendingApptId=attendingApptId===${a.id}?null:${a.id};attendingAddService=false;cancellingApptId=null;render()" class="h-9 px-4 rounded-full s-btn font-bold whitespace-nowrap">حضر</button>
-                  ${a.passed ? `<button onclick="markNoShowRec(${a.id})" class="h-9 px-3.5 rounded-full s-subtle font-bold s-soft hover:s-ink whitespace-nowrap">لم يحضر</button>` : ''}
-                  <button onclick="cancellingApptId=cancellingApptId===${a.id}?null:${a.id};attendingApptId=null;cancelApptReason='';render()" class="w-9 h-9 rounded-full s-subtle font-bold s-soft hover:s-ink flex items-center justify-center" title="إلغاء الحجز">⋯</button>
-                ` : a.status === 'noshow' ? `
-                  <button onclick="toast('اتصال بـ ${a.phone}')" class="h-9 px-3 rounded-full s-subtle font-bold s-ink">📞</button>
-                  ${role !== 'owner' && role !== 'manager' ? `<button onclick="openRebookAppt(${a.id})" class="h-9 px-4 rounded-full s-btn font-bold whitespace-nowrap">إعادة حجز</button>` : ''}
-                  ${ROLES[role].canCorrectAppt ? `<button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-full s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>` : ''}
-                ` : a.status === 'cancelled' && role !== 'owner' && role !== 'manager' ? `
-                  <button onclick="setApptStatus(${a.id},'waiting','تمت استعادة الحجز ✓')" class="h-9 px-4 rounded-full s-subtle font-bold s-ink whitespace-nowrap">استعادة</button>
-                ` : ROLES[role].canCorrectAppt ? `
-                  <button onclick="correctionTarget=${isCorr?'null':a.id};render()" class="h-9 px-3 rounded-full s-subtle font-bold s-soft whitespace-nowrap">تعديل الحالة</button>
-                ` : `<span class="text-[11px] s-faint font-bold px-2">${a.price} ج.م</span>`}
-              </div>
-            </div>
-            ${attendingApptId === a.id ? `
-              <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-bold text-xs s-ink">هل عمل خدمة إضافية؟</span>
-                  <div class="flex items-center gap-1.5">
-                    <button onclick="finalizeAttendance(${a.id}, false)" class="h-8 px-4 rounded-full s-btn font-bold whitespace-nowrap">كشف بس ✓</button>
-                    <button onclick="attendingAddService=!attendingAddService;render()" class="h-8 px-3.5 rounded-full border font-bold s-ink whitespace-nowrap" style="background:var(--bg-surface);border-color:var(--border-hair);">${attendingAddService ? 'إغلاق' : '+ عمل خدمة'}</button>
-                  </div>
-                </div>
-                ${attendingAddService ? `
-                  <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <div class="flex-1 min-w-[200px]">${medvoSelect({ id: 'att-srv-' + a.id, value: attendingServiceVal, options: ATTEND_SERVICE_OPTS, onSelectFn: 'setAttendingService', title: 'اختار الخدمة المسعّرة' })}</div>
-                    <button onclick="finalizeAttendance(${a.id}, true)" class="h-10 px-4 rounded-full s-btn font-bold whitespace-nowrap">تأكيد بالخدمة ✓</button>
-                  </div>` : ''}
+                ${buildRecActionBtns(hero, true)}
+                ${buildRecInlineExpansions(hero)}
               </div>` : ''}
-            ${cancellingApptId === a.id ? `
-              <div class="p-3.5 rounded-2xl border space-y-2.5" style="background:var(--bg-app);border-color:var(--border-hair);">
-                <div class="flex items-center gap-2 font-bold text-xs s-ink">
-                  <span class="w-2 h-2 rounded-full" style="background:var(--danger);"></span>
-                  <span>إلغاء حجز «${a.name}»</span>
-                </div>
-                <input id="cncl-rsn-${a.id}" value="${cancelApptReason}" oninput="cancelApptReason=this.value" placeholder="اكتب سبب الإلغاء (إجباري)..." class="w-full h-10 px-3.5 rounded-xl s-input text-xs"/>
-                <div class="flex justify-end gap-2">
-                  <button onclick="cancellingApptId=null;render()" class="h-8 px-3.5 rounded-full font-bold s-soft">تراجع</button>
-                  <button onclick="confirmCancelAppt(${a.id})" class="h-8 px-4 rounded-full font-bold text-white" style="background:var(--danger);">تأكيد الإلغاء</button>
-                </div>
-              </div>` : ''}
-            ${isCorr ? `
-              <div class="p-3.5 rounded-2xl border space-y-2" style="background:var(--bg-app);border-color:var(--border-hair);">
-                <input id="corr-rsn-${a.id}" placeholder="سبب تصحيح الحضور (إجباري ويُسجل باسمك)..." class="w-full h-9 px-3 rounded-xl s-input text-xs"/>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold s-soft">اختر الحالة الصحيحة:</span>
-                  <div class="flex gap-1.5">
-                    <button onclick="correctAppt(${a.id},'attended')" class="px-3 py-1 rounded-full font-bold" style="background:var(--positive-soft);color:var(--positive);">حضر</button>
-                    <button onclick="correctAppt(${a.id},'noshow')" class="px-3 py-1 rounded-full font-bold" style="background:var(--danger-soft);color:var(--danger);">لم يحضر</button>
-                    <button onclick="correctAppt(${a.id},'waiting')" class="px-3 py-1 rounded-full s-subtle font-bold s-ink">منتظر</button>
-                  </div>
+
+            ${rest.length ? `
+              <div class="space-y-1.5">
+                ${hero ? `<div class="text-[11px] font-bold s-faint px-1">المواعيد التالية</div>` : ''}
+                <div class="relative pr-5 space-y-2.5">
+                  <div class="absolute right-[7px] top-3 bottom-3 w-[2px] rounded-full" style="background:var(--border-hair);"></div>
+                  ${rest.map(a => {
+                    const exp = expandedTimelineId === a.id || attendingApptId === a.id || cancellingApptId === a.id || a.status !== 'waiting';
+                    return `
+                      <div class="relative">
+                        <span class="w-3.5 h-3.5 rounded-full border-2 absolute -right-[19px] top-4" style="background:var(--bg-surface);border-color:${a.passed && a.status==='waiting' ? 'var(--warn)' : 'var(--brand)'};"></span>
+                        <div class="s-card rounded-2xl p-3.5 transition">
+                          <button type="button" onclick="expandedTimelineId=expandedTimelineId===${a.id}?null:${a.id};render()" class="w-full flex items-center justify-between gap-3 text-right">
+                            <div class="min-w-0">
+                              <div class="font-bold text-sm s-ink truncate">${a.name}</div>
+                              <div class="text-[11px] s-soft truncate mt-0.5">${a.service} · ${a.doctor}</div>
+                            </div>
+                            <span class="text-xs font-extrabold tabular-nums px-2.5 py-1 rounded-xl shrink-0" style="background:var(--bg-app);color:${a.passed && a.status==='waiting' ? 'var(--warn)' : 'var(--ink)'};">${a.time}</span>
+                          </button>
+                          ${exp ? `
+                            <div class="pt-3 mt-3 border-t s-border flex flex-wrap items-center justify-end gap-1.5">
+                              ${buildRecActionBtns(a, false)}
+                            </div>
+                            ${buildRecInlineExpansions(a)}` : ''}
+                        </div>
+                      </div>`;
+                  }).join('')}
                 </div>
               </div>` : ''}
           </div>`;
-      }).join('')}</div>`;
+      }
+
+      // DESIGN 2: Clean Modern Schedule Table (Desktop) / Compact Rows (Mobile)
+      if (recDesign === 'table') {
+        if (!isMob) {
+          return `
+            <div class="s-card rounded-3xl overflow-hidden">
+              <table class="w-full text-right text-xs">
+                <thead style="background:var(--bg-app);">
+                  <tr class="s-faint border-b s-border">
+                    <th class="py-3 px-5 font-bold w-28">الميعاد</th>
+                    <th class="py-3 px-4 font-bold">المريض</th>
+                    <th class="py-3 px-4 font-bold">الزيارة والدكتور</th>
+                    <th class="py-3 px-5 font-bold text-left">الإجراء</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y s-border">
+                  ${sorted.map(a => `
+                    <tr class="hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition">
+                      <td class="py-3.5 px-5 font-extrabold tabular-nums" style="color:${a.passed && a.status==='waiting' ? 'var(--warn)' : 'var(--ink)'};">${a.time}</td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-extrabold text-sm s-ink">${a.name}</div>
+                        <div class="text-[11px] s-faint tabular-nums" dir="ltr">${a.phone}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-bold s-ink">${a.service}</div>
+                        <div class="text-[11px] s-soft">${a.doctor}</div>
+                      </td>
+                      <td class="py-3.5 px-5">
+                        <div class="flex items-center justify-end gap-1.5">${buildRecActionBtns(a, false)}</div>
+                      </td>
+                    </tr>
+                    ${attendingApptId === a.id || cancellingApptId === a.id ? `
+                      <tr><td colspan="4" class="px-5 pb-4">${buildRecInlineExpansions(a)}</td></tr>` : ''}
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`;
+        }
+        return `
+          <div class="s-card rounded-3xl overflow-hidden divide-y s-border">
+            ${sorted.map(a => `
+              <div class="p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-[11px] font-extrabold tabular-nums px-2 py-1 rounded-lg shrink-0" style="background:var(--bg-app);color:${a.passed && a.status==='waiting' ? 'var(--warn)' : 'var(--ink)'};">${a.time}</span>
+                    <div class="min-w-0">
+                      <div class="font-extrabold text-sm s-ink truncate">${a.name}</div>
+                      <div class="text-[11px] s-soft truncate">${a.doctor}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">${buildRecActionBtns(a, false)}</div>
+                </div>
+                ${buildRecInlineExpansions(a)}
+              </div>`).join('')}
+          </div>`;
+      }
+
+      // DESIGN 3: Quick Check-In Card Grid (iPad / Premium Clinic Kiosk)
+      return `
+        <div class="grid grid-cols-1 ${isMob ? '' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-3">
+          ${sorted.map(a => `
+            <div class="s-card rounded-3xl p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold tabular-nums px-2.5 py-1 rounded-xl" style="background:${a.passed && a.status==='waiting' ? 'var(--warn-soft)' : 'var(--bg-app)'};color:${a.passed && a.status==='waiting' ? 'var(--warn)' : 'var(--ink)'};">${a.time}</span>
+                  ${a.status === 'waiting' ? `<button onclick="cancellingApptId=cancellingApptId===${a.id}?null:${a.id};attendingApptId=null;cancelApptReason='';render()" class="w-8 h-8 rounded-full s-subtle font-bold s-soft hover:s-ink flex items-center justify-center" title="إلغاء الحجز">⋯</button>` : ''}
+                </div>
+                <div>
+                  <div class="text-[15px] font-extrabold s-ink">${a.name}</div>
+                  <div class="text-xs s-soft mt-0.5">${a.service} · ${a.doctor}</div>
+                </div>
+              </div>
+              <div>
+                ${buildRecActionBtns(a, a.status === 'waiting')}
+                ${buildRecInlineExpansions(a)}
+              </div>
+            </div>`).join('')}
+        </div>`;
     }
     function renderRecListOnly() {
       const el = document.getElementById('rec-list-box');
