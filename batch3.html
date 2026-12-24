@@ -472,6 +472,16 @@
           <div class="w-20 h-4 rounded-full bg-black/85"></div>
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
+      const rm = getRoleMeta();
+      if (!rm.canSeeMgmt) {
+        const homeLbl = role === 'reception' ? 'حجوزات اليوم' : 'شغلي';
+        botBar.innerHTML = `
+          <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-2 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
+            <a href="./batch2.html" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 s-soft">${ICONS.grid}<span>${homeLbl}</span></a>
+            <button onclick="go('s28')" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 ${cur==='s28'||cur==='s30'?'font-bold':'s-soft'}" style="${cur==='s28'||cur==='s30'?'background:var(--brand-soft);color:var(--brand);':''}">${ICONS.users}<span>المرضى</span></button>
+          </div>`;
+        return;
+      }
       const tabs = [
         ['s24', 'grid', 'النهارده'],
         ['s28', 'users', 'المرضى'],
@@ -491,8 +501,8 @@
       const root = document.getElementById('overlay-root');
       let html = '';
 
-      // S25: Slide-Over Case Drawer
-      if (drawerCaseId) {
+      // S25: Slide-Over Case Drawer (STRICTLY for Owner / Manager only!)
+      if (drawerCaseId && getRoleMeta().canSeeMgmt) {
         const c = todayCases.find(x => x.id === drawerCaseId);
         if (c) {
           html += `
@@ -584,6 +594,18 @@
       root.innerHTML = html;
     }
 
+    function openCmdCase(caseId, name) {
+      cmdOpen = false;
+      if (getRoleMeta().canSeeMgmt) {
+        drawerCaseId = caseId;
+        go('s24');
+      } else {
+        const matchPat = patients.find(p => p.name.includes(name.split(' ')[0])) || patients[0];
+        selectedPatId = matchPat.id;
+        drawerCaseId = null;
+        go('s30');
+      }
+    }
     function buildCmdHtml(patHits, caseHits) {
       return `
         <div>
@@ -597,7 +619,7 @@
         <div>
           <div class="text-[10px] font-bold s-faint px-2 pb-1">حالات النهارده (${caseHits.length})</div>
           ${caseHits.slice(0,3).map(c => `
-            <button onclick="drawerCaseId='${c.id}';cmdOpen=false;go('s24')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 text-right">
+            <button onclick="openCmdCase('${c.id}','${c.name}')" class="w-full px-3 py-2 rounded-xl flex items-center justify-between hover:bg-black/5 dark:hover:bg-white/5 text-right">
               <span class="font-bold s-ink">${c.name} · <span class="font-normal s-soft">${c.service}</span></span>
               <span class="text-[10px] px-2 py-0.5 rounded-full" style="background:${c.urgent?'var(--danger-soft)':'var(--brand-soft)'};color:${c.urgent?'var(--danger)':'var(--brand)'};">${c.stage}</span>
             </button>`).join('')}
@@ -913,7 +935,7 @@
           <div class="max-w-3xl mx-auto space-y-4 text-xs">
             <div class="flex items-center justify-between">
               <button onclick="go('s28')" class="font-bold s-soft hover:s-ink">→ دليل المرضى</button>
-              <a href="./batch2.html" class="h-9 px-3.5 rounded-xl s-btn font-bold flex items-center">حجز ميعاد جديد</a>
+              ${!rm.canSeeMgmt ? `<a href="./batch2.html" class="h-9 px-3.5 rounded-xl s-btn font-bold flex items-center">حجز ميعاد جديد</a>` : ''}
             </div>
 
             <div class="s-card rounded-3xl p-5 space-y-4">

@@ -142,6 +142,8 @@
     // S54-S55 Campaigns & Wallet Hold (6 EGP per marketing message per PRD, unified 1,250 EGP balance with Batch 5)
     let campWallet = 1250;
     let sheetStep = 1; // 1: Upload, 2: AI Column Mapping, 3: Review & Duplicates
+    let rejectingReceiptId = null;
+    let rejectReceiptReason = '';
     let showNewCamp = false;
     let campAud = 'غائبين آخر ٣٠ يوم (85 مريض)';
     const AUD_OPTS = [
@@ -337,6 +339,7 @@
       box.className = isMob ? 'flex-1 overflow-y-auto p-3.5 fade' : 'w-full max-w-[1320px] mx-auto fade';
 
       const isOwner = role === 'owner';
+      const isSuper = role === 'super_admin';
       const isMgmtOrSuper = role === 'owner' || role === 'manager' || role === 'super_admin';
       if (!isMgmtOrSuper) {
         const ctaLabel = role === 'reception' ? 'الذهاب لحجوزات النهارده ←' : 'الذهاب لشغلي ←';
@@ -347,6 +350,19 @@
               <h2 class="text-base font-bold s-ink">الحملات والتسويق للإدارة فقط</h2>
               <p class="s-soft">إدارة حملات واتساب ورفع شيتات المرضى متاحة لصاحب المركز ومدير المركز فقط.</p>
               <a href="./batch2.html" class="inline-flex h-10 px-5 rounded-xl s-btn font-bold items-center">${ctaLabel}</a>
+            </div>
+          </div>`;
+        renderOverlays();
+        return;
+      }
+      if (['s58','s60','s61'].includes(cur) && !isSuper) {
+        box.innerHTML = `
+          <div class="max-w-md mx-auto min-h-[520px] flex flex-col justify-center">
+            <div class="s-card rounded-3xl p-8 text-center space-y-3 text-xs">
+              <div class="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-xl font-black" style="background:var(--warn-soft);color:var(--warn);">🔒</div>
+              <h2 class="text-base font-bold s-ink">لوحة عمليات ميدفو لفريق ميدفو فقط</h2>
+              <p class="s-soft">إدارة المنشآت ومراجعة إيصالات الدفع وصحة النظام مخصصة لفريق عمليات ميدفو فقط.</p>
+              <a href="./batch3.html" class="inline-flex h-10 px-5 rounded-xl s-btn font-bold items-center">الذهاب للشغل النهارده ←</a>
             </div>
           </div>`;
         renderOverlays();
@@ -529,16 +545,27 @@
             <h1 class="${isMob?'text-base':'text-xl'} font-bold s-ink">مراجعة إيصالات الدفع اليدوي</h1>
             <div class="space-y-2.5">
               ${receipts.map(rc => `
-                <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div class="flex items-center gap-2"><span class="font-bold text-sm s-ink">${rc.clinic}</span><span class="font-black tabular-nums" style="color:var(--brand);">${rc.amount}</span></div>
-                    <div class="s-faint mt-0.5">${rc.method} · مرجع <span dir="ltr" class="font-mono">${rc.ref}</span> · ${rc.time}</div>
+                <div class="s-card rounded-2xl p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2"><span class="font-bold text-sm s-ink">${rc.clinic}</span><span class="font-black tabular-nums" style="color:var(--brand);">${rc.amount}</span></div>
+                      <div class="s-faint mt-0.5">${rc.method} · مرجع <span dir="ltr" class="font-mono">${rc.ref}</span> · ${rc.time}</div>
+                    </div>
+                    ${rc.status==='pending' ? `
+                      <div class="flex gap-1.5">
+                        <button onclick="actReceipt(${rc.id},'approved')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">اعتماد وشحن ✓</button>
+                        <button onclick="rejectingReceiptId=rejectingReceiptId===${rc.id}?null:${rc.id};rejectReceiptReason='';render()" class="h-9 px-3 rounded-xl font-bold whitespace-nowrap" style="background:var(--danger-soft);color:var(--danger);">رفض</button>
+                      </div>` : `<span class="px-3 py-1 rounded-full font-bold" style="background:${rc.status==='approved'?'var(--positive-soft)':'var(--danger-soft)'};color:${rc.status==='approved'?'var(--positive)':'var(--danger)'};">${rc.status==='approved'?'تم الاعتماد ✓':'مرفوض' + (rc.rejectReason?' ('+rc.rejectReason+')':'')}</span>`}
                   </div>
-                  ${rc.status==='pending' ? `
-                    <div class="flex gap-1.5">
-                      <button onclick="actReceipt(${rc.id},'approved')" class="h-9 px-3.5 rounded-xl s-btn font-bold whitespace-nowrap">اعتماد وشحن ✓</button>
-                      <button onclick="actReceipt(${rc.id},'rejected')" class="h-9 px-3 rounded-xl font-bold whitespace-nowrap" style="background:var(--danger-soft);color:var(--danger);">رفض</button>
-                    </div>` : `<span class="px-3 py-1 rounded-full font-bold" style="background:${rc.status==='approved'?'var(--positive-soft)':'var(--danger-soft)'};color:${rc.status==='approved'?'var(--positive)':'var(--danger)'};">${rc.status==='approved'?'تم الاعتماد ✓':'مرفوض'}</span>`}
+                  ${rejectingReceiptId === rc.id ? `
+                    <div class="p-3 rounded-xl border space-y-2" style="background:var(--danger-soft);border-color:var(--danger);">
+                      <div class="font-bold" style="color:var(--danger);">تأكيد رفض الإيصال (السبب إجباري):</div>
+                      <input id="rej-rc-${rc.id}" value="${rejectReceiptReason}" oninput="rejectReceiptReason=this.value" placeholder="مثلاً: صورة الإيصال غير واضحة أو المبلغ غير مطابق" class="w-full h-9 px-3 rounded-xl s-input text-xs"/>
+                      <div class="flex justify-end gap-2">
+                        <button onclick="rejectingReceiptId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                        <button onclick="confirmRejectReceipt(${rc.id})" class="h-8 px-4 rounded-lg font-bold text-white" style="background:var(--danger);">تأكيد الرفض</button>
+                      </div>
+                    </div>` : ''}
                 </div>`).join('')}
             </div>
           </div>`;
@@ -619,6 +646,15 @@
       impersonateClinic = null; render();
     }
     function actReceipt(id, st) { const r = receipts.find(x => x.id === id); if (r) r.status = st; render(); toast(st==='approved'?'تم اعتماد الإيصال وشحن المحفظة ✓':'تم رفض الإيصال'); }
+    function confirmRejectReceipt(id) {
+      const rsn = document.getElementById('rej-rc-' + id)?.value?.trim() || rejectReceiptReason.trim();
+      if (!rsn) { toast('اكتب سبب رفض الإيصال أولاً (إجباري)'); return; }
+      const r = receipts.find(x => x.id === id);
+      if (r) { r.status = 'rejected'; r.rejectReason = rsn; }
+      rejectingReceiptId = null;
+      rejectReceiptReason = '';
+      render(); toast('تم رفض الإيصال بتسجيل السبب ✓');
+    }
 
     function syncPreviewTheme() {
       const appShell = document.getElementById('app-shell');
@@ -629,8 +665,6 @@
     }
     function go(id) {
       cur = id; openMenuId = null;
-      if (['s58','s60','s61'].includes(id)) role = 'super_admin';
-      else if (role === 'super_admin') role = 'owner';
       render();
     }
     function setVP(m) {

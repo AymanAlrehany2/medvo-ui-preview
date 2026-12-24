@@ -267,11 +267,16 @@
       },
     ];
     const ROLE_PRESETS = {
-      'مدير المركز':        ['override_lock','correct_att','mgr_note','patients_view','patients_merge','patients_export','reports','services_edit','team_manage'],
+      'مدير المركز':        ['override_lock','correct_att','mgr_note','patients_view','patients_merge','patients_export','reports','services_edit','ai_channels','team_manage'],
       'كول سنتر':           ['queue','patients_view'],
       'ريسيبشن':            ['reception','patients_view'],
       'كول سنتر + ريسيبشن': ['queue','reception','patients_view'],
     };
+    let editingBranchId = null;
+    let confirmStopBranchId = null;
+    let editingSrvId = null;
+    let confirmDelSrvId = null;
+    let confirmDisconnectWa = false;
     let teamTab = 'members'; // members | matrix
     let team = [
       { id: 1, name: 'أ. كريم طارق', role: 'مدير المركز', scope: 'كل الفروع', phone: '01001122399', openCases: 0, active: true, perms: [...ROLE_PRESETS['مدير المركز']] },
@@ -425,7 +430,7 @@
             <div class="w-8 h-8 rounded-xl s-grad text-white font-black text-xs flex items-center justify-center shrink-0">ن</div>
             <div class="min-w-0">
               <div class="text-xs font-bold s-ink truncate">${f.name}</div>
-              <div class="text-[10.5px] s-faint truncate">${role==='owner'?'كل الفروع':'فرع المعادي'}</div>
+              <div class="text-[10.5px] s-faint truncate">${role==='owner'||role==='manager'?'كل الفروع':'فرع المعادي'}</div>
             </div>
           </div>
 
@@ -483,6 +488,16 @@
           <div class="w-20 h-4 rounded-full bg-black/85"></div>
           <div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div>
         </div>`;
+      const canMgmt = role === 'owner' || role === 'manager';
+      if (!canMgmt) {
+        const homeLbl = role === 'reception' ? 'حجوزات اليوم' : 'شغلي';
+        botBar.innerHTML = `
+          <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-2 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
+            <a href="./batch2.html" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 s-soft">${ICONS.grid}<span>${homeLbl}</span></a>
+            <a href="./batch3.html" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 s-soft">${ICONS.users}<span>المرضى</span></a>
+          </div>`;
+        return;
+      }
       const tabs = [['s32','building','الفروع'],['s34','list','الخدمات'],['s37','spark','AI'],['s39','link','القنوات'],['s40','users','الفريق']];
       botBar.innerHTML = `
         <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-5 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
@@ -508,10 +523,13 @@
                   <div><div class="text-base font-bold s-ink">${m.name}</div><div class="s-faint tabular-nums" dir="ltr">${m.phone}</div></div>
                   <button onclick="staffDrawerId=null;render()" class="w-8 h-8 rounded-xl s-subtle font-bold s-soft">✕</button>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div><label class="font-bold block mb-1">القالب (الدور)</label>${medvoSelect({ id: 'ed-role', value: m.role, options: INV_ROLE_OPTS, onSelectFn: 'updateStaffRole', title: 'اختار الدور' })}</div>
-                  <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'ed-scope', value: m.scope, options: SCOPE_OPTS, onSelectFn: 'updateStaffScope', title: 'نطاق الفروع' })}</div>
-                </div>
+                ${role === 'manager' && m.role === 'مدير المركز' ? `
+                  <div class="p-3 rounded-2xl s-subtle text-[11px] s-soft">تغيير دور المدير أو إيقاف حسابه متاح لصاحب المركز فقط.</div>
+                ` : `
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div><label class="font-bold block mb-1">القالب (الدور)</label>${medvoSelect({ id: 'ed-role', value: m.role, options: INV_ROLE_OPTS, onSelectFn: 'updateStaffRole', title: 'اختار الدور' })}</div>
+                    <div><label class="font-bold block mb-1">نطاق الفروع</label>${medvoSelect({ id: 'ed-scope', value: m.scope, options: SCOPE_OPTS, onSelectFn: 'updateStaffScope', title: 'نطاق الفروع' })}</div>
+                  </div>`}
 
                 <!-- Granular Permissions Toggles (Hidden under متقدم by default) -->
                 <div class="space-y-3 pt-1">
@@ -543,17 +561,22 @@
                 </div>
                 <div class="pt-2 border-t s-border space-y-2">
                   <button onclick="toast('تم إرسال رابط تعيين كلمة مرور جديدة ✓')" class="w-full h-10 rounded-xl s-subtle font-bold s-ink">إعادة تعيين كلمة المرور</button>
-                  <button onclick="triggerDeactivate(${m.id})" class="w-full h-10 rounded-xl font-bold" style="background:var(--danger-soft);color:var(--danger);">${m.active?'إيقاف الحساب':'إعادة تفعيل الحساب'}</button>
+                  ${role === 'manager' && m.role === 'مدير المركز' ? '' : `<button onclick="triggerDeactivate(${m.id})" class="w-full h-10 rounded-xl font-bold" style="background:var(--danger-soft);color:var(--danger);">${m.active?'إيقاف الحساب':'إعادة تفعيل الحساب'}</button>`}
                 </div>
               </div>
             </div>`;
         }
       }
 
-      // S42: Safe Deactivation Handover Modal (409 Guard)
+      // S42: Safe Deactivation Handover Modal (409 Guard — Never lists the staff member being deactivated!)
       if (handoverStaffId) {
         const m = team.find(x => x.id === handoverStaffId);
         if (m) {
+          const validTargets = [
+            ...team.filter(x => x.id !== m.id && x.active).map(x => ({ value: x.name, label: x.name + ' (' + x.openCases + ' حالات مفتوحة)' })),
+            { value: 'توزيع تلقائي', label: 'توزيع تلقائي بالتساوي على الفريق' },
+          ];
+          if (!validTargets.some(t => t.value === handoverTarget)) handoverTarget = validTargets[0].value;
           html += `
             <div class="fixed inset-0 z-[96] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.52);" onclick="handoverStaffId=null;render()">
               <div class="w-full max-w-md s-card rounded-3xl p-5 space-y-4 text-xs" onclick="event.stopPropagation()">
@@ -563,7 +586,7 @@
                 </div>
                 <div>
                   <label class="font-bold block mb-1">نقل الحالات المفتوحة إلى:</label>
-                  ${medvoSelect({ id: 'ho-target', value: handoverTarget, options: HANDOVER_OPTS, onSelectFn: 'setHandoverTarget', title: 'اختار المستلم' })}
+                  ${medvoSelect({ id: 'ho-target', value: handoverTarget, options: validTargets, onSelectFn: 'setHandoverTarget', title: 'اختار المستلم' })}
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                   <button onclick="handoverStaffId=null;render()" class="h-10 px-4 rounded-xl s-subtle font-bold s-soft">إلغاء</button>
@@ -666,17 +689,45 @@
 
             <div class="space-y-2.5">
               ${branches.map(b => `
-                <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 ${b.active?'':'opacity-65'}">
-                  <div class="space-y-0.5">
-                    <div class="flex items-center gap-2">
-                      <span class="font-bold text-sm s-ink">${b.name}</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${b.active?'var(--positive-soft)':'var(--warn-soft)'};color:${b.active?'var(--positive)':'var(--warn)'};">${b.active?'شغال':'متوقف مؤقتاً'}</span>
-                      <span class="text-[10px] px-2 py-0.5 rounded-full s-subtle s-soft">${b.mode}</span>
+                <div class="s-card rounded-2xl p-4 space-y-3 ${b.active?'':'opacity-75'}">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="space-y-0.5">
+                      <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm s-ink">${b.name}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:${b.active?'var(--positive-soft)':'var(--warn-soft)'};color:${b.active?'var(--positive)':'var(--warn)'};">${b.active?'شغال':'متوقف مؤقتاً'}</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full s-subtle s-soft">${b.mode}</span>
+                      </div>
+                      <div class="s-soft">${b.address}</div>
+                      <div class="s-faint">${b.hours} · ${b.staffCount} موظفين</div>
                     </div>
-                    <div class="s-soft">${b.address}</div>
-                    <div class="s-faint">${b.hours} · ${b.staffCount} موظفين</div>
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="editingBranchId=editingBranchId===${b.id}?null:${b.id};confirmStopBranchId=null;render()" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink whitespace-nowrap">تعديل</button>
+                      ${b.active
+                        ? `<button onclick="confirmStopBranchId=confirmStopBranchId===${b.id}?null:${b.id};editingBranchId=null;render()" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap s-subtle" style="color:var(--danger);">إيقاف مؤقت</button>`
+                        : `<button onclick="toggleBranchActive(${b.id})" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap s-btn">تشغيل الفرع</button>`}
+                    </div>
                   </div>
-                  <button onclick="toggleBranchActive(${b.id})" class="h-9 px-3.5 rounded-xl font-bold whitespace-nowrap ${b.active?'s-subtle s-ink':'s-btn'}">${b.active?'إيقاف مؤقت':'تشغيل الفرع'}</button>
+                  ${editingBranchId === b.id ? `
+                    <div class="pt-3 border-t s-border space-y-2.5">
+                      <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-2'} gap-2">
+                        <div><label class="font-bold block mb-1">اسم الفرع</label><input id="eb-name-${b.id}" value="${b.name}" class="w-full h-9 px-3 rounded-xl s-input"/></div>
+                        <div><label class="font-bold block mb-1">نظام الحجز</label><input id="eb-mode-${b.id}" value="${b.mode}" class="w-full h-9 px-3 rounded-xl s-input"/></div>
+                        <div><label class="font-bold block mb-1">العنوان</label><input id="eb-addr-${b.id}" value="${b.address}" class="w-full h-9 px-3 rounded-xl s-input"/></div>
+                        <div><label class="font-bold block mb-1">أيام وساعات العمل</label><input id="eb-hrs-${b.id}" value="${b.hours}" class="w-full h-9 px-3 rounded-xl s-input"/></div>
+                      </div>
+                      <div class="flex justify-end gap-2">
+                        <button onclick="editingBranchId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                        <button onclick="saveBranchEdit(${b.id})" class="h-8 px-4 rounded-lg s-btn font-bold">حفظ التعديلات ✓</button>
+                      </div>
+                    </div>` : ''}
+                  ${confirmStopBranchId === b.id ? `
+                    <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:var(--danger-soft);border-color:var(--danger);">
+                      <span class="font-bold" style="color:var(--danger);">هل أنت متأكد من إيقاف «${b.name}» مؤقتاً؟</span>
+                      <div class="flex gap-2">
+                        <button onclick="confirmStopBranchId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                        <button onclick="confirmStopBranchId=null;toggleBranchActive(${b.id})" class="h-8 px-4 rounded-lg font-bold text-white" style="background:var(--danger);">تأكيد الإيقاف</button>
+                      </div>
+                    </div>` : ''}
                 </div>`).join('')}
             </div>
           </div>`;
@@ -708,19 +759,41 @@
 
             <div class="s-card rounded-2xl divide-y s-border">
               ${srvList.map(s => `
-                <div class="p-4 flex items-center justify-between gap-3">
-                  <div>
-                    <div class="font-bold text-sm s-ink flex flex-wrap items-center gap-1.5">
-                      <span>${s.name}</span>
-                      ${f.hasDept ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${s.dept}</span>` : ''}
-                      <span class="text-[10px] px-2 py-0.5 rounded-full s-subtle s-soft">${s.type}</span>
+                <div class="p-4 space-y-2.5">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-sm s-ink flex flex-wrap items-center gap-1.5">
+                        <span>${s.name}</span>
+                        ${f.hasDept ? `<span class="text-[10px] px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">${s.dept}</span>` : ''}
+                      </div>
+                      ${f.hasDoctor && s.doctor ? `<div class="s-faint mt-0.5">${s.doctor}</div>` : ''}
                     </div>
-                    ${f.hasDoctor && s.doctor ? `<div class="s-faint mt-0.5">${s.doctor}</div>` : ''}
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-bold tabular-nums s-ink">${s.price.toLocaleString('en-US')} ج.م</span>
+                      <button onclick="editingSrvId=editingSrvId===${s.id}?null:${s.id};confirmDelSrvId=null;render()" class="h-8 px-2.5 rounded-lg s-subtle font-bold s-ink">تعديل</button>
+                      <button onclick="confirmDelSrvId=confirmDelSrvId===${s.id}?null:${s.id};editingSrvId=null;render()" class="w-8 h-8 rounded-lg s-subtle s-faint hover:text-red-500">✕</button>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2.5 shrink-0">
-                    <span class="font-bold tabular-nums s-ink">${s.price.toLocaleString('en-US')} ج.م</span>
-                    <button onclick="srvList=srvList.filter(x=>x.id!==${s.id});render()" class="w-7 h-7 rounded-lg s-subtle s-faint hover:text-red-500">✕</button>
-                  </div>
+                  ${editingSrvId === s.id ? `
+                    <div class="pt-2.5 border-t s-border space-y-2">
+                      <div class="grid grid-cols-1 ${isMob?'':'sm:grid-cols-3'} gap-2">
+                        <input id="es-name-${s.id}" value="${s.name}" placeholder="اسم الخدمة" class="h-9 px-3 rounded-xl s-input"/>
+                        <input id="es-price-${s.id}" type="number" value="${s.price}" placeholder="السعر" class="h-9 px-3 rounded-xl s-input tabular-nums"/>
+                        ${f.hasDoctor ? `<input id="es-doc-${s.id}" value="${s.doctor||''}" placeholder="الدكتور" class="h-9 px-3 rounded-xl s-input"/>` : ''}
+                      </div>
+                      <div class="flex justify-end gap-2">
+                        <button onclick="editingSrvId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                        <button onclick="saveSrvEdit(${s.id})" class="h-8 px-4 rounded-lg s-btn font-bold">حفظ ✓</button>
+                      </div>
+                    </div>` : ''}
+                  ${confirmDelSrvId === s.id ? `
+                    <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:var(--danger-soft);border-color:var(--danger);">
+                      <span class="font-bold" style="color:var(--danger);">تأكيد حذف «${s.name}» نهائياً؟</span>
+                      <div class="flex gap-2">
+                        <button onclick="confirmDelSrvId=null;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                        <button onclick="srvList=srvList.filter(x=>x.id!==${s.id});confirmDelSrvId=null;render();toast('تم حذف الخدمة ✓')" class="h-8 px-4 rounded-lg font-bold text-white" style="background:var(--danger);">تأكيد الحذف</button>
+                      </div>
+                    </div>` : ''}
                 </div>`).join('')}
             </div>
           </div>`;
@@ -810,8 +883,16 @@
               ${waConnected ? `
                 <div class="p-3.5 rounded-2xl s-subtle flex flex-wrap items-center justify-between gap-2">
                   <span class="font-bold s-ink tabular-nums" dir="ltr">+20 100 555 8899 · ${f.name}</span>
-                  <button onclick="waConnected=false;render();toast('تم فصل رقم واتساب')" class="font-bold" style="color:var(--danger);">فصل الرقم</button>
-                </div>` : `
+                  <button onclick="confirmDisconnectWa=!confirmDisconnectWa;render()" class="font-bold" style="color:var(--danger);">فصل الرقم</button>
+                </div>
+                ${confirmDisconnectWa ? `
+                  <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:var(--danger-soft);border-color:var(--danger);">
+                    <span class="font-bold" style="color:var(--danger);">تأكيد فصل رقم واتساب الرسمي؟ سيتوقف الرد التلقائي فوراً.</span>
+                    <div class="flex gap-2">
+                      <button onclick="confirmDisconnectWa=false;render()" class="h-8 px-3 rounded-lg s-subtle font-bold s-soft">إلغاء</button>
+                      <button onclick="waConnected=false;confirmDisconnectWa=false;render();toast('تم فصل رقم واتساب')" class="h-8 px-4 rounded-lg font-bold text-white" style="background:var(--danger);">تأكيد الفصل</button>
+                    </div>
+                  </div>` : ''}` : `
                 <div class="flex flex-wrap gap-2">
                   <button onclick="waConnected=true;render();toast('تم ربط واتساب بنجاح ✓')" class="h-10 px-5 rounded-xl s-btn font-bold">ربط واتساب عبر <span dir="ltr">Meta</span></button>
                   <button onclick="toast('تم نسخ رابط الربط لفريق التسويق (/connect/whatsapp) ✓')" class="h-10 px-4 rounded-xl s-subtle font-bold s-ink">🔗 نسخ رابط الربط لفريق التسويق</button>
@@ -951,6 +1032,26 @@
       const b = branches.find(x => x.id === id);
       if (b) b.active = !b.active;
       render(); toast(b.active ? 'تم تشغيل الفرع ✓' : 'تم إيقاف الفرع مؤقتاً');
+    }
+    function saveBranchEdit(id) {
+      const b = branches.find(x => x.id === id);
+      if (!b) return;
+      b.name = document.getElementById('eb-name-' + id)?.value?.trim() || b.name;
+      b.mode = document.getElementById('eb-mode-' + id)?.value?.trim() || b.mode;
+      b.address = document.getElementById('eb-addr-' + id)?.value?.trim() || b.address;
+      b.hours = document.getElementById('eb-hrs-' + id)?.value?.trim() || b.hours;
+      editingBranchId = null;
+      render(); toast('تم حفظ تعديلات الفرع ✓');
+    }
+    function saveSrvEdit(id) {
+      const s = srvList.find(x => x.id === id);
+      if (!s) return;
+      s.name = document.getElementById('es-name-' + id)?.value?.trim() || s.name;
+      s.price = Number(document.getElementById('es-price-' + id)?.value || s.price);
+      const docEl = document.getElementById('es-doc-' + id);
+      if (docEl) s.doctor = docEl.value.trim();
+      editingSrvId = null;
+      render(); toast('تم حفظ تعديلات الخدمة ✓');
     }
     function setNewSrvDept(v) { newSrvDept = v; }
     function saveSrv() {

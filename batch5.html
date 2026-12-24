@@ -299,6 +299,15 @@
       const botBar = document.getElementById('mob-bottom-bar');
       if (vp !== 'mobile') { topBar.innerHTML = ''; botBar.innerHTML = ''; return; }
       topBar.innerHTML = `<div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold s-ink shrink-0" dir="ltr" style="background:var(--bg-app);"><span class="tabular-nums">9:41</span><div class="w-20 h-4 rounded-full bg-black/85"></div><div class="flex items-center gap-1.5 text-[10px]"><span>5G</span><span>100%</span></div></div>`;
+      if (!ROLES[role].canReports) {
+        const homeLbl = role === 'reception' ? 'حجوزات اليوم' : 'شغلي';
+        botBar.innerHTML = `
+          <div class="px-1.5 pt-1.5 pb-2 border-t s-border grid grid-cols-2 gap-1 text-[10px] shrink-0" style="background:var(--bg-surface);">
+            <a href="./batch2.html" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 s-soft">${ICONS.chart}<span>${homeLbl}</span></a>
+            <a href="./batch3.html" class="py-1.5 rounded-xl flex flex-col items-center justify-center gap-1 s-soft">${ICONS.star}<span>المرضى</span></a>
+          </div>`;
+        return;
+      }
       const tabs = ROLES[role].canBilling
         ? [['s45','chart','التقارير'],['s47','star','التقييمات'],['s49','wallet','المحفظة'],['s50','card','الباقة']]
         : [['s45','chart','التقارير'],['s47','star','التقييمات'],['s48','spark','مساعد AI']];
