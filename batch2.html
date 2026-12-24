@@ -889,7 +889,8 @@
               <button type="button" onclick="branchMenuOpen=true;render()" class="h-7 px-2.5 rounded-full border text-[10.5px] font-bold flex items-center gap-1 whitespace-nowrap shrink-0 transition" style="background:var(--bg-surface);border-color:var(--border-hair);color:var(--brand);">
                 <span>${activeBranchShort}</span>
                 <svg class="w-3 h-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
-              </button>` : ''}
+              </button>` : isMob && (role === 'agent' || role === 'reception' || role === 'hybrid') ? `
+              <span class="text-[11px] font-semibold s-faint whitespace-nowrap shrink-0">· المعادي</span>` : ''}
           </div>
           <div class="flex items-center gap-2 shrink-0">
             ${isMob ? `<button onclick="openQuickSearch()" class="w-9 h-9 rounded-full s-subtle flex items-center justify-center s-ink hover:opacity-80 transition" title="بحث سريع">${ICONS.search}</button>` : ''}
