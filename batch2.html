@@ -281,25 +281,27 @@
 
     // S09–S10 Queue Data
     let queueIdx = 0;
+    let workSubTab = 'new'; // 'new' (جديد) | 'followup' (متابعة)
     let queueCases = [
       {
-        id: 'L-1042', name: 'محمود عبد الرحمن', phone: '01028451920', landline: false,
+        id: 'L-1042', name: 'محمود عبد الرحمن', phone: '01028451920', landline: false, isFollowup: false,
         source: 'فورم فيسبوك', campaign: 'حملة العظام', waitMin: 14, urgent: true,
-        stage: 'بانتظار الرد', branch: 'فرع المعادي', service: 'كشف عظام',
+        stage: 'جديد', branch: 'فرع المعادي', service: 'كشف عظام',
         aiSummary: 'يسأل عن سعر كشف د. طارق ومواعيد النهارده مساءً.',
         managerNote: '',
         lockOwner: null, lockMin: 10,
       },
       {
-        id: 'L-1043', name: 'ندى حسين محمود', phone: '01149023118', landline: false,
+        id: 'L-1043', name: 'ندى حسين محمود', phone: '01149023118', landline: false, isFollowup: true,
         source: 'واتساب', campaign: 'استفسار مباشر', waitMin: 6, urgent: false,
-        stage: 'متابعة', branch: 'فرع المعادي', service: 'جلسة جلدية',
+        stage: 'متابعة اليوم', branch: 'فرع المعادي', service: 'جلسة جلدية',
         aiSummary: 'عايزة تحجز جلسة ديرما بن الأسبوع ده وسألت عن الدفع إنستاباي.',
+        followupNote: 'طلبت نكلمها النهارده بعد ما تتأكد من مواعيد شغلها.',
         managerNote: '',
         lockOwner: null, lockMin: 10,
       },
       {
-        id: 'L-1044', name: 'أحمد سمير عبد الله', phone: '0225194420', landline: true,
+        id: 'L-1044', name: 'أحمد سمير عبد الله', phone: '0225194420', landline: true, isFollowup: false,
         source: 'مكالمة واردة', campaign: 'رقم أرضي', waitMin: 3, urgent: false,
         stage: 'جديد', branch: 'فرع مدينة نصر', service: 'كشف باطنة',
         aiSummary: 'اتصل من رقم أرضي يسأل عن مواعيد الباطنة بكرة.',
@@ -731,14 +733,14 @@
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
       const rCfg = ROLES[role];
       const ccOps = [
-        { id: 's09', icon: 'zap', label: 'جديد', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
+        { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
         { id: 's15', icon: 'check', label: 'تأكيد حجز', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
         { id: 's16', icon: 'clock', label: 'عدم حضور', badge: noShowList.length, urgent: noShowList.length > 0 },
       ].filter(x => rCfg.nav.includes(x.id));
       const recOps = [
         { id: 's17', icon: 'cal', label: 'حجز اليوم', badge: waitingCnt, urgent: false },
-        { id: 's22', icon: 'clock', label: 'عدم تسجيل حضور', badge: missedList.length, urgent: missedList.length > 0 },
-        { id: 's23', icon: 'home', label: 'الكشف أونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
+        { id: 's22', icon: 'clock', label: 'مواعيد أمس', badge: missedList.length, urgent: missedList.length > 0 },
+        { id: 's23', icon: 'home', label: 'أونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
       ].filter(x => rCfg.nav.includes(x.id));
       const renderNavBtn = (n) => {
         const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
@@ -862,26 +864,28 @@
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
       const onlineCnt = onlineOrders.filter(o => o.status !== 'done').length;
       const renderSegmented = (items) => `
-        <div class="p-1 rounded-2xl grid gap-1 mb-4" style="background:var(--bg-subtle);grid-template-columns:repeat(${items.length},minmax(0,1fr));">
+        <div class="p-1 rounded-2xl grid gap-1 mb-3.5" style="background:var(--bg-subtle);grid-template-columns:repeat(${items.length},minmax(0,1fr));">
           ${items.map(([id, lbl, cnt, isUrgent]) => {
             const act = cur === id;
-            return `<button type="button" onclick="go('${id}')" class="py-2 px-1.5 rounded-xl text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition-all"
-              style="${act ? 'background:var(--bg-surface);color:var(--brand);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.06);' : 'color:var(--ink-soft);font-weight:600;'}">
-              ${isUrgent && !act ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:var(--danger);"></span>` : ''}
-              <span class="truncate">${lbl}</span>
-              ${cnt > 0 ? `<span class="text-[10px] tabular-nums opacity-70">${cnt}</span>` : ''}
+            const badgeHtml = cnt > 0
+              ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center shrink-0 ${isUrgent && !act ? 'animate-pulse' : ''}" style="${isUrgent ? 'background:var(--danger);color:#fff;' : act ? 'background:var(--brand);color:#fff;' : 'background:var(--ink);color:var(--bg-surface);opacity:0.85;'}">${cnt}</span>`
+              : '';
+            return `<button type="button" onclick="go('${id}')" class="py-2 px-1 rounded-xl text-[11px] flex items-center justify-center gap-1 whitespace-nowrap transition-all"
+              style="${act ? 'background:var(--bg-surface);color:var(--brand);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.06);' : 'color:var(--ink-soft);font-weight:700;'}">
+              <span>${lbl}</span>
+              ${badgeHtml}
             </button>`;
           }).join('')}
         </div>`;
       const ccPillsBar = (isMob && isCCScreen && role !== 'reception') ? renderSegmented([
-        ['s09', 'جديد', queueCases.length, false],
+        ['s09', 'شغلي', queueCases.length, queueCases.some(c => c.urgent)],
         ['s15', 'تأكيد حجز', pendingConfirmCnt, false],
         ['s16', 'عدم حضور', noShowList.length, noShowList.length > 0],
       ]) : '';
       const recPillsBar = (isMob && isRecScreen && role !== 'agent') ? renderSegmented([
-        ['s17', 'حجز اليوم', waitingCnt, false],
-        ['s22', 'عدم تسجيل حضور', missedList.length, missedList.length > 0],
-        ['s23', 'الكشف أونلاين', onlineCnt, false],
+        ['s17', 'اليوم', waitingCnt, false],
+        ['s22', 'مواعيد أمس', missedList.length, missedList.length > 0],
+        ['s23', 'أونلاين', onlineCnt, false],
       ]) : '';
       const activeBranchShort = recBranch === 'الكل' ? 'كل الفروع' : recBranch.replace('فرع ', '');
       return `
@@ -944,11 +948,11 @@
           <div class="p-1 rounded-full border grid grid-cols-2 gap-1 text-xs shadow-lg" style="background:var(--bg-surface);border-color:var(--border-hair);">
             <button onclick="go('s09')" class="h-10 rounded-full flex items-center justify-center gap-1.5 font-bold transition-all"
               style="${inCC ? 'background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.22);' : 'color:var(--ink-soft);'}">
-              ${ICONS.zap}<span>كول سنتر</span><span class="text-[10.5px] tabular-nums opacity-75">${ccTotal}</span>
+              ${ICONS.zap}<span>كول سنتر</span>${ccTotal > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center ${!inCC && (noShowList.length > 0 || queueCases.some(c=>c.urgent)) ? 'animate-pulse' : ''}" style="${inCC ? 'background:rgba(255,255,255,0.25);color:#fff;' : 'background:var(--danger);color:#fff;'}">${ccTotal}</span>` : ''}
             </button>
             <button onclick="go('s17')" class="h-10 rounded-full flex items-center justify-center gap-1.5 font-bold transition-all"
               style="${inRec ? 'background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(17,59,39,0.22);' : 'color:var(--ink-soft);'}">
-              ${ICONS.cal}<span>استقبال</span><span class="text-[10.5px] tabular-nums opacity-75">${recTotal}</span>
+              ${ICONS.cal}<span>استقبال</span>${recTotal > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center ${!inRec && missedList.length > 0 ? 'animate-pulse' : ''}" style="${inRec ? 'background:rgba(255,255,255,0.25);color:#fff;' : 'background:var(--danger);color:#fff;'}">${recTotal}</span>` : ''}
             </button>
           </div>
         </div>`;
@@ -983,46 +987,55 @@
       }
 
       if (cur === 's09') {
-        const remaining = queueCases.length;
-        const activeCase = workMode === 'landline'
-          ? queueCases[2]
-          : (queueCases[queueIdx] || queueCases[0]);
-
-        const topAlerts = `
-          ${workMode === 'offline' ? `
-            <div class="p-3 rounded-2xl text-xs font-bold flex items-center justify-between gap-2" style="background:var(--warn-soft);color:var(--warn);">
-              <span>انقطع الاتصال بالإنترنت · جاري إعادة المحاولة</span>
-              <button onclick="workMode='normal';render();toast('عاد الاتصال ✓')" class="px-2.5 py-1 rounded-lg bg-white/80 text-[#111D17] whitespace-nowrap">إعادة المحاولة</button>
-            </div>` : ''}
-          ${workMode === 'conflict' ? `
-            <div class="p-3 rounded-2xl text-xs font-bold flex items-center justify-between gap-2" style="background:var(--danger-soft);color:var(--danger);">
-              <span>تم حجز هذه الحالة للتو بواسطة زميلك (سارة)</span>
-              <button onclick="workMode='normal';nextQueueCase()" class="px-2.5 py-1 rounded-lg s-btn whitespace-nowrap">الحالة التالية ←</button>
-            </div>` : ''}
-        `;
-
+        const newCases = queueCases.filter(c => !c.isFollowup);
+        const fuCases = queueCases.filter(c => c.isFollowup);
+        const subList = workSubTab === 'followup' ? fuCases : newCases;
+        const remaining = subList.length;
+        const subToggleBar = `
+          <div class="grid grid-cols-2 gap-1.5 mb-3">
+            <button type="button" onclick="workSubTab='new';queueIdx=0;render()" class="h-10 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition"
+              style="${workSubTab==='new' ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
+              <span>جديد</span>
+              ${newCases.length > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center" style="${workSubTab==='new' ? 'background:var(--brand);color:#fff;' : 'background:var(--danger);color:#fff;'}">${newCases.length}</span>` : ''}
+            </button>
+            <button type="button" onclick="workSubTab='followup';queueIdx=0;render()" class="h-10 px-3 rounded-2xl border text-xs font-bold flex items-center justify-center gap-2 transition"
+              style="${workSubTab==='followup' ? 'background:var(--brand-soft);border-color:var(--brand);color:var(--brand);' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
+              <span>متابعة</span>
+              ${fuCases.length > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums inline-flex items-center justify-center" style="${workSubTab==='followup' ? 'background:var(--brand);color:#fff;' : 'background:var(--warn);color:#fff;'}">${fuCases.length}</span>` : ''}
+            </button>
+          </div>`;
         if (workMode === 'empty' || remaining === 0) {
           box.innerHTML = `
-            ${appHeader('متابعة العملاء', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--positive-soft);color:var(--positive);">0 حالات متبقية</span>`)}
-            <div class="max-w-md mx-auto min-h-[520px] flex flex-col justify-center">
+            ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--positive-soft);color:var(--positive);">0 حالات</span>`)}
+            ${subToggleBar}
+            <div class="max-w-md mx-auto min-h-[420px] flex flex-col justify-center">
               <div class="s-card rounded-3xl p-8 text-center space-y-3">
                 <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-2xl font-black" style="background:var(--positive-soft);color:var(--positive);">✓</div>
-                <h2 class="text-lg font-bold s-ink">خلصت كل حالاتك دلوقتي</h2>
-                <p class="text-xs s-soft">أول ما توصل رسالة أو فورم جديد هيظهر هنا فوراً.</p>
+                <h2 class="text-lg font-bold s-ink">${workSubTab === 'followup' ? 'خلصت كل متابعات اليوم' : 'خلصت كل الحالات الجديدة'}</h2>
+                <p class="text-xs s-soft">أول ما توصل حالة جديدة هتظهر هنا فوراً.</p>
                 <div class="pt-2 flex justify-center gap-2">
-                  <button onclick="go('s15')" class="h-10 px-4 rounded-xl s-btn text-xs font-bold">مراجعة تأكيد مواعيد اليوم</button>
-                  ${role !== 'agent' ? `<button onclick="go('s17')" class="h-10 px-4 rounded-xl s-subtle text-xs font-bold s-ink">حجوزات النهارده</button>` : ''}
+                  <button onclick="go('s15')" class="h-10 px-4 rounded-xl s-btn text-xs font-bold">مراجعة تأكيد الحجز</button>
                 </div>
               </div>
             </div>`;
           return;
         }
 
+        const activeCase = subList[queueIdx % subList.length] || subList[0];
+        const topAlerts = `
+          ${workMode === 'offline' ? `
+            <div class="p-3 rounded-2xl text-xs font-bold flex items-center justify-between gap-2" style="background:var(--warn-soft);color:var(--warn);">
+              <span>انقطع الاتصال بالإنترنت · جاري إعادة المحاولة</span>
+              <button onclick="workMode='normal';render();toast('عاد الاتصال ✓')" class="px-2.5 py-1 rounded-lg bg-white/80 text-[#111D17] whitespace-nowrap">إعادة المحاولة</button>
+            </div>` : ''}
+        `;
+
         const isLocked = workMode === 'locked';
         const isOversight = role === 'owner' || role === 'manager';
         const s09WrapClass = isMob ? 'space-y-3' : (layoutProp === 'full' ? 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-start' : 'max-w-4xl mx-auto space-y-3');
         box.innerHTML = `
-          ${appHeader('متابعة العملاء', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${remaining}</span>`)}
+          ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${remaining}</span>`)}
+          ${subToggleBar}
           ${topAlerts ? `<div class="${isMob || layoutProp==='full' ? 'mb-3' : 'max-w-4xl mx-auto mb-3'}">${topAlerts}</div>` : ''}
           <div class="${s09WrapClass}">
             <!-- Pure 1-Case Sequential Focus Card -->
@@ -1066,6 +1079,11 @@
                 </div>
                 <div class="s-ink leading-relaxed">${activeCase.aiSummary}</div>
               </div>
+              ${activeCase.isFollowup && activeCase.followupNote ? `
+                <div class="p-3 rounded-2xl border text-xs space-y-0.5" style="background:var(--warn-soft);border-color:var(--warn);">
+                  <div class="text-[10.5px] font-extrabold" style="color:var(--warn);">سبب المتابعة السابقة</div>
+                  <div class="font-bold s-ink">${activeCase.followupNote}</div>
+                </div>` : ''}
 
               <!-- Clean Action Flow: Oversight ONLY for Owner/Manager (NO booking button!) | 5 PRD Outcomes for Staff -->
               ${isOversight ? `
