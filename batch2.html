@@ -249,7 +249,7 @@
       manager:   { label: 'مدير المركز',       name: 'أ. كريم طارق',   initial: 'ك', title: 'مدير المركز · فرع المعادي',    canOverrideLock: true,  canEditNote: true,  canCorrectAppt: true,  canSeeBilling: false, canSeeMgmt: true,  nav: ['s09','s15','s16','s17','s22','s23'] },
       agent:     { label: 'كول سنتر',          name: 'سارة أحمد',      initial: 'س', title: 'كول سنتر · فرع المعادي',       canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16'] },
       reception: { label: 'ريسيبشن',           name: 'مريم عادل',      initial: 'م', title: 'ريسيبشن · فرع المعادي',        canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s17','s22','s23'] },
-      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16','s17'] },
+      hybrid:    { label: 'كول سنتر + ريسيبشن', name: 'ندى محسن',      initial: 'ن', title: 'كول سنتر + ريسيبشن · المعادي', canOverrideLock: false, canEditNote: false, canCorrectAppt: false, canSeeBilling: false, canSeeMgmt: false, nav: ['s09','s15','s16','s17','s22','s23'] },
     };
     const ROLE_OPTS = Object.entries(ROLES).map(([k, v]) => ({ value: k, label: 'الدور: ' + v.label }));
     function setRole(r) {
@@ -718,15 +718,29 @@
       sb.classList.remove('hidden');
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
       const rCfg = ROLES[role];
-      const allOps = [
-        { id: 's09', icon: 'zap', label: 'متابعة العملاء', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
-        { id: 's15', icon: 'check', label: 'تأكيد المواعيد', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
-        { id: 's16', icon: 'clock', label: 'عدم الحضور', badge: noShowList.length, urgent: noShowList.length > 0 },
-        { id: 's17', icon: 'cal', label: 'الاستقبال (حجوزات اليوم)', badge: waitingCnt, urgent: false },
-        { id: 's22', icon: 'clock', label: 'الحضور المنسي', badge: missedList.length, urgent: missedList.length > 0 },
-        { id: 's23', icon: 'home', label: 'الاستشارات الأونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
-      ];
-      const navOps = allOps.filter(x => rCfg.nav.includes(x.id));
+      const ccOps = [
+        { id: 's09', icon: 'zap', label: 'جديد', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
+        { id: 's15', icon: 'check', label: 'تأكيد حجز', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's16', icon: 'clock', label: 'عدم حضور', badge: noShowList.length, urgent: noShowList.length > 0 },
+      ].filter(x => rCfg.nav.includes(x.id));
+      const recOps = [
+        { id: 's17', icon: 'cal', label: 'حجز اليوم', badge: waitingCnt, urgent: false },
+        { id: 's22', icon: 'clock', label: 'عدم تسجيل حضور', badge: missedList.length, urgent: missedList.length > 0 },
+        { id: 's23', icon: 'home', label: 'الكشف أونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
+      ].filter(x => rCfg.nav.includes(x.id));
+      const renderNavBtn = (n) => {
+        const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
+        return `
+          <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition text-right hover:bg-black/5 dark:hover:bg-white/5"
+            style="${active ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
+            ${active ? `<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>` : ''}
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="${active?'':'opacity-75'}">${ICONS[n.icon]}</span>
+              <span class="truncate">${n.label}</span>
+            </span>
+            ${n.badge > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums shrink-0" style="background:${n.urgent?'var(--danger-soft)':'var(--bg-subtle)'};color:${n.urgent?'var(--danger)':'var(--ink-soft)'};">${n.badge}</span>` : ''}
+          </button>`;
+      };
       const navMgmt = [
         { icon: 'chart', label: 'الشغل النهارده', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
         { icon: 'users', label: 'المرضى', soon: 'دفعة 3', show: rCfg.canSeeMgmt },
@@ -762,11 +776,11 @@
             <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded-md s-subtle s-faint">⌘K</kbd>
           </button>
 
-          <!-- Primary CTA (Only Reception needs Walk-in CTA in sidebar; Hybrid has it inside Reception tab) -->
-          ${role==='reception' ? `
+          <!-- Primary CTA (Reception & Hybrid) -->
+          ${role==='reception' || role==='hybrid' ? `
             <div class="text-[11.5px]">
               <button onclick="go('s19')" class="w-full h-9 px-2.5 rounded-xl s-btn font-bold whitespace-nowrap">+ حجز مباشر</button>
-            </div>` : role==='agent' || role==='hybrid' ? '' : `
+            </div>` : role==='agent' ? '' : `
             <div class="space-y-1">
               <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الإدارة والمتابعة</div>
               <nav class="space-y-0.5 text-[12.5px]">
@@ -776,25 +790,19 @@
               </nav>
             </div>`}
 
-          <!-- Operations Group (Primary for Staff, Secondary Oversight for Owner/Manager) -->
-          <div class="space-y-1 ${role==='owner'||role==='manager'?'pt-2 border-t s-border':''}">
-            <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">${role==='owner'||role==='manager'?'إشراف سريع':'شغلك اليومي'}</div>
-            <nav class="space-y-0.5 text-[12.5px]">
-              ${navOps.map(n => {
-                const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
-                return `
-                  <button onclick="go('${n.id}')" class="relative w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 transition text-right hover:bg-black/5 dark:hover:bg-white/5"
-                    style="${active ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);'}">
-                    ${active ? `<span class="w-1 h-4 rounded-full absolute right-0 top-1/2 -translate-y-1/2" style="background:var(--brand);"></span>` : ''}
-                    <span class="flex items-center gap-2.5 min-w-0">
-                      <span class="${active?'':'opacity-75'}">${ICONS[n.icon]}</span>
-                      <span class="truncate">${n.label}</span>
-                    </span>
-                    ${n.badge > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md tabular-nums shrink-0" style="background:${n.urgent?'var(--danger-soft)':'var(--bg-subtle)'};color:${n.urgent?'var(--danger)':'var(--ink-soft)'};">${n.badge}</span>` : ''}
-                  </button>`;
-              }).join('')}
-            </nav>
-          </div>
+          <!-- Call Center Group -->
+          ${ccOps.length ? `
+            <div class="space-y-1 ${role==='owner'||role==='manager'?'pt-2 border-t s-border':''}">
+              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الكول سنتر</div>
+              <nav class="space-y-0.5 text-[12.5px]">${ccOps.map(renderNavBtn).join('')}</nav>
+            </div>` : ''}
+
+          <!-- Reception Group -->
+          ${recOps.length ? `
+            <div class="space-y-1 ${ccOps.length || role==='owner' || role==='manager' ? 'pt-2 border-t s-border' : ''}">
+              <div class="text-[10px] font-bold s-faint px-2.5 pb-0.5">الاستقبال</div>
+              <nav class="space-y-0.5 text-[12.5px]">${recOps.map(renderNavBtn).join('')}</nav>
+            </div>` : ''}
         </div>
 
         <!-- Bottom Staff Dock (Role-Aware) -->
@@ -816,9 +824,10 @@
     function appHeader(title, rightHtml = '') {
       const isMob = vp === 'mobile';
       const isCCScreen = ['s09', 's15', 's16'].includes(cur);
-      const isRecScreen = ['s17', 's22'].includes(cur);
+      const isRecScreen = ['s17', 's22', 's23'].includes(cur);
       const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
+      const onlineCnt = onlineOrders.filter(o => o.status !== 'done').length;
       const ccPillsBar = (isMob && isCCScreen && role !== 'reception') ? `
         <div class="flex items-center gap-1.5 mb-3.5 overflow-x-auto no-scrollbar">
           ${[
@@ -835,13 +844,14 @@
           }).join('')}
         </div>` : '';
       const recPillsBar = (isMob && isRecScreen && role !== 'agent') ? `
-        <div class="flex items-center gap-1.5 mb-3.5">
+        <div class="flex items-center gap-1.5 mb-3.5 overflow-x-auto no-scrollbar">
           ${[
             ['s17', 'حجز اليوم', waitingCnt, false],
             ['s22', 'عدم تسجيل حضور', missedList.length, missedList.length > 0],
+            ['s23', 'الكشف أونلاين', onlineCnt, false],
           ].map(([id, lbl, cnt, isRed]) => {
             const act = cur === id;
-            return `<button type="button" onclick="go('${id}')" class="flex-1 py-2 px-2.5 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap border transition"
+            return `<button type="button" onclick="go('${id}')" class="shrink-0 py-2 px-3 rounded-full text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap border transition"
               style="${act ? 'background:var(--brand);border-color:var(--brand);color:#fff;' : 'background:var(--bg-surface);border-color:var(--border-hair);color:var(--ink-soft);'}">
               <span>${lbl}</span>
               <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums" style="${act ? 'background:rgba(255,255,255,0.22);color:#fff;' : isRed ? 'background:var(--danger-soft);color:var(--danger);' : 'background:var(--bg-subtle);color:var(--ink);'}">${cnt}</span>
@@ -1488,18 +1498,8 @@
         };
 
         box.innerHTML = `
-          ${appHeader('الاستقبال · حجوزات اليوم', role==='owner'||role==='manager' ? '' : `<button onclick="go('s19')" class="h-9 px-3.5 rounded-xl s-btn text-xs font-bold whitespace-nowrap">+ حجز مباشر</button>`)}
+          ${appHeader('حجز اليوم', role==='owner'||role==='manager' ? '' : `<button onclick="go('s19')" class="h-9 px-3.5 rounded-xl s-btn text-xs font-bold whitespace-nowrap">+ حجز مباشر</button>`)}
           <div class="space-y-3 text-xs">
-            <!-- Missed Attendance Top Alert Banner (Disappears automatically when 0) -->
-            ${missedList.length > 0 ? `
-              <button type="button" onclick="go('s22')" class="w-full p-3 rounded-2xl border flex items-center justify-between gap-2 text-right transition hover:opacity-95" style="background:var(--warn-soft);border-color:var(--warn);">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background:var(--warn);"></span>
-                  <span class="font-bold truncate" style="color:var(--warn);">${missedList.length} مواعيد من أمس بدون تسجيل حضور</span>
-                </div>
-                <span class="text-[11px] font-extrabold whitespace-nowrap shrink-0" style="color:var(--warn);">مراجعة الآن ←</span>
-              </button>` : ''}
-
             <!-- 10-Minute Undo Bar (Tracks LAST action clearly!) -->
             ${undoBanner ? `
               <div class="p-3 rounded-2xl flex items-center justify-between gap-2 text-white" style="background:var(--brand);">
