@@ -1423,8 +1423,8 @@ function renderShowcase(){
 function renderDesktopSidebar(){
   const cNew = visibleCases('new').length;
   const cFup = visibleCases('followup').length;
-  const cCf = visibleConfirms().filter(x=>x.status==='pending').length;
-  const cNs = visibleNoShows().length;
+  const cCf = state.confirms.filter(x=>matchBranch(x)&&x.status==='pending').length;
+  const cNs = state.noshows.filter(matchBranch).length;
   const cWait = visibleAppts().filter(a=>a.status==='wait').length;
   const cPend = state.yesterday.filter(y=>matchBranch(y)&&y.status==='pending').length;
   const cEx = state.online.filter(o=>matchBranch(o)&&o.status==='wait').length;
