@@ -216,10 +216,31 @@
       background: var(--bg-surface) !important;
       border-color: var(--border-hair) !important;
       box-shadow: var(--shadow-sm) !important;
+      border-radius: 18px;
     }
     .s-btn {
       background: var(--brand) !important;
       border-radius: 14px;
+      font-weight: 700 !important;
+    }
+    .s-btn-soft {
+      background: var(--brand-soft) !important;
+      color: var(--brand) !important;
+      border-radius: 14px;
+      font-weight: 700 !important;
+    }
+    .mv-badge-red {
+      background: var(--danger) !important;
+      color: #fff !important;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .mobile-frame {
       width: 390px !important;
@@ -1053,19 +1074,25 @@
       const shell = document.getElementById('phone-shell');
       const box = document.getElementById('canvas');
       const isMob = vp === 'mobile';
+      const curTh = document.documentElement.getAttribute('data-theme') || 'light';
+      const rMap = { both: 'hybrid', agent: 'cc', reception: 'rc', owner: 'owner', manager: 'owner' };
+      const mRole = rMap[role] || 'hybrid';
       if (isMob) {
         document.getElementById('mob-status-bar').innerHTML = '';
         document.getElementById('mob-bottom-bar').innerHTML = '';
         shell.className = 'mobile-frame relative flex flex-col';
         box.className = 'w-full h-full';
-        const curTh = document.documentElement.getAttribute('data-theme') || 'light';
-        const rMap = { both: 'hybrid', agent: 'cc', reception: 'rc', owner: 'owner', manager: 'owner' };
-        const mRole = rMap[role] || 'hybrid';
-        box.innerHTML = `<iframe src="./mobile-hub.html?embed=1&v=1798188006967&theme=${curTh}&role=${mRole}" style="width:100%;height:100%;border:0;display:block;" title="MEDVO Mobile Bento Hub"></iframe>`;
+        box.innerHTML = `<iframe src="./mobile-hub.html?embed=1&v=1798188772243&theme=${curTh}&role=${mRole}" style="width:100%;height:100%;border:0;display:block;" title="MEDVO Mobile Bento Hub"></iframe>`;
         return;
       }
-      shell.className = 'relative';
-      box.className = 'w-full max-w-[1320px] mx-auto fade';
+      const sbEl = document.getElementById('medvo-sidebar');
+      if (sbEl) sbEl.classList.add('hidden');
+      const sMap = { s09: workSubTab==='followup'?'followup':'new', s11: 'new', s15: 'confirm', s16: 'noshow', s17: 'today', s19: 'today', s22: 'pending', s23: 'extra' };
+      const dScr = sMap[cur] || 'new';
+      shell.className = 'relative w-full';
+      box.className = 'w-full fade';
+      box.innerHTML = `<iframe src="./mobile-hub.html?desktop=1&v=1798188772243&theme=${curTh}&role=${mRole}&screen=${dScr}" style="width:100%;height:calc(100vh - 102px);border:0;display:block;" title="MEDVO Desktop Workspace"></iframe>`;
+      return;
 
       // ============================================================
       // S09-S10: شغلي (Sequential Agent Focus Queue)

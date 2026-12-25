@@ -84,6 +84,44 @@ body.embed{padding:0!important;gap:0!important;background:transparent!important;
 body.embed .showcase{display:none!important}
 body.embed .phone{box-shadow:none!important}
 
+/* ===== UNIFIED DESKTOP MODE (?desktop=1) ===== */
+body.desktop-mode{padding:0!important;gap:0!important;background:var(--bg)!important;min-height:100vh!important;display:block!important;overflow:hidden}
+body.desktop-mode .mbar,body.desktop-mode .showcase,body.desktop-mode .status,body.desktop-mode .glass-dock,body.desktop-mode .homeind,body.desktop-mode .fab{display:none!important}
+.desk-shell{display:flex;width:100%;height:100vh;background:var(--bg);color:var(--ink)}
+.desk-sb{width:248px;flex:none;background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:16px 14px;overflow-y:auto;gap:12px}
+.desk-sb::-webkit-scrollbar{width:0}
+.ds-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px}
+.ds-brand{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--g800)}
+.dark .ds-brand{color:var(--g600)}
+.ds-search{width:100%;height:36px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);padding:0 11px;display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:12.5px;font-weight:500;text-align:right;transition:border-color .15s}
+.ds-search:hover{border-color:var(--g800);color:var(--ink2)}
+.ds-sec{font-size:11px;font-weight:700;color:var(--ink3);padding:6px 8px 3px}
+.ds-nav{display:flex;flex-direction:column;gap:3px}
+.ds-item{width:100%;height:38px;padding:0 10px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:500;color:var(--ink2);transition:background .14s}
+.ds-item:hover{background:var(--surface2)}
+.ds-item.on{background:var(--g50);color:var(--g800);font-weight:700}
+.dark .ds-item.on{color:var(--g600)}
+.ds-item .l{display:flex;align-items:center;gap:9px;min-width:0}
+.ds-bd{min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ds-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ds-cfg{display:flex;gap:4px;flex-wrap:wrap}
+.ds-chip{flex:1;height:28px;padding:0 7px;border-radius:9px;border:1px solid var(--line);background:var(--surface2);font-size:11px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.ds-chip.on{border-color:var(--g800);background:var(--g50);color:var(--g800);font-weight:700}
+.dark .ds-chip.on{color:var(--g600)}
+.desk-main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;position:relative;overflow:hidden}
+body.desktop-mode .hdr{padding:16px 28px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
+body.desktop-mode .hdr h1{font-size:19px}
+body.desktop-mode .scroll{padding:20px 28px 40px!important;max-width:1040px;width:100%;margin:0 auto}
+body.desktop-mode .scrim{position:fixed;inset:0;background:rgba(10,22,16,.4);backdrop-filter:blur(4px);z-index:90}
+body.desktop-mode .sheet{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:440px;max-width:calc(100vw - 32px);max-height:86vh;border-radius:22px;padding:18px 20px 20px;z-index:95;animation:fadeIn .15s ease}
+body.desktop-mode .sheet .grab{display:none}
+body.desktop-mode .toast{position:fixed;left:24px;right:auto;top:18px;width:340px;z-index:110}
+@media (min-width: 960px){
+  body.desktop-mode .scroll.cards-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+  body.desktop-mode .scroll.cards-2col > :not(.pcard){grid-column:1 / -1}
+  body.desktop-mode .scroll.cards-2col .pcard{margin-bottom:0}
+}
+
 /* iOS Status Bar */
 .status{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;font-weight:700;font-size:14px;direction:ltr}
 .status .island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:30px;background:#000;border-radius:18px}
@@ -867,7 +905,7 @@ function renderWorkList(seg){
   const curList = visibleCases(seg);
   const title = seg==='new' ? 'جديد' : 'متابعة';
   return `${subTopBar(title, `${curList.length} حالات`)}
-  <div class="scroll">
+  <div class="scroll cards-2col">
     ${curList.length ? curList.map(c=>{
       const isOpen = !!state.expandedIds[c.id];
       const called = !!state.calledIds[c.id];
@@ -929,7 +967,7 @@ function renderCcConfirm(){
   };
   const isFcfs = state.schedMode==='fcfs';
   return `${subTopBar('التأكيدات', `${isFcfs?'حجوزات اليوم · أسبقية الحضور':'مواعيد اليوم'} (${pending.length} متبقي)`)}
-  <div class="scroll">
+  <div class="scroll cards-2col">
     ${pending.length ? `<div class="grp">${isFcfs?'حجوزات اليوم':'مواعيد اليوم'} (${pending.length}) <span class="ln"></span></div>` : ''}
     ${pending.map(x=>`
     <div class="pcard ${state.highlightId===x.id?'hl-card':''}" data-cid="${x.id}">
@@ -972,7 +1010,7 @@ function renderCcConfirm(){
 function renderCcNoShow(){
   const list = state.noshows.filter(matchBranch);
   return `${subTopBar('عدم حضور', `${list.length} حالات للمتابعة`, state.role==='hybrid')}
-  <div class="scroll">
+  <div class="scroll cards-2col">
     ${list.length ? list.map(x=>`
     <div class="pcard ${state.highlightId===x.id?'hl-card':''}" data-cid="${x.id}">
       <div class="pcard-top">
@@ -1100,7 +1138,7 @@ function renderReception(){
   }
 
   return `${subTopBar('الحضور', `${waiting.length} منتظر${isFcfs?' · أسبقية الحضور':' الآن'}`)}
-  <div class="scroll with-fab">${bodyHtml}</div>
+  <div class="scroll with-fab cards-2col">${bodyHtml}</div>
   <button class="fab" data-act="open-walkin">${ic('plus','s')} حجز مباشر</button>
   ${renderTabs()}<div class="homeind"></div>`;
 }
@@ -1382,6 +1420,73 @@ function renderShowcase(){
     <a href="./batch2.html" class="sc-pill" style="text-decoration:none;height:38px">🖥️ العودة للويب (الدفعات 1–6)</a>`;
 }
 
+function renderDesktopSidebar(){
+  const cNew = visibleCases('new').length;
+  const cFup = visibleCases('followup').length;
+  const cCf = visibleConfirms().filter(x=>x.status==='pending').length;
+  const cNs = visibleNoShows().length;
+  const cWait = visibleAppts().filter(a=>a.status==='wait').length;
+  const cPend = state.yesterday.filter(y=>matchBranch(y)&&y.status==='pending').length;
+  const cEx = state.online.filter(o=>matchBranch(o)&&o.status==='wait').length;
+  const extraOn = hasExtraRcTab();
+  const item = (id, icon, lbl, badge=0)=>`
+    <button class="ds-item ${state.screen===id?'on':''}" data-act="go-screen" data-v="${id}">
+      <span class="l">${ic(icon,'s')}<span>${lbl}</span></span>
+      ${badge>0?`<span class="ds-bd">${badge}</span>`:''}
+    </button>`;
+  let navHtml = '';
+  if(state.role==='owner'){
+    navHtml = `<div class="ds-sec">الإدارة</div><div class="ds-nav">
+      ${item('ow_today','home','ملخص اليوم',0)}
+      ${item('ow_team','users','أداء الفريق',0)}
+      ${item('ow_reports','chart','التقارير',0)}
+      ${item('ow_more','grid','الإعدادات',0)}
+    </div>`;
+  } else {
+    if(state.role==='hybrid'){
+      navHtml += `<div class="ds-nav">${item('home','home','الرئيسية',0)}</div>`;
+    }
+    if(state.role==='hybrid' || state.role==='cc'){
+      navHtml += `<div class="ds-sec">الكول سنتر</div><div class="ds-nav">
+        ${item('new','sparkle','جديد',cNew)}
+        ${item('followup','clock','متابعة',cFup)}
+        ${item('confirm','calcheck','التأكيدات',cCf)}
+        ${item('noshow','userx','عدم حضور',cNs)}
+      </div>`;
+    }
+    if(state.role==='hybrid' || state.role==='rc'){
+      navHtml += `<div class="ds-sec">الاستقبال</div><div class="ds-nav">
+        ${item('today','cal','الحضور',cWait)}
+        ${item('pending','history','حجز معلق',cPend)}
+        ${extraOn ? item('extra',extraRcIcon(),extraRcLabel(),cEx) : ''}
+      </div>`;
+    }
+  }
+  const brCtrl = state.branchMode==='multi'
+    ? `<button class="ds-chip on" style="flex:none;padding:0 9px" data-act="open-branch">${activeBranch()} ⌄</button>`
+    : `<span class="ds-chip" style="flex:none;padding:0 9px">المعادي</span>`;
+  return `<aside class="desk-sb">
+    <div class="ds-head">
+      <div class="ds-brand"><span class="sc-logo" style="width:26px;height:26px;font-size:13px;border-radius:8px">M</span> medvo.</div>
+      ${brCtrl}
+    </div>
+    <button class="ds-search" data-act="open-search">${ic('search','xs')}<span>بحث سريع بالاسم أو الرقم...</span></button>
+    ${navHtml}
+    <div class="ds-foot">
+      ${state.role!=='owner'?`<button class="btn-soft" style="width:100%;height:38px;font-size:13px" data-act="open-walkin">${ic('plus','xs')} حجز مباشر</button>`:''}
+      <div class="ds-cfg">
+        <button class="ds-chip ${state.schedMode==='slots'?'on':''}" data-act="cfg-smode" data-v="slots">مواعيد</button>
+        <button class="ds-chip ${state.schedMode==='fcfs'?'on':''}" data-act="cfg-smode" data-v="fcfs">أسبقية</button>
+      </div>
+      <div class="ds-cfg">
+        <button class="ds-chip ${state.orgType==='clinic_online'?'on':''}" data-act="cfg-org" data-v="clinic_online">أونلاين</button>
+        <button class="ds-chip ${state.orgType==='clinic_basic'?'on':''}" data-act="cfg-org" data-v="clinic_basic">بدون</button>
+        <button class="ds-chip ${state.orgType==='lab'?'on':''}" data-act="cfg-org" data-v="lab">معمل</button>
+      </div>
+    </div>
+  </aside>`;
+}
+
 function render(){
   let inner = '';
   if(state.role==='owner'){
@@ -1400,9 +1505,13 @@ function render(){
     inner = renderWorkList('new');
   }
   document.body.classList.toggle('dark', state.dark);
-  const wCls = state.vpW===360?'w360':state.vpW===430?'w430':'';
-  document.getElementById('root').innerHTML = `<div class="phone ${wCls} ${state.dark?'dark':''}">${inner}${renderSheet()}${renderToast()}</div>`;
-  renderShowcase();
+  if(document.body.classList.contains('desktop-mode')){
+    document.getElementById('root').innerHTML = `<div class="desk-shell ${state.dark?'dark':''}">${renderDesktopSidebar()}<main class="desk-main">${inner}</main>${renderSheet()}${renderToast()}</div>`;
+  } else {
+    const wCls = state.vpW===360?'w360':state.vpW===430?'w430':'';
+    document.getElementById('root').innerHTML = `<div class="phone ${wCls} ${state.dark?'dark':''}">${inner}${renderSheet()}${renderToast()}</div>`;
+    renderShowcase();
+  }
   if(state.sheet?.type==='search'){
     const el = document.getElementById('gSearch');
     if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
@@ -1692,15 +1801,20 @@ document.addEventListener('input', (e)=>{
 (function initParams(){
   const p = new URLSearchParams(location.search);
   if(p.get('embed')==='1') document.body.classList.add('embed');
+  if(p.get('desktop')==='1') document.body.classList.add('desktop-mode');
   if(p.get('theme')==='dark') state.dark = true;
   const r = p.get('role');
   if(r){
     const map = {both:'hybrid', hybrid:'hybrid', call_center:'cc', cc:'cc', agent:'cc', reception:'rc', rc:'rc', owner:'owner', manager:'owner'};
     if(map[r]){
       state.role = map[r];
-      state.screen = state.role==='owner' ? 'ow_today' : state.role==='cc' ? 'new' : state.role==='rc' ? 'today' : 'home';
+      state.screen = state.role==='owner' ? 'ow_today' : state.role==='cc' ? 'new' : state.role==='rc' ? 'today' : (p.get('desktop')==='1' ? 'new' : 'home');
     }
+  } else if(p.get('desktop')==='1'){
+    state.screen = 'new';
   }
+  const scr = p.get('screen');
+  if(scr && state.role!=='owner') state.screen = scr;
 })();
 
 render();
