@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MEDVO · شكل الموبايل الجديد</title>
+<title>MEDVO · الرئيسية بالمربعات (Bento Hub)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -74,6 +74,33 @@ svg.i.xs{width:15px;height:15px}
 .icbtn .dot{position:absolute;top:9px;left:10px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:2px solid var(--surface)}
 .row{display:flex;align-items:center}
 .gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}
+
+/* ===== REFINED COMPACT BENTO HUB (Minimalist Premium 2x2) ===== */
+.hub-sec{font-size:12px;font-weight:800;color:var(--ink3);margin:14px 4px 8px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.hub-sec .ln{flex:1;height:1px;background:var(--line)}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btile{background:var(--surface);border-radius:19px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 6px 18px rgba(10,44,34,.05);padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;text-align:right;position:relative;transition:transform .12s;border:1px solid var(--line)}
+.btile:active{transform:scale(.97)}
+.btile.wide{grid-column:span 2;min-height:66px;flex-direction:row;align-items:center;gap:12px;padding:12px 15px}
+.btile.primary-tile{background:var(--g800);border-color:var(--g800);color:#fff;box-shadow:0 8px 22px rgba(17,59,39,.22)}
+.btile.primary-tile .bic{background:rgba(255,255,255,.15);color:#fff}
+.btile.primary-tile .btitle{color:#fff}
+.btile.urgent{border-color:rgba(196,55,44,.32)}
+.btop{display:flex;align-items:center;justify-content:space-between;width:100%}
+.bic{width:36px;height:36px;border-radius:12px;background:var(--g50);color:var(--g800);display:grid;place-items:center;flex:none}
+.dark .bic{color:var(--g600)}
+.bic.amber{background:var(--amber50);color:var(--amber)}
+.bic.red{background:var(--red50);color:var(--red)}
+.bic.gold{background:var(--gold50);color:var(--gold)}
+.bnum{font-size:24px;font-weight:800;line-height:1;color:var(--ink)}
+.bnum.zero{color:var(--ink3);font-size:19px;font-weight:700}
+.bfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.btile.wide .bfoot{margin-top:0;flex:1}
+.btitle{font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
+.fab.hub-fab{bottom:26px}
+.scroll.no-tabs{padding-bottom:36px}
+.scroll.no-tabs-fab{padding-bottom:96px}
 
 /* focus view top bar */
 .fbar{padding:6px 16px 0;display:flex;align-items:center;justify-content:space-between;flex:none}
@@ -346,7 +373,8 @@ body.embed .phone{box-shadow:none!important}
       <option value="fcfs">أسبقية الحضور</option>
     </select>
     <button id="darkBtn" class="pctl">🌙 داكن</button>
-    <a href="./batch2.html" class="pctl" style="text-decoration:none;margin-top:4px">🖥️ العودة للويب (الدفعات 1–6)</a>
+    <a href="./mobile.html" class="pctl" style="text-decoration:none;margin-top:4px">📱 قارن بالـ 4 تابات (2+2)</a>
+    <a href="./batch2.html" class="pctl" style="text-decoration:none">🖥️ العودة للويب (الدفعات 1–6)</a>
   </div>
 </div>
 
@@ -429,10 +457,7 @@ const state = {
   branchMode: 'multi',     // multi | single
   branch: 'كل الفروع',
   schedMode: 'slots',      // slots | fcfs
-  splitSpace: 'cc',        // cc | rc (used in Split Pill mode for Hybrid)
-  tab: 'work',             // cc: work | confirm | noshow ; rc: today | pending | extra ; grid22: work | cc2 | today | rc2
-  cc2Sub: 'confirm',       // confirm | noshow (used in grid22)
-  rc2Sub: 'pending',       // pending | extra (used in grid22)
+  screen: 'home',          // home | work | confirm | noshow | today | pending | extra
   workSeg: 'new',          // new | followup
   cfDoneOpen: false,       // collapsed by default in التأكيدات
   openCaseId: null,        // null = clean list view, id = full focus view (NO tab bar!)
@@ -490,10 +515,7 @@ function hasExtraRcTab(){ return state.orgType!=='clinic_basic'; }
 function extraRcLabel(){ return state.orgType==='lab' ? 'سحب منزلي' : 'أونلاين'; }
 function extraRcIcon(){ return state.orgType==='lab' ? 'car' : 'video'; }
 function isReceptionView(){
-  if(state.role==='rc') return true;
-  if(state.role==='cc') return false;
-  if(state.navStyle==='split') return state.splitSpace==='rc';
-  return state.tab==='today' || state.tab==='rc2';
+  return state.screen==='today' || state.screen==='pending' || state.screen==='extra';
 }
 
 function showToast(html, undoFn=null){
@@ -516,50 +538,96 @@ function branchSub(){
   return `<button class="br-link" data-act="open-branch">${activeBranch()} ${ic('chevdown','xs')}</button>`;
 }
 
-function renderTabs(){
-  const wN = totalCcCount();
+function renderTabs(){ return ''; }
+
+function renderHomeHub(){
+  const newN = visibleCases('new').length;
+  const fupN = visibleCases('followup').length;
+  const wN = newN + fupN;
+  const hasLate = state.cases.some(c=>matchBranch(c) && c.late);
   const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
   const nN = state.noshows.filter(matchBranch).length;
-  const ccTotalBadge = wN + cN + nN;
   const rcWait = visibleAppts().filter(a=>a.status==='wait').length;
   const pN = state.yesterday.filter(x=>matchBranch(x) && x.status==='pending').length;
   const extraOn = hasExtraRcTab();
+  const extraN = state.online.filter(x=>matchBranch(x) && x.status==='wait').length;
+  const totalDay = state.doneToday + wN;
+  const pct = totalDay ? Math.round((state.doneToday/totalDay)*100) : 100;
+  const showCc = state.role==='hybrid' || state.role==='cc';
+  const showRc = state.role==='hybrid' || state.role==='rc';
 
-  // Pattern 2: 4 balanced tabs (2 Call Center + 2 Reception) for Hybrid
-  if(state.role==='hybrid' && state.navStyle==='grid22'){
-    const cc2N = cN + nN;
-    return `<div class="dockbar"><nav class="tabs t4">
-      <button class="${state.tab==='work'?'on':''}" data-act="set-tab" data-v="work">${ic('list')}<span>شغلي</span>${wN?`<span class="bd">${wN}</span>`:''}</button>
-      <button class="${state.tab==='cc2'?'on':''}" data-act="set-tab" data-v="cc2">${ic('calcheck')}<span>التأكيدات</span>${cc2N?`<span class="bd">${cc2N}</span>`:''}</button>
-      <span class="div"></span>
-      <button class="${state.tab==='today'?'on':''}" data-act="set-tab" data-v="today">${ic('home')}<span>اليوم</span>${rcWait?`<span class="bd">${rcWait}</span>`:''}</button>
-      <button class="${state.tab==='rc2'?'on':''}" data-act="set-tab" data-v="rc2">${ic('history')}<span>معلّقة</span>${pN?`<span class="bd">${pN}</span>`:''}</button>
-    </nav></div>`;
-  }
+  return `${statusBar()}
+  <div class="hdr">
+    <div>
+      <h1>MEDVO</h1>
+      <div class="sub">${branchSub()}</div>
+    </div>
+    <div class="row gap8">
+      <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
+      <button class="icbtn" data-act="notif" aria-label="إشعارات">${ic('bell','s')}<span class="dot"></span></button>
+    </div>
+  </div>
+  ${showCc ? `<div class="prog"><span>إنجاز اليوم: ${state.doneToday} من ${totalDay}</span><span class="bar"><i style="width:${pct}%"></i></span></div>` : ''}
+  <div class="scroll no-tabs">
+    ${showCc ? `
+      <div class="hub-sec">الكول سنتر <span class="ln"></span></div>
+      <div class="bento">
+        <button class="btile ${hasLate?'urgent':''}" data-act="go-screen" data-v="new">
+          <div class="btop"><div class="bic">${ic('sparkle','s')}</div><span class="bnum ${newN?'':'zero'}">${newN}</span></div>
+          <div class="bfoot"><span class="btitle">جديد</span>${hasLate?'<span class="bdot" title="حالة متأخرة"></span>':''}</div>
+        </button>
+        <button class="btile" data-act="go-screen" data-v="followup">
+          <div class="btop"><div class="bic gold">${ic('clock','s')}</div><span class="bnum ${fupN?'':'zero'}">${fupN}</span></div>
+          <div class="bfoot"><span class="btitle">متابعة</span></div>
+        </button>
+        <button class="btile" data-act="go-screen" data-v="confirm">
+          <div class="btop"><div class="bic amber">${ic('calcheck','s')}</div><span class="bnum ${cN?'':'zero'}">${cN}</span></div>
+          <div class="bfoot"><span class="btitle">التأكيدات</span></div>
+        </button>
+        <button class="btile" data-act="go-screen" data-v="noshow">
+          <div class="btop"><div class="bic red">${ic('userx','s')}</div><span class="bnum ${nN?'':'zero'}">${nN}</span></div>
+          <div class="bfoot"><span class="btitle">عدم حضور</span></div>
+        </button>
+      </div>
+    ` : ''}
 
-  // Call Center tabs (CC Only OR Hybrid Split Pill in CC space)
-  if(state.role==='cc' || (state.role==='hybrid' && state.splitSpace==='cc')){
-    const pill = `<nav class="tabs">
-      <button class="${state.tab==='work'?'on':''}" data-act="set-tab" data-v="work">${ic('list')}<span>شغلي</span>${wN?`<span class="bd">${wN}</span>`:''}</button>
-      <button class="${state.tab==='confirm'?'on':''}" data-act="set-tab" data-v="confirm">${ic('calcheck')}<span>التأكيدات</span>${cN?`<span class="bd">${cN}</span>`:''}</button>
-      <button class="${state.tab==='noshow'?'on':''}" data-act="set-tab" data-v="noshow">${ic('userx')}<span>عدم حضور</span>${nN?`<span class="bd">${nN}</span>`:''}</button>
-    </nav>`;
-    const orb = state.role==='hybrid'
-      ? `<button class="split-orb" data-act="toggle-split" aria-label="الانتقال للاستقبال">${ic('home','s')}<span>استقبال</span>${rcWait?`<span class="bd">${rcWait}</span>`:''}</button>`
-      : '';
-    return `<div class="dockbar">${pill}${orb}</div>`;
-  }
+    ${showRc ? `
+      <div class="hub-sec">الاستقبال <span class="ln"></span></div>
+      <div class="bento">
+        <button class="btile" data-act="go-screen" data-v="today">
+          <div class="btop"><div class="bic">${ic('home','s')}</div><span class="bnum ${rcWait?'':'zero'}">${rcWait}</span></div>
+          <div class="bfoot"><span class="btitle">اليوم</span></div>
+        </button>
+        <button class="btile" data-act="go-screen" data-v="pending">
+          <div class="btop"><div class="bic amber">${ic('history','s')}</div><span class="bnum ${pN?'':'zero'}">${pN}</span></div>
+          <div class="bfoot"><span class="btitle">معلّقة</span></div>
+        </button>
+        ${extraOn ? `
+        <button class="btile" data-act="go-screen" data-v="extra">
+          <div class="btop"><div class="bic gold">${ic(extraRcIcon(),'s')}</div><span class="bnum ${extraN?'':'zero'}">${extraN}</span></div>
+          <div class="bfoot"><span class="btitle">${extraRcLabel()}</span></div>
+        </button>` : ''}
+        <button class="btile primary-tile ${extraOn?'':'wide'}" data-act="open-walkin">
+          <div class="btop"><div class="bic">${ic('plus','s')}</div></div>
+          <div class="bfoot"><span class="btitle">حجز مباشر</span></div>
+        </button>
+      </div>
+    ` : ''}
+  </div>
+  <div class="homeind"></div>`;
+}
 
-  // Reception tabs (RC Only OR Hybrid Split Pill in RC space)
-  const rcPill = `<nav class="tabs ${extraOn?'':'t2'}">
-    <button class="${state.tab==='today'?'on':''}" data-act="set-tab" data-v="today">${ic('home')}<span>اليوم</span></button>
-    <button class="${state.tab==='pending'?'on':''}" data-act="set-tab" data-v="pending">${ic('history')}<span>معلّقة</span>${pN?`<span class="bd">${pN}</span>`:''}</button>
-    ${extraOn ? `<button class="${state.tab==='extra'?'on':''}" data-act="set-tab" data-v="extra">${ic(extraRcIcon())}<span>${extraRcLabel()}</span></button>` : ''}
-  </nav>`;
-  const ccOrb = state.role==='hybrid'
-    ? `<button class="split-orb" data-act="toggle-split" aria-label="الانتقال للكول سنتر">${ic('list','s')}<span>كول سنتر</span>${ccTotalBadge?`<span class="bd">${ccTotalBadge}</span>`:''}</button>`
-    : '';
-  return `<div class="dockbar">${rcPill}${ccOrb}</div>`;
+function subTopBar(title, sub){
+  return `${statusBar()}
+  <div class="fbar">
+    <button class="backbtn" data-act="go-home">${ic('arrowr','s')} الرئيسية</button>
+    <div class="row gap8">
+      <button class="icbtn" style="width:38px;height:38px" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
+    </div>
+  </div>
+  <div class="hdr" style="padding-top:10px">
+    <div><h1>${title}</h1><div class="sub">${branchSub()}${sub?` · ${sub}`:''}</div></div>
+  </div>`;
 }
 
 function renderOwnerLock(){
@@ -576,31 +644,13 @@ function renderOwnerLock(){
   <div class="homeind"></div>`;
 }
 
-/* ===== SHOGHLY: CLEAN LIST VIEW ===== */
-function renderWorkList(){
-  const newList = visibleCases('new');
-  const fupList = visibleCases('followup');
-  const curList = state.workSeg==='new' ? newList : fupList;
-  const totalDay = state.doneToday + totalCcCount();
-  const pct = totalDay ? Math.round((state.doneToday/totalDay)*100) : 100;
+/* ===== STANDALONE LIST VIEW (جديد or متابعة — unbundled!) ===== */
+function renderWorkList(seg){
+  const curList = visibleCases(seg);
+  const title = seg==='new' ? 'جديد' : 'متابعة';
 
-  return `${statusBar()}
-  <div class="hdr">
-    <div>
-      <h1>شغلي</h1>
-      <div class="sub">${branchSub()} · ${totalCcCount()} حالات متبقية</div>
-    </div>
-    <div class="row gap8">
-      <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
-      <button class="icbtn" data-act="notif" aria-label="إشعارات">${ic('bell','s')}<span class="dot"></span></button>
-    </div>
-  </div>
-  <div class="prog"><span>خلّصت ${state.doneToday} من ${totalDay} النهارده</span><span class="bar"><i style="width:${pct}%"></i></span></div>
-  <div class="seg">
-    <button class="${state.workSeg==='new'?'on':''}" data-act="work-seg" data-v="new">جديد <span class="n">${newList.length}</span></button>
-    <button class="${state.workSeg==='followup'?'on':''}" data-act="work-seg" data-v="followup">متابعة <span class="n">${fupList.length}</span></button>
-  </div>
-  <div class="scroll">
+  return `${subTopBar(title, `${curList.length} حالات`)}
+  <div class="scroll no-tabs">
     ${curList.length ? curList.map(c=>`
     <button class="pcard tap ${c.late?'late':''}" data-act="open-case" data-id="${c.id}">
       <div class="pcard-top">
@@ -623,26 +673,28 @@ function renderWorkList(){
     </button>`).join('') : `
     <div class="empty">
       <div class="eic">${ic('check')}</div>
-      <h3>مفيش حالات في «${state.workSeg==='new'?'جديد':'متابعة'}»</h3>
+      <h3>مفيش حالات في «${title}»</h3>
       <p>خلّصت كل الحالات المتاحة هنا.</p>
     </div>`}
   </div>
-  ${renderTabs()}<div class="homeind"></div>`;
+  <div class="homeind"></div>`;
 }
 
-/* ===== SHOGHLY: FULL FOCUS CASE VIEW (NO BOTTOM TAB BAR!) ===== */
+/* ===== FULL FOCUS CASE VIEW ===== */
 function renderCaseFocus(){
-  const curList = visibleCases(state.workSeg);
+  const seg = state.screen==='followup' ? 'followup' : 'new';
+  const curList = visibleCases(seg);
   const c = state.cases.find(x=>x.id===state.openCaseId) || curList[0];
-  if(!c){ state.openCaseId=null; return renderWorkList(); }
+  if(!c){ state.openCaseId=null; return renderWorkList(seg); }
   const idx = curList.findIndex(x=>x.id===c.id);
   const called = !!state.calledIds[c.id];
   const triesText = c.tries===0 ? 'دي أول مكالمة ليه' : `المحاولة ${c.tries} من ٣`;
+  const backLbl = seg==='new' ? 'جديد' : 'متابعة';
 
   return `${statusBar()}
   <div class="fbar">
-    <button class="backbtn" data-act="back-list">${ic('arrowr','s')} شغلي</button>
-    <span class="fpos">${idx>=0?`${idx+1} من ${curList.length}`:''} · ${c.seg==='new'?'جديد':'متابعة'}</span>
+    <button class="backbtn" data-act="back-list">${ic('arrowr','s')} ${backLbl}</button>
+    <span class="fpos">${idx>=0?`${idx+1} من ${curList.length}`:''} · ${backLbl}</span>
   </div>
   <div class="scroll focus-scroll">
     <div class="card">
@@ -698,19 +750,8 @@ function renderCcConfirm(withSubSeg=false){
     if(s==='resched') return `<span class="pill amber">طلب تأجيل</span>`;
     return `<span class="pill gray">لم يرد واتساب</span>`;
   };
-  return `${statusBar()}
-  <div class="hdr">
-    <div>
-      <h1>التأكيدات</h1>
-      <div class="sub">${branchSub()} · مواعيد اليوم (${pending.length} متبقي)</div>
-    </div>
-    <button class="icbtn" data-act="open-search">${ic('search','s')}</button>
-  </div>
-  ${withSubSeg ? `<div class="seg">
-    <button class="on" data-act="cc2-sub" data-v="confirm">تأكيد اليوم <span class="n">${pending.length}</span></button>
-    <button data-act="cc2-sub" data-v="noshow">عدم حضور <span class="n">${nN}</span></button>
-  </div>` : ''}
-  <div class="scroll">
+  return `${subTopBar('التأكيدات', `مواعيد اليوم (${pending.length} متبقي)`)}
+  <div class="scroll no-tabs">
     ${pending.length ? `<div class="grp">مواعيد اليوم (${pending.length}) <span class="ln"></span></div>` : ''}
     ${pending.map(x=>`
     <div class="pcard">
@@ -753,19 +794,8 @@ function renderCcConfirm(withSubSeg=false){
 function renderCcNoShow(withSubSeg=false){
   const list = state.noshows.filter(matchBranch);
   const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
-  return `${statusBar()}
-  <div class="hdr">
-    <div>
-      <h1>${withSubSeg?'التأكيدات':'عدم حضور'}</h1>
-      <div class="sub">${branchSub()} · ${list.length} حالات عدم حضور</div>
-    </div>
-    <button class="icbtn" data-act="open-search">${ic('search','s')}</button>
-  </div>
-  ${withSubSeg ? `<div class="seg">
-    <button data-act="cc2-sub" data-v="confirm">تأكيد اليوم <span class="n">${cN}</span></button>
-    <button class="on" data-act="cc2-sub" data-v="noshow">عدم حضور <span class="n">${list.length}</span></button>
-  </div>` : ''}
-  <div class="scroll">
+  return `${subTopBar('عدم حضور', `${list.length} حالات للمتابعة`)}
+  <div class="scroll no-tabs">
     ${list.length ? list.map(x=>`
     <div class="pcard">
       <div class="pcard-top">
@@ -798,26 +828,14 @@ function renderCcNoShow(withSubSeg=false){
 
 /* ===== RECEPTION ===== */
 function renderReception(){
-  const isGrid22 = state.role==='hybrid' && state.navStyle==='grid22';
-  const sub = isGrid22 ? (state.tab==='today' ? 'today' : state.rc2Sub) : state.tab; // today | pending | extra
+  const sub = state.screen; // today | pending | extra
   const extraOn = hasExtraRcTab();
-  const pN = state.yesterday.filter(x=>matchBranch(x) && x.status==='pending').length;
-  const rc2Seg = (isGrid22 && state.tab==='rc2' && extraOn) ? `
-    <div class="seg">
-      <button class="${sub==='pending'?'on':''}" data-act="rc2-sub" data-v="pending">لم يُسجّل حضورها ${pN?`<span class="n">${pN}</span>`:''}</button>
-      <button class="${sub==='extra'?'on':''}" data-act="rc2-sub" data-v="extra">${extraRcLabel()}</button>
-    </div>` : '';
 
   if(sub==='pending'){
     const list = state.yesterday.filter(matchBranch);
     const days = [...new Set(list.map(y=>y.dayLabel))];
-    return `${statusBar()}
-    <div class="hdr">
-      <div><h1>مواعيد معلّقة</h1><div class="sub">${branchSub()} · مواعيد سابقة لم يُسجّل حضورها</div></div>
-      <button class="icbtn" data-act="open-search">${ic('search','s')}</button>
-    </div>
-    ${rc2Seg}
-    <div class="scroll">
+    return `${subTopBar('مواعيد معلّقة', 'مواعيد سابقة لم يُسجّل حضورها')}
+    <div class="scroll no-tabs">
       ${days.map(dl=>`
         <div class="grp">${dl} <span class="ln"></span></div>
         ${list.filter(y=>y.dayLabel===dl).map(y=>`
@@ -838,13 +856,8 @@ function renderReception(){
   if(sub==='extra' && extraOn){
     const list = state.online.filter(matchBranch);
     const isLab = state.orgType==='lab';
-    return `${statusBar()}
-    <div class="hdr">
-      <div><h1>${extraRcLabel()}</h1><div class="sub">${branchSub()} · ${isLab?'طلبات السحب المنزلي اليوم':'الكشف الأونلاين اليوم'}</div></div>
-      <button class="icbtn" data-act="open-search">${ic('search','s')}</button>
-    </div>
-    ${rc2Seg}
-    <div class="scroll">
+    return `${subTopBar(extraRcLabel(), isLab?'طلبات السحب المنزلي اليوم':'الكشف الأونلاين اليوم')}
+    <div class="scroll no-tabs">
       ${list.map(o=>`
       <div class="lcard ${o.status==='attended'?'done':''}">
         <div class="tcol"><b>${o.time}</b><small>${o.ampm}</small></div>
@@ -921,26 +934,16 @@ function renderReception(){
     bodyHtml = filtered.map(renderCard).join('');
   }
 
-  return `${statusBar()}
-  <div class="hdr">
-    <div>
-      <h1>اليوم</h1>
-      <div class="sub">${branchSub()} · ${counts.wait} منتظرين اليوم</div>
-    </div>
-    <div class="row gap8">
-      <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
-      <button class="icbtn" data-act="notif" aria-label="إشعارات">${ic('bell','s')}</button>
-    </div>
-  </div>
+  return `${subTopBar('اليوم', `${counts.wait} منتظرين اليوم`)}
   <div class="filters">
     <button class="fchip ${state.rcFilter==='wait'?'on':''}" data-act="rc-filter" data-v="wait">منتظر <b>${counts.wait}</b></button>
     <button class="fchip ${state.rcFilter==='attended'?'on':''}" data-act="rc-filter" data-v="attended">حضر <b>${counts.attended}</b></button>
     <button class="fchip ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow">لم يحضر <b>${counts.noshow}</b></button>
     <button class="fchip ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">ملغي <b>${counts.cancelled}</b></button>
   </div>
-  <div class="scroll" style="padding-bottom:164px">${bodyHtml}</div>
-  <button class="fab" data-act="open-walkin">${ic('plus')} حجز مباشر</button>
-  ${renderTabs()}<div class="homeind"></div>`;
+  <div class="scroll no-tabs-fab">${bodyHtml}</div>
+  <button class="fab hub-fab" data-act="open-walkin">${ic('plus')} حجز مباشر</button>
+  <div class="homeind"></div>`;
 }
 
 /* ===== BOTTOM SHEETS ===== */
@@ -1212,16 +1215,18 @@ function render(){
   let inner = '';
   if(state.role==='owner'){
     inner = renderOwnerLock();
+  } else if(state.screen==='home'){
+    inner = renderHomeHub();
   } else if(isReceptionView()){
     inner = renderReception();
-  } else if(state.tab==='cc2'){
-    inner = state.cc2Sub==='noshow' ? renderCcNoShow(true) : renderCcConfirm(true);
-  } else if(state.tab==='confirm'){
+  } else if(state.screen==='confirm'){
     inner = renderCcConfirm(false);
-  } else if(state.tab==='noshow'){
+  } else if(state.screen==='noshow'){
     inner = renderCcNoShow(false);
+  } else if(state.screen==='followup'){
+    inner = state.openCaseId ? renderCaseFocus() : renderWorkList('followup');
   } else {
-    inner = state.openCaseId ? renderCaseFocus() : renderWorkList();
+    inner = state.openCaseId ? renderCaseFocus() : renderWorkList('new');
   }
   document.body.classList.toggle('dark', state.dark);
   document.getElementById('root').innerHTML = `<div class="phone ${state.dark?'dark':''}">${inner}${renderSheet()}${renderToast()}</div>`;
@@ -1253,7 +1258,8 @@ function openBookSheet(opts){
 }
 
 function moveToNextOrList(){
-  const list = visibleCases(state.workSeg);
+  const seg = state.screen==='followup' ? 'followup' : 'new';
+  const list = visibleCases(seg);
   state.openCaseId = list.length ? list[0].id : null;
 }
 
@@ -1266,10 +1272,11 @@ document.addEventListener('click', (e)=>{
 
   if(act==='close-sheet'){ state.sheet=null; render(); return; }
   if(act==='open-preview-cfg'){ state.sheet={type:'previewCfg'}; render(); return; }
+  if(act==='go-home'){ state.screen='home'; state.openCaseId=null; state.callWarnId=null; render(); return; }
+  if(act==='go-screen'){ state.screen=val; state.openCaseId=null; render(); return; }
   if(act==='cfg-role'){
-    state.role=val; state.openCaseId=null;
+    state.role=val; state.openCaseId=null; state.screen='home';
     const rs=document.getElementById('roleSel'); if(rs) rs.value=val;
-    state.tab = val==='rc' ? 'today' : 'work';
     render(); return;
   }
   if(act==='cfg-org'){
@@ -1314,11 +1321,12 @@ document.addEventListener('click', (e)=>{
   if(act==='back-list'){ state.openCaseId=null; state.callWarnId=null; render(); return; }
   if(act==='jump-case'){
     const c = state.cases.find(x=>x.id===id);
-    if(c){ state.sheet=null; state.tab='work'; state.workSeg=c.seg; state.openCaseId=c.id; render(); }
+    if(c){ state.sheet=null; state.screen=c.seg; state.openCaseId=c.id; render(); }
     return;
   }
   if(act==='next-case'){
-    const list = visibleCases(state.workSeg);
+    const seg = state.screen==='followup' ? 'followup' : 'new';
+    const list = visibleCases(seg);
     const idx = list.findIndex(x=>x.id===id);
     if(list.length>1){ state.openCaseId = list[(idx+1)%list.length].id; state.callWarnId=null; render(); }
     return;
@@ -1660,8 +1668,7 @@ document.getElementById('roleSel').addEventListener('change', (e)=>{
   state.role = e.target.value;
   state.openCaseId = null;
   state.sheet = null;
-  if(state.role==='rc') state.tab = 'today';
-  else { state.splitSpace='cc'; state.tab = 'work'; }
+  state.screen = 'home';
   render();
 });
 document.getElementById('branchModeSel').addEventListener('change', (e)=>{

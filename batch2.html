@@ -819,20 +819,27 @@
       sb.classList.remove('hidden');
       const waitingCnt = appointments.filter(a => a.status === 'waiting').length;
       const rCfg = ROLES[role];
+      const newCnt = queueCases.filter(c => !c.isFollowup).length;
+      const fuCnt = queueCases.filter(c => c.isFollowup).length;
       const ccOps = [
-        { id: 's09', icon: 'zap', label: 'شغلي', badge: queueCases.length, urgent: queueCases.some(c => c.urgent) },
-        { id: 's15', icon: 'check', label: 'تأكيد حجز', badge: confirmList.filter(c=>c.status!=='confirmed').length, urgent: false },
+        { id: 's09', sub: 'new', icon: 'zap', label: 'جديد', badge: newCnt, urgent: queueCases.some(c => !c.isFollowup && c.urgent) },
+        { id: 's09', sub: 'followup', icon: 'clock', label: 'متابعة', badge: fuCnt, urgent: false },
+        { id: 's15', icon: 'check', label: 'التأكيدات', badge: confirmList.filter(c=>c.status!=='confirmed'&&c.status!=='cancelled').length, urgent: false },
         { id: 's16', icon: 'clock', label: 'عدم حضور', badge: noShowList.length, urgent: noShowList.length > 0 },
       ].filter(x => rCfg.nav.includes(x.id));
       const recOps = [
-        { id: 's17', icon: 'cal', label: 'حجز اليوم', badge: waitingCnt, urgent: false },
-        { id: 's22', icon: 'clock', label: 'مواعيد أمس', badge: missedList.length, urgent: missedList.length > 0 },
-        { id: 's23', icon: 'home', label: 'أونلاين', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
-      ].filter(x => rCfg.nav.includes(x.id));
+        { id: 's17', icon: 'cal', label: 'اليوم', badge: waitingCnt, urgent: false },
+        { id: 's22', icon: 'clock', label: 'معلّقة', badge: missedList.length, urgent: missedList.length > 0 },
+        { id: 's23', icon: 'home', label: 'أونلاين / سحب منزلي', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
+        { id: 's19', icon: 'zap', label: 'حجز مباشر', badge: 0, urgent: false },
+      ].filter(x => rCfg.nav.includes(x.id) || (x.id === 's19' && rCfg.nav.includes('s17')));
       const renderNavBtn = (n) => {
-        const active = cur === n.id || (n.id === 's09' && ['s11','s12','s13'].includes(cur)) || (n.id === 's17' && cur === 's19');
+        const active = n.sub
+          ? (cur === 's09' && workSubTab === n.sub)
+          : (cur === n.id || (n.id === 's17' && cur === 's17'));
+        const clickJs = n.sub ? `workSubTab='${n.sub}';queueIdx=0;go('s09')` : `go('${n.id}')`;
         return `
-          <button onclick="go('${n.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-right hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+          <button onclick="${clickJs}" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-right hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
             style="${active ? 'background:var(--brand-soft);color:var(--brand);font-weight:700;' : 'color:var(--ink-soft);font-weight:500;'}">
             <span class="flex items-center gap-2.5 min-w-0">
               <span class="${active?'':'opacity-70'}">${ICONS[n.icon]}</span>
@@ -1043,7 +1050,7 @@
         const curTh = document.documentElement.getAttribute('data-theme') || 'light';
         const rMap = { both: 'hybrid', agent: 'cc', reception: 'rc', owner: 'owner', manager: 'owner' };
         const mRole = rMap[role] || 'hybrid';
-        box.innerHTML = `<iframe src="./mobile.html?embed=1&theme=${curTh}&role=${mRole}" style="width:100%;height:100%;border:0;display:block;" title="MEDVO Mobile Split Pill"></iframe>`;
+        box.innerHTML = `<iframe src="./mobile-hub.html?embed=1&theme=${curTh}&role=${mRole}" style="width:100%;height:100%;border:0;display:block;" title="MEDVO Mobile Bento Hub"></iframe>`;
         return;
       }
       shell.className = 'relative';
@@ -1071,22 +1078,11 @@
         const fuCases = queueCases.filter(c => c.isFollowup);
         const subList = workSubTab === 'followup' ? fuCases : newCases;
         const remaining = subList.length;
-        const subToggleBar = `
-          <div class="flex items-center gap-6 border-b s-border mb-4 px-1">
-            <button type="button" onclick="workSubTab='new';queueIdx=0;render()" class="pb-2.5 text-xs flex items-center gap-1.5 border-b-2 transition"
-              style="${workSubTab==='new' ? 'border-color:var(--brand);color:var(--brand);font-weight:800;' : 'border-color:transparent;color:var(--ink-faint);font-weight:600;'}">
-              <span>جديد</span>
-              <span class="tabular-nums opacity-75">(${newCases.length})</span>
-            </button>
-            <button type="button" onclick="workSubTab='followup';queueIdx=0;render()" class="pb-2.5 text-xs flex items-center gap-1.5 border-b-2 transition"
-              style="${workSubTab==='followup' ? 'border-color:var(--brand);color:var(--brand);font-weight:800;' : 'border-color:transparent;color:var(--ink-faint);font-weight:600;'}">
-              <span>متابعة</span>
-              <span class="tabular-nums opacity-75">(${fuCases.length})</span>
-            </button>
-          </div>`;
+        const subToggleBar = '';
+        const secTitle = workSubTab === 'followup' ? 'متابعة' : 'جديد';
         if (workMode === 'empty' || remaining === 0) {
           box.innerHTML = `
-            ${appHeader('شغلي', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--positive-soft);color:var(--positive);">0 حالات</span>`)}
+            ${appHeader(secTitle, `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--positive-soft);color:var(--positive);">0 حالات</span>`)}
             ${subToggleBar}
             <div class="max-w-md mx-auto min-h-[420px] flex flex-col justify-center">
               <div class="s-card rounded-3xl p-8 text-center space-y-3">

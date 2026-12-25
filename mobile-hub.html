@@ -75,32 +75,31 @@ svg.i.xs{width:15px;height:15px}
 .row{display:flex;align-items:center}
 .gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}
 
-/* ===== BENTO HUB HOME SCREEN ===== */
-.hub-sec{font-size:12.5px;font-weight:800;color:var(--ink3);margin:16px 4px 9px;display:flex;align-items:center;gap:8px}
+/* ===== REFINED COMPACT BENTO HUB (Minimalist Premium 2x2) ===== */
+.hub-sec{font-size:12px;font-weight:800;color:var(--ink3);margin:14px 4px 8px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
 .hub-sec .ln{flex:1;height:1px;background:var(--line)}
-.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btile{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:15px 15px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:118px;text-align:right;position:relative;transition:transform .12s;border:1px solid transparent}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btile{background:var(--surface);border-radius:19px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 6px 18px rgba(10,44,34,.05);padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;text-align:right;position:relative;transition:transform .12s;border:1px solid var(--line)}
 .btile:active{transform:scale(.97)}
-.btile.wide{grid-column:span 2;min-height:102px;flex-direction:row;align-items:center;gap:14px}
-.btile.primary-tile{background:var(--g800);color:#fff;box-shadow:0 10px 26px rgba(17,59,39,.25)}
-.btile.primary-tile .bsub{color:rgba(255,255,255,.78)}
-.btile.primary-tile .bic{background:rgba(255,255,255,.16);color:#fff}
-.btile.primary-tile .bnum{color:#fff}
-.btile.urgent{border-color:rgba(196,55,44,.28)}
+.btile.wide{grid-column:span 2;min-height:66px;flex-direction:row;align-items:center;gap:12px;padding:12px 15px}
+.btile.primary-tile{background:var(--g800);border-color:var(--g800);color:#fff;box-shadow:0 8px 22px rgba(17,59,39,.22)}
+.btile.primary-tile .bic{background:rgba(255,255,255,.15);color:#fff}
+.btile.primary-tile .btitle{color:#fff}
+.btile.urgent{border-color:rgba(196,55,44,.32)}
 .btop{display:flex;align-items:center;justify-content:space-between;width:100%}
-.bic{width:42px;height:42px;border-radius:14px;background:var(--g50);color:var(--g800);display:grid;place-items:center;flex:none}
+.bic{width:36px;height:36px;border-radius:12px;background:var(--g50);color:var(--g800);display:grid;place-items:center;flex:none}
 .dark .bic{color:var(--g600)}
 .bic.amber{background:var(--amber50);color:var(--amber)}
 .bic.red{background:var(--red50);color:var(--red)}
 .bic.gold{background:var(--gold50);color:var(--gold)}
-.bnum{font-size:28px;font-weight:800;line-height:1;color:var(--ink)}
-.bnum.zero{color:var(--ink3);font-size:22px}
-.btitle{font-size:16.5px;font-weight:800;margin-top:10px;line-height:1.2}
-.btile.wide .btitle{margin-top:0}
-.bsub{font-size:12.5px;color:var(--ink2);font-weight:500;margin-top:3px}
-.btile.wide .bmeta{flex:1;min-width:0}
+.bnum{font-size:24px;font-weight:800;line-height:1;color:var(--ink)}
+.bnum.zero{color:var(--ink3);font-size:19px;font-weight:700}
+.bfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.btile.wide .bfoot{margin-top:0;flex:1}
+.btitle{font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
+.bdot{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
 .fab.hub-fab{bottom:26px}
-.scroll.no-tabs{padding-bottom:44px}
+.scroll.no-tabs{padding-bottom:36px}
 .scroll.no-tabs-fab{padding-bottom:96px}
 
 /* focus view top bar */
@@ -561,36 +560,33 @@ function renderHomeHub(){
   <div class="hdr">
     <div>
       <h1>MEDVO</h1>
-      <div class="sub">${branchSub()} · أهلاً بك في شغلك اليوم</div>
+      <div class="sub">${branchSub()}</div>
     </div>
     <div class="row gap8">
       <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
       <button class="icbtn" data-act="notif" aria-label="إشعارات">${ic('bell','s')}<span class="dot"></span></button>
     </div>
   </div>
-  ${showCc ? `<div class="prog"><span>إنجاز اليوم: ${state.doneToday} من ${totalDay} حالة</span><span class="bar"><i style="width:${pct}%"></i></span></div>` : ''}
+  ${showCc ? `<div class="prog"><span>إنجاز اليوم: ${state.doneToday} من ${totalDay}</span><span class="bar"><i style="width:${pct}%"></i></span></div>` : ''}
   <div class="scroll no-tabs">
     ${showCc ? `
       <div class="hub-sec">الكول سنتر <span class="ln"></span></div>
       <div class="bento">
-        <button class="btile wide ${hasLate?'urgent':''}" data-act="go-screen" data-v="work">
-          <div class="bic">${ic('list')}</div>
-          <div class="bmeta">
-            <div class="row gap8">
-              <span class="btitle">شغلي</span>
-              ${hasLate ? `<span class="pill red">${ic('clock','xs')} حالة متأخرة</span>` : ''}
-            </div>
-            <div class="bsub">${newN} جديد · ${fupN} متابعة</div>
-          </div>
-          <span class="bnum ${wN?'':'zero'}">${wN}</span>
+        <button class="btile ${hasLate?'urgent':''}" data-act="go-screen" data-v="new">
+          <div class="btop"><div class="bic">${ic('sparkle','s')}</div><span class="bnum ${newN?'':'zero'}">${newN}</span></div>
+          <div class="bfoot"><span class="btitle">جديد</span>${hasLate?'<span class="bdot" title="حالة متأخرة"></span>':''}</div>
+        </button>
+        <button class="btile" data-act="go-screen" data-v="followup">
+          <div class="btop"><div class="bic gold">${ic('clock','s')}</div><span class="bnum ${fupN?'':'zero'}">${fupN}</span></div>
+          <div class="bfoot"><span class="btitle">متابعة</span></div>
         </button>
         <button class="btile" data-act="go-screen" data-v="confirm">
-          <div class="btop"><div class="bic amber">${ic('calcheck')}</div><span class="bnum ${cN?'':'zero'}">${cN}</span></div>
-          <div><div class="btitle">التأكيدات</div><div class="bsub">تأكيد مواعيد اليوم</div></div>
+          <div class="btop"><div class="bic amber">${ic('calcheck','s')}</div><span class="bnum ${cN?'':'zero'}">${cN}</span></div>
+          <div class="bfoot"><span class="btitle">التأكيدات</span></div>
         </button>
         <button class="btile" data-act="go-screen" data-v="noshow">
-          <div class="btop"><div class="bic red">${ic('userx')}</div><span class="bnum ${nN?'':'zero'}">${nN}</span></div>
-          <div><div class="btitle">عدم حضور</div><div class="bsub">متابعة الفائتين</div></div>
+          <div class="btop"><div class="bic red">${ic('userx','s')}</div><span class="bnum ${nN?'':'zero'}">${nN}</span></div>
+          <div class="bfoot"><span class="btitle">عدم حضور</span></div>
         </button>
       </div>
     ` : ''}
@@ -599,21 +595,21 @@ function renderHomeHub(){
       <div class="hub-sec">الاستقبال <span class="ln"></span></div>
       <div class="bento">
         <button class="btile" data-act="go-screen" data-v="today">
-          <div class="btop"><div class="bic">${ic('home')}</div><span class="bnum ${rcWait?'':'zero'}">${rcWait}</span></div>
-          <div><div class="btitle">اليوم</div><div class="bsub">${rcWait} منتظر الآن</div></div>
+          <div class="btop"><div class="bic">${ic('home','s')}</div><span class="bnum ${rcWait?'':'zero'}">${rcWait}</span></div>
+          <div class="bfoot"><span class="btitle">اليوم</span></div>
         </button>
         <button class="btile" data-act="go-screen" data-v="pending">
-          <div class="btop"><div class="bic amber">${ic('history')}</div><span class="bnum ${pN?'':'zero'}">${pN}</span></div>
-          <div><div class="btitle">معلّقة</div><div class="bsub">لم يُسجّل حضورها</div></div>
+          <div class="btop"><div class="bic amber">${ic('history','s')}</div><span class="bnum ${pN?'':'zero'}">${pN}</span></div>
+          <div class="bfoot"><span class="btitle">معلّقة</span></div>
         </button>
         ${extraOn ? `
         <button class="btile" data-act="go-screen" data-v="extra">
-          <div class="btop"><div class="bic gold">${ic(extraRcIcon())}</div><span class="bnum ${extraN?'':'zero'}">${extraN}</span></div>
-          <div><div class="btitle">${extraRcLabel()}</div><div class="bsub">${state.orgType==='lab'?'طلبات السحب اليوم':'كشف أونلاين اليوم'}</div></div>
+          <div class="btop"><div class="bic gold">${ic(extraRcIcon(),'s')}</div><span class="bnum ${extraN?'':'zero'}">${extraN}</span></div>
+          <div class="bfoot"><span class="btitle">${extraRcLabel()}</span></div>
         </button>` : ''}
         <button class="btile primary-tile ${extraOn?'':'wide'}" data-act="open-walkin">
-          <div class="btop"><div class="bic">${ic('plus')}</div></div>
-          <div class="${extraOn?'':'bmeta'}"><div class="btitle">حجز مباشر</div><div class="bsub">تسجيل مريض وصل الآن</div></div>
+          <div class="btop"><div class="bic">${ic('plus','s')}</div></div>
+          <div class="bfoot"><span class="btitle">حجز مباشر</span></div>
         </button>
       </div>
     ` : ''}
@@ -648,19 +644,12 @@ function renderOwnerLock(){
   <div class="homeind"></div>`;
 }
 
-/* ===== SHOGHLY: CLEAN LIST VIEW ===== */
-function renderWorkList(){
-  const newList = visibleCases('new');
-  const fupList = visibleCases('followup');
-  const curList = state.workSeg==='new' ? newList : fupList;
-  const totalDay = state.doneToday + totalCcCount();
-  const pct = totalDay ? Math.round((state.doneToday/totalDay)*100) : 100;
+/* ===== STANDALONE LIST VIEW (جديد or متابعة — unbundled!) ===== */
+function renderWorkList(seg){
+  const curList = visibleCases(seg);
+  const title = seg==='new' ? 'جديد' : 'متابعة';
 
-  return `${subTopBar('شغلي', `${totalCcCount()} حالات متبقية`)}
-  <div class="seg">
-    <button class="${state.workSeg==='new'?'on':''}" data-act="work-seg" data-v="new">جديد <span class="n">${newList.length}</span></button>
-    <button class="${state.workSeg==='followup'?'on':''}" data-act="work-seg" data-v="followup">متابعة <span class="n">${fupList.length}</span></button>
-  </div>
+  return `${subTopBar(title, `${curList.length} حالات`)}
   <div class="scroll no-tabs">
     ${curList.length ? curList.map(c=>`
     <button class="pcard tap ${c.late?'late':''}" data-act="open-case" data-id="${c.id}">
@@ -684,26 +673,28 @@ function renderWorkList(){
     </button>`).join('') : `
     <div class="empty">
       <div class="eic">${ic('check')}</div>
-      <h3>مفيش حالات في «${state.workSeg==='new'?'جديد':'متابعة'}»</h3>
+      <h3>مفيش حالات في «${title}»</h3>
       <p>خلّصت كل الحالات المتاحة هنا.</p>
     </div>`}
   </div>
-  ${renderTabs()}<div class="homeind"></div>`;
+  <div class="homeind"></div>`;
 }
 
-/* ===== SHOGHLY: FULL FOCUS CASE VIEW (NO BOTTOM TAB BAR!) ===== */
+/* ===== FULL FOCUS CASE VIEW ===== */
 function renderCaseFocus(){
-  const curList = visibleCases(state.workSeg);
+  const seg = state.screen==='followup' ? 'followup' : 'new';
+  const curList = visibleCases(seg);
   const c = state.cases.find(x=>x.id===state.openCaseId) || curList[0];
-  if(!c){ state.openCaseId=null; return renderWorkList(); }
+  if(!c){ state.openCaseId=null; return renderWorkList(seg); }
   const idx = curList.findIndex(x=>x.id===c.id);
   const called = !!state.calledIds[c.id];
   const triesText = c.tries===0 ? 'دي أول مكالمة ليه' : `المحاولة ${c.tries} من ٣`;
+  const backLbl = seg==='new' ? 'جديد' : 'متابعة';
 
   return `${statusBar()}
   <div class="fbar">
-    <button class="backbtn" data-act="back-list">${ic('arrowr','s')} شغلي</button>
-    <span class="fpos">${idx>=0?`${idx+1} من ${curList.length}`:''} · ${c.seg==='new'?'جديد':'متابعة'}</span>
+    <button class="backbtn" data-act="back-list">${ic('arrowr','s')} ${backLbl}</button>
+    <span class="fpos">${idx>=0?`${idx+1} من ${curList.length}`:''} · ${backLbl}</span>
   </div>
   <div class="scroll focus-scroll">
     <div class="card">
@@ -1232,8 +1223,10 @@ function render(){
     inner = renderCcConfirm(false);
   } else if(state.screen==='noshow'){
     inner = renderCcNoShow(false);
+  } else if(state.screen==='followup'){
+    inner = state.openCaseId ? renderCaseFocus() : renderWorkList('followup');
   } else {
-    inner = state.openCaseId ? renderCaseFocus() : renderWorkList();
+    inner = state.openCaseId ? renderCaseFocus() : renderWorkList('new');
   }
   document.body.classList.toggle('dark', state.dark);
   document.getElementById('root').innerHTML = `<div class="phone ${state.dark?'dark':''}">${inner}${renderSheet()}${renderToast()}</div>`;
@@ -1265,7 +1258,8 @@ function openBookSheet(opts){
 }
 
 function moveToNextOrList(){
-  const list = visibleCases(state.workSeg);
+  const seg = state.screen==='followup' ? 'followup' : 'new';
+  const list = visibleCases(seg);
   state.openCaseId = list.length ? list[0].id : null;
 }
 
@@ -1327,11 +1321,12 @@ document.addEventListener('click', (e)=>{
   if(act==='back-list'){ state.openCaseId=null; state.callWarnId=null; render(); return; }
   if(act==='jump-case'){
     const c = state.cases.find(x=>x.id===id);
-    if(c){ state.sheet=null; state.screen='work'; state.workSeg=c.seg; state.openCaseId=c.id; render(); }
+    if(c){ state.sheet=null; state.screen=c.seg; state.openCaseId=c.id; render(); }
     return;
   }
   if(act==='next-case'){
-    const list = visibleCases(state.workSeg);
+    const seg = state.screen==='followup' ? 'followup' : 'new';
+    const list = visibleCases(seg);
     const idx = list.findIndex(x=>x.id===id);
     if(list.length>1){ state.openCaseId = list[(idx+1)%list.length].id; state.callWarnId=null; render(); }
     return;
