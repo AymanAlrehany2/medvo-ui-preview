@@ -6,7 +6,7 @@
 <title>MEDVO · الرئيسية بالمربعات (Bento Hub)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --g900:#0A2519; --g800:#113B27; --g700:#175035; --g600:#238659; --g100:#DCEBE4; --g50:#EEF5F1;
@@ -29,9 +29,9 @@ body{font-family:'Tajawal',system-ui,sans-serif;color:var(--ink);display:flex;al
 button,input{font:inherit;color:inherit;border:0;background:none}
 button{cursor:pointer}
 .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.i.s{width:18px;height:18px}
-svg.i.xs{width:15px;height:15px}
+svg.i{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:16px;height:16px}
+svg.i.xs{width:13px;height:13px}
 
 /* preview side panel (desktop only, collapses cleanly on real mobile) */
 .pbar{width:216px;flex:none;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid rgba(17,59,39,.1);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 20px rgba(17,59,39,.08);position:sticky;top:16px}
@@ -64,70 +64,79 @@ svg.i.xs{width:15px;height:15px}
 .status .r{display:flex;gap:6px;align-items:center}
 .homeind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);opacity:.82;z-index:60;pointer-events:none}
 
-/* header — exact mockup typography & spacing */
-.hdr{padding:6px 20px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
-.hdr h1{font-size:32px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
-.hdr .sub{font-size:14px;color:var(--ink2);margin-top:3px;font-weight:500;display:flex;align-items:center;gap:6px}
-.br-link{display:inline-flex;align-items:center;gap:3px;color:var(--g700);font-weight:700}
+/* header — slim, light, refined iOS-26 typography */
+.hdr{padding:6px 18px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.hdr h1{font-size:21px;font-weight:700;letter-spacing:-.2px;line-height:1.18}
+.hdr .sub{font-size:12.5px;color:var(--ink2);margin-top:2px;font-weight:400;display:flex;align-items:center;gap:5px}
+.br-link{display:inline-flex;align-items:center;gap:3px;color:var(--g700);font-weight:500}
 .dark .br-link{color:var(--g600)}
-.icbtn{width:42px;height:42px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow);position:relative;flex:none}
-.icbtn .dot{position:absolute;top:9px;left:10px;width:8px;height:8px;border-radius:50%;background:var(--gold);border:2px solid var(--surface)}
+.icbtn{width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;position:relative;flex:none}
+.icbtn .dot{position:absolute;top:7px;left:8px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .row{display:flex;align-items:center}
 .gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}
 
-/* ===== LUXURY FINTECH 3-LAYER HOME HUB (Revolut / Wise / Shopify style) ===== */
-.hero-card{margin:12px 16px 0;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(135deg,#0A2519 0%,#113B27 58%,#1B593C 100%);color:#fff;box-shadow:0 14px 32px rgba(10,37,25,.24);position:relative;overflow:hidden}
-.dark .hero-card{background:linear-gradient(135deg,#102D20 0%,#184732 58%,#236B4B 100%);box-shadow:0 14px 32px rgba(0,0,0,.45)}
-.hero-card::before{content:'';position:absolute;top:-40px;left:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,58,.28) 0%,transparent 70%);pointer-events:none}
-.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.hero-lbl{font-size:12.5px;color:rgba(255,255,255,.72);font-weight:600}
-.hero-num{font-size:34px;font-weight:800;line-height:1.1;margin-top:2px;letter-spacing:-.5px}
-.hero-num small{font-size:14px;font-weight:600;color:rgba(255,255,255,.78);margin-right:5px}
-.hero-chip{font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.14);color:#F7F0DF;backdrop-filter:blur(8px);white-space:nowrap}
-.hero-prog{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.75);font-weight:600}
-.hero-bar{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}
-.hero-bar i{display:block;height:100%;background:linear-gradient(90deg,#D4AF59,#F7E2A8);border-radius:5px}
-.hero-acts{display:flex;gap:8px;margin-top:14px}
-.hbtn{flex:1;height:40px;border-radius:14px;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+/* ===== ULTRA-SLIM REFINED 3-LAYER HOME HUB ===== */
+.hero-card{margin:8px 0 0;border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,#0B271B 0%,#113B27 60%,#195237 100%);color:#fff;box-shadow:0 8px 22px rgba(10,37,25,.16);position:relative;overflow:hidden}
+.dark .hero-card{background:linear-gradient(135deg,#102C20 0%,#174430 60%,#206144 100%);box-shadow:0 8px 22px rgba(0,0,0,.38)}
+.hero-card::before{content:'';position:absolute;top:-36px;left:-36px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,58,.24) 0%,transparent 70%);pointer-events:none}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero-lbl{font-size:11.5px;color:rgba(255,255,255,.72);font-weight:400}
+.hero-num{font-size:26px;font-weight:700;line-height:1.15;margin-top:1px}
+.hero-num small{font-size:12.5px;font-weight:400;color:rgba(255,255,255,.76);margin-right:5px}
+.hero-chip{font-size:11px;font-weight:500;padding:4px 9px;border-radius:16px;background:rgba(255,255,255,.13);color:#F7F0DF;white-space:nowrap}
+.hero-prog{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,.72);font-weight:400}
+.hero-bar{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.hero-bar i{display:block;height:100%;background:linear-gradient(90deg,#D4AF59,#F4DEA2);border-radius:4px}
+.hero-acts{display:flex;gap:8px;margin-top:12px}
+.hbtn{flex:1;height:35px;border-radius:12px;font-size:12.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .12s}
 .hbtn:active{transform:scale(.97)}
-.hbtn.solid{background:#fff;color:#113B27}
-.hbtn.glass{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.hbtn.solid{background:#fff;color:#113B27;font-weight:700}
+.hbtn.glass{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.16)}
 
-/* Compact 4-column Monochromatic Action Grid Card */
-.grid-card{background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:14px 12px 15px;margin-top:12px;border:1px solid var(--line)}
-.grid-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 6px 11px;font-size:13px;font-weight:800;color:var(--ink2)}
-.grid-hdr span.cnt{font-size:11.5px;font-weight:700;color:var(--ink3)}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.gitem{display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 2px;border-radius:16px;transition:background .12s,transform .12s}
+/* Slim 4-column Monochromatic Action Grid Card */
+.grid-card{background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 4px 14px rgba(10,44,34,.04);padding:11px 10px 12px;margin-top:10px;border:1px solid var(--line)}
+.grid-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 5px 8px;font-size:12px;font-weight:700;color:var(--ink2)}
+.grid-hdr span.cnt{font-size:11px;font-weight:400;color:var(--ink3)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gitem{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 2px;border-radius:14px;transition:background .12s,transform .12s}
 .gitem:active{background:var(--surface2);transform:scale(.95)}
-.gicon{width:50px;height:50px;border-radius:17px;background:var(--g50);color:var(--g800);display:grid;place-items:center;position:relative;border:1px solid rgba(17,59,39,.06)}
+.gicon{width:42px;height:42px;border-radius:14px;background:var(--g50);color:var(--g800);display:grid;place-items:center;position:relative;border:1px solid rgba(17,59,39,.05)}
 .dark .gicon{color:var(--g600);border-color:rgba(255,255,255,.06)}
-.gicon.gold{background:var(--gold50);color:var(--gold);border-color:rgba(184,145,58,.14)}
-.gicon.solid{background:var(--g800);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(17,59,39,.22)}
-.gbd{position:absolute;top:-5px;left:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--g800);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surface);line-height:1}
+.gicon.gold{background:var(--gold50);color:var(--gold);border-color:rgba(184,145,58,.12)}
+.gicon.solid{background:var(--g800);color:#fff;border-color:transparent}
+.gbd{position:absolute;top:-4px;left:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--g800);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:1.5px solid var(--surface);line-height:1}
 .gbd.red{background:var(--red)}
 .gbd.gold{background:var(--gold)}
-.glbl{font-size:12px;font-weight:700;color:var(--ink);text-align:center;line-height:1.2;white-space:nowrap}
+.glbl{font-size:11.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2;white-space:nowrap}
 
-/* Contextual "Needs Attention Now" live strip */
-.att-hdr{font-size:12.5px;font-weight:800;color:var(--ink3);margin:16px 6px 8px;display:flex;align-items:center;justify-content:space-between}
-.att-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
-.att-row{width:100%;display:flex;align-items:center;gap:11px;padding:12px 14px;text-align:right;transition:background .12s}
+/* Contextual "Needs Attention Now" slim live strip */
+.att-hdr{font-size:11.5px;font-weight:700;color:var(--ink3);margin:13px 5px 7px;display:flex;align-items:center;justify-content:space-between}
+.att-card{background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 4px 14px rgba(10,44,34,.04);border:1px solid var(--line);overflow:hidden}
+.att-row{width:100%;display:flex;align-items:center;gap:10px;padding:10px 13px;text-align:right;transition:background .12s}
 .att-row+.att-row{border-top:1px solid var(--line)}
 .att-row:active{background:var(--surface2)}
-.att-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.att-dot{width:6px;height:6px;border-radius:50%;background:var(--red);flex:none}
 .att-dot.gold{background:var(--gold)}
 .att-main{flex:1;min-width:0}
-.att-n{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.att-d{font-size:12.5px;color:var(--ink2);font-weight:500;margin-top:1px}
-.att-tag{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:12px;background:var(--red50);color:var(--red);flex:none}
+.att-n{font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-d{font-size:11.5px;color:var(--ink2);font-weight:400;margin-top:1px}
+.att-tag{font-size:11px;font-weight:500;padding:3px 8px;border-radius:10px;background:var(--red50);color:var(--red);flex:none}
 .att-tag.green{background:var(--g50);color:var(--g800)}
 .dark .att-tag.green{color:var(--g600)}
 
-.fab.hub-fab{bottom:26px}
-.scroll.no-tabs{padding-bottom:36px}
-.scroll.no-tabs-fab{padding-bottom:96px}
+/* Ultra-Slim iOS 26 Liquid Glass 5-Tab Floating Pill Dock */
+.glass-dock{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:362px;max-width:calc(100% - 20px);height:54px;border-radius:27px;background:rgba(255,255,255,.78);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 6px 24px rgba(10,44,34,.13),inset 0 0 0 1px rgba(255,255,255,.8);display:flex;align-items:center;padding:4px;gap:2px;z-index:40}
+.dark .glass-dock{background:rgba(24,33,29,.82);box-shadow:0 8px 28px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
+.glass-dock button{flex:1;height:46px;border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:500;color:var(--ink3);position:relative;min-width:0;transition:all .15s}
+.glass-dock button.on{background:var(--g50);color:var(--g800);font-weight:700}
+.dark .glass-dock button.on{color:var(--g600)}
+.glass-dock .gbd2{position:absolute;top:4px;right:12px;min-width:15px;height:15px;border-radius:8px;background:var(--g800);color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.glass-dock .gbd2.red{background:var(--red)}
+
+.fab.hub-fab{bottom:86px;height:44px;padding:0 16px 0 14px;border-radius:22px;font-size:13.5px;font-weight:700}
+.scroll.no-tabs{padding-bottom:90px}
+.scroll.no-tabs-fab{padding-bottom:144px}
 
 /* focus view top bar */
 .fbar{padding:6px 16px 0;display:flex;align-items:center;justify-content:space-between;flex:none}
@@ -151,31 +160,31 @@ svg.i.xs{width:15px;height:15px}
 .scroll.focus-scroll{padding-bottom:250px}
 .scroll::-webkit-scrollbar{width:0;height:0}
 
-/* ===== UNIFIED CALL CENTER PATIENT CARD (.pcard) — identical across شغلي / التأكيدات / عدم حضور ===== */
-.pcard{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:15px 16px;margin-bottom:10px;display:flex;flex-direction:column;gap:11px;text-align:right;width:100%;transition:transform .12s}
+/* ===== SLIM UNIFIED PATIENT CARD (.pcard) ===== */
+.pcard{background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 4px 14px rgba(10,44,34,.04);border:1px solid var(--line);padding:12px 14px;margin-bottom:8px;display:flex;flex-direction:column;gap:9px;text-align:right;width:100%;transition:transform .12s}
 .pcard.tap{cursor:pointer}
 .pcard.tap:active{transform:scale(.988)}
-.pcard.late{box-shadow:inset 0 0 0 1.5px var(--red),var(--shadow)}
-.pcard-top{display:flex;align-items:flex-start;gap:12px}
-.pcard-badge{width:46px;height:46px;border-radius:15px;background:var(--g50);color:var(--g800);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:800}
+.pcard.late{border-color:rgba(196,55,44,.4)}
+.pcard-top{display:flex;align-items:flex-start;gap:10px}
+.pcard-badge{width:40px;height:40px;border-radius:13px;background:var(--g50);color:var(--g800);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:700}
 .dark .pcard-badge{color:var(--g600)}
 .pcard-badge.wa{background:#E3F5EA;color:#1A8B4C}
 .dark .pcard-badge.wa{background:#163626;color:#4CC985}
-.pcard-badge b{font-size:17px;line-height:1.05}
-.pcard-badge small{font-size:10.5px;font-weight:700;opacity:.78;margin-top:1px}
+.pcard-badge b{font-size:14.5px;line-height:1.05}
+.pcard-badge small{font-size:9.5px;font-weight:500;opacity:.75;margin-top:1px}
 .pcard-main{flex:1;min-width:0}
 .pcard-row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pcard-name{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.pcard-ph{font-size:13.5px;color:var(--ink2);font-weight:600;margin-top:2px}
-.pcard-sub{font-size:12.5px;color:var(--ink3);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcard-note{background:var(--amber50);color:var(--amber);border-radius:12px;padding:8px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;line-height:1.45}
-.pcard-foot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.pcard-name{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.pcard-ph{font-size:12.5px;color:var(--ink2);font-weight:500;margin-top:1px}
+.pcard-sub{font-size:11.5px;color:var(--ink3);font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-note{background:var(--amber50);color:var(--amber);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;line-height:1.4}
+.pcard-foot{display:flex;align-items:center;gap:7px;padding-top:8px;border-top:1px solid var(--line)}
 .pcard-foot .sp{flex:1}
-.ic42{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
+.ic42{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
 .ic42.wa{background:#E5F4EA;border-color:#E5F4EA;color:#167A43}
 .dark .ic42.wa{background:#163626;border-color:#163626;color:#5AD394}
-.pcard-cta{height:42px;padding:0 16px;border-radius:21px;background:var(--g800);color:#fff;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
-.pcard-cta.soft{background:var(--g50);color:var(--g800);font-size:13.5px;height:36px;padding:0 13px}
+.pcard-cta{height:36px;padding:0 14px;border-radius:18px;background:var(--g800);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+.pcard-cta.soft{background:var(--g50);color:var(--g800);font-size:12px;font-weight:500;height:32px;padding:0 11px}
 .dark .pcard-cta.soft{color:var(--g600)}
 
 /* focus case card (exact mockup card) */
@@ -239,32 +248,32 @@ svg.i.xs{width:15px;height:15px}
 .dark .split-orb{background:rgba(30,40,36,.88);color:var(--g600);box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
 .split-orb .bd{position:absolute;top:2px;right:2px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;font-weight:800;border:2px solid var(--surface)}
 
-/* reception filter chips (exact mockup style) */
-.filters{display:flex;gap:8px;margin:12px 20px 0;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px}
+/* reception filter chips (slim refined) */
+.filters{display:flex;gap:6px;margin:10px 18px 0;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:2px}
 .filters::-webkit-scrollbar{display:none}
-.fchip{height:38px;padding:0 14px;border-radius:19px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
-.fchip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.fchip b{font-weight:800}
+.fchip{height:32px;padding:0 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+.fchip.on{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:700}
+.fchip b{font-weight:700}
 
-/* list cards (exact mockup .lcard, .ic44, .go) */
-.grp{font-size:13px;font-weight:800;color:var(--ink3);margin:14px 6px 8px;display:flex;align-items:center;gap:8px}
+/* list cards (slim refined) */
+.grp{font-size:11.5px;font-weight:700;color:var(--ink3);margin:12px 4px 7px;display:flex;align-items:center;gap:8px}
 .grp .ln{flex:1;height:1px;background:var(--line)}
-.lcard{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:14px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.lcard{background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 4px 14px rgba(10,44,34,.04);border:1px solid var(--line);padding:11px 13px;display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .lcard.col{flex-direction:column;align-items:stretch}
-.tcol{width:50px;flex:none;text-align:center}
-.tcol b{display:block;font-size:22px;font-weight:800;line-height:1}
-.tcol small{font-size:12px;color:var(--ink3);font-weight:700}
+.tcol{width:44px;flex:none;text-align:center}
+.tcol b{display:block;font-size:17px;font-weight:700;line-height:1}
+.tcol small{font-size:10.5px;color:var(--ink3);font-weight:500}
 .lmain{flex:1;min-width:0}
-.lmain .n{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lmain .d{font-size:13.5px;color:var(--ink2);font-weight:500;margin-top:2px}
-.lmain .pill{margin-top:7px}
+.lmain .n{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmain .d{font-size:12px;color:var(--ink2);font-weight:400;margin-top:2px}
+.lmain .pill{margin-top:5px}
 .vsep{width:1px;align-self:stretch;background:var(--line)}
-.acts{display:flex;gap:8px;align-items:center;flex:none}
-.ic44{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
+.acts{display:flex;gap:6px;align-items:center;flex:none}
+.ic44{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
 .ic44.wa{background:#E5F4EA;border-color:#E5F4EA;color:#167A43}
 .dark .ic44.wa{background:#163626;border-color:#163626;color:#5AD394}
-.go{height:44px;padding:0 15px;border-radius:22px;background:var(--g800);color:#fff;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:5px;white-space:nowrap}
-.go.outline{background:var(--surface2);color:var(--ink2);border:1px solid var(--line);font-size:14.5px;font-weight:700}
+.go{height:36px;padding:0 13px;border-radius:18px;background:var(--g800);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.go.outline{background:var(--surface2);color:var(--ink2);border:1px solid var(--line);font-size:12.5px;font-weight:500}
 .lcard.done{box-shadow:none;background:transparent;border:1px dashed var(--line);padding:10px 14px}
 .lcard.done .n{font-size:15.5px;color:var(--ink2)}
 .lcard.late{box-shadow:inset 0 0 0 1.5px var(--red),var(--shadow)}
@@ -565,7 +574,41 @@ function branchSub(){
   return `<button class="br-link" data-act="open-branch">${activeBranch()} ${ic('chevdown','xs')}</button>`;
 }
 
-function renderTabs(){ return ''; }
+function renderTabs(){
+  if(state.openCaseId) return ''; // hide glass dock inside Focus Case View
+  const newN = visibleCases('new').length;
+  const fupN = visibleCases('followup').length;
+  const hasLate = state.cases.some(c=>matchBranch(c) && c.late);
+  const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
+  const nN = state.noshows.filter(matchBranch).length;
+  const rcWait = visibleAppts().filter(a=>a.status==='wait').length;
+  const pN = state.yesterday.filter(x=>matchBranch(x) && x.status==='pending').length;
+  const extraOn = hasExtraRcTab();
+
+  if(state.role==='cc'){
+    return `<nav class="glass-dock">
+      <button class="${state.screen==='new'?'on':''}" data-act="go-screen" data-v="new">${ic('sparkle','s')}<span>جديد</span>${newN?`<span class="gbd2 ${hasLate?'red':''}">${newN}</span>`:''}</button>
+      <button class="${state.screen==='followup'?'on':''}" data-act="go-screen" data-v="followup">${ic('clock','s')}<span>متابعة</span>${fupN?`<span class="gbd2">${fupN}</span>`:''}</button>
+      <button class="${state.screen==='confirm'?'on':''}" data-act="go-screen" data-v="confirm">${ic('calcheck','s')}<span>التأكيدات</span>${cN?`<span class="gbd2">${cN}</span>`:''}</button>
+      <button class="${state.screen==='noshow'?'on':''}" data-act="go-screen" data-v="noshow">${ic('userx','s')}<span>عدم حضور</span>${nN?`<span class="gbd2 red">${nN}</span>`:''}</button>
+    </nav>`;
+  }
+  if(state.role==='rc'){
+    return `<nav class="glass-dock">
+      <button class="${state.screen==='today'?'on':''}" data-act="go-screen" data-v="today">${ic('home','s')}<span>اليوم</span>${rcWait?`<span class="gbd2">${rcWait}</span>`:''}</button>
+      <button class="${state.screen==='pending'?'on':''}" data-act="go-screen" data-v="pending">${ic('history','s')}<span>معلّقة</span>${pN?`<span class="gbd2">${pN}</span>`:''}</button>
+      ${extraOn ? `<button class="${state.screen==='extra'?'on':''}" data-act="go-screen" data-v="extra">${ic(extraRcIcon(),'s')}<span>${extraRcLabel()}</span></button>` : ''}
+    </nav>`;
+  }
+  // Hybrid: 5 one-word iOS 26 Liquid Glass tabs
+  return `<nav class="glass-dock">
+    <button class="${state.screen==='home'||state.screen==='noshow'||state.screen==='pending'||state.screen==='extra'?'on':''}" data-act="go-home">${ic('list','s')}<span>الرئيسية</span></button>
+    <button class="${state.screen==='new'?'on':''}" data-act="go-screen" data-v="new">${ic('sparkle','s')}<span>جديد</span>${newN?`<span class="gbd2 ${hasLate?'red':''}">${newN}</span>`:''}</button>
+    <button class="${state.screen==='followup'?'on':''}" data-act="go-screen" data-v="followup">${ic('clock','s')}<span>متابعة</span>${fupN?`<span class="gbd2">${fupN}</span>`:''}</button>
+    <button class="${state.screen==='confirm'?'on':''}" data-act="go-screen" data-v="confirm">${ic('calcheck','s')}<span>التأكيدات</span>${cN?`<span class="gbd2">${cN}</span>`:''}</button>
+    <button class="${state.screen==='today'?'on':''}" data-act="go-screen" data-v="today">${ic('home','s')}<span>اليوم</span>${rcWait?`<span class="gbd2">${rcWait}</span>`:''}</button>
+  </nav>`;
+}
 
 function renderHomeHub(){
   const newList = visibleCases('new');
@@ -625,37 +668,14 @@ function renderHomeHub(){
       </div>
     </div>
 
-    <!-- Layer 2: Compact 4-in-a-row Monochromatic Action Cards -->
-    ${showCc ? `
+    <!-- Layer 2: Compact Non-Duplicated Secondary Grid (Hybrid shows the 3 extra sections + walkin!) -->
+    ${state.role==='hybrid' ? `
     <div class="grid-card">
-      <div class="grid-hdr"><span>الكول سنتر</span><span class="cnt">${ccTotal} مفتوح</span></div>
-      <div class="g4">
-        <button class="gitem" data-act="go-screen" data-v="new">
-          <div class="gicon">${ic('sparkle','s')}${newN?`<span class="gbd ${hasLate?'red':''}">${newN}</span>`:''}</div>
-          <span class="glbl">جديد</span>
-        </button>
-        <button class="gitem" data-act="go-screen" data-v="followup">
-          <div class="gicon gold">${ic('clock','s')}${fupN?`<span class="gbd gold">${fupN}</span>`:''}</div>
-          <span class="glbl">متابعة</span>
-        </button>
-        <button class="gitem" data-act="go-screen" data-v="confirm">
-          <div class="gicon">${ic('calcheck','s')}${cN?`<span class="gbd">${cN}</span>`:''}</div>
-          <span class="glbl">التأكيدات</span>
-        </button>
+      <div class="grid-hdr"><span>أقسام إضافية</span><span class="cnt">وصول سريع</span></div>
+      <div class="${extraOn?'g4':'g3'}">
         <button class="gitem" data-act="go-screen" data-v="noshow">
           <div class="gicon">${ic('userx','s')}${nN?`<span class="gbd red">${nN}</span>`:''}</div>
           <span class="glbl">عدم حضور</span>
-        </button>
-      </div>
-    </div>` : ''}
-
-    ${showRc ? `
-    <div class="grid-card">
-      <div class="grid-hdr"><span>الاستقبال</span><span class="cnt">${rcWait} منتظر الآن</span></div>
-      <div class="${extraOn?'g4':'g3'}">
-        <button class="gitem" data-act="go-screen" data-v="today">
-          <div class="gicon">${ic('home','s')}${rcWait?`<span class="gbd">${rcWait}</span>`:''}</div>
-          <span class="glbl">اليوم</span>
         </button>
         <button class="gitem" data-act="go-screen" data-v="pending">
           <div class="gicon gold">${ic('history','s')}${pN?`<span class="gbd gold">${pN}</span>`:''}</div>
@@ -698,19 +718,18 @@ function renderHomeHub(){
       </div>
     ` : ''}
   </div>
-  <div class="homeind"></div>`;
+  ${renderTabs()}<div class="homeind"></div>`;
 }
 
-function subTopBar(title, sub){
+function subTopBar(title, sub, showBack=false){
   return `${statusBar()}
-  <div class="fbar">
-    <button class="backbtn" data-act="go-home">${ic('arrowr','s')} الرئيسية</button>
-    <div class="row gap8">
-      <button class="icbtn" style="width:38px;height:38px" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
-    </div>
-  </div>
-  <div class="hdr" style="padding-top:10px">
+  ${showBack ? `<div class="fbar">
+    <button class="backbtn" style="height:34px;font-size:13px;font-weight:700" data-act="go-home">${ic('arrowr','xs')} الرئيسية</button>
+    <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
+  </div>` : ''}
+  <div class="hdr" style="padding-top:${showBack?'8px':'6px'}">
     <div><h1>${title}</h1><div class="sub">${branchSub()}${sub?` · ${sub}`:''}</div></div>
+    ${showBack ? '' : `<button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>`}
   </div>`;
 }
 
@@ -761,7 +780,7 @@ function renderWorkList(seg){
       <p>خلّصت كل الحالات المتاحة هنا.</p>
     </div>`}
   </div>
-  <div class="homeind"></div>`;
+  ${renderTabs()}<div class="homeind"></div>`;
 }
 
 /* ===== FULL FOCUS CASE VIEW ===== */
@@ -878,7 +897,7 @@ function renderCcConfirm(withSubSeg=false){
 function renderCcNoShow(withSubSeg=false){
   const list = state.noshows.filter(matchBranch);
   const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
-  return `${subTopBar('عدم حضور', `${list.length} حالات للمتابعة`)}
+  return `${subTopBar('عدم حضور', `${list.length} حالات للمتابعة`, state.role==='hybrid')}
   <div class="scroll no-tabs">
     ${list.length ? list.map(x=>`
     <div class="pcard">
@@ -918,7 +937,7 @@ function renderReception(){
   if(sub==='pending'){
     const list = state.yesterday.filter(matchBranch);
     const days = [...new Set(list.map(y=>y.dayLabel))];
-    return `${subTopBar('مواعيد معلّقة', 'مواعيد سابقة لم يُسجّل حضورها')}
+    return `${subTopBar('مواعيد معلّقة', 'مواعيد سابقة لم يُسجّل حضورها', state.role==='hybrid')}
     <div class="scroll no-tabs">
       ${days.map(dl=>`
         <div class="grp">${dl} <span class="ln"></span></div>
@@ -940,7 +959,7 @@ function renderReception(){
   if(sub==='extra' && extraOn){
     const list = state.online.filter(matchBranch);
     const isLab = state.orgType==='lab';
-    return `${subTopBar(extraRcLabel(), isLab?'طلبات السحب المنزلي اليوم':'الكشف الأونلاين اليوم')}
+    return `${subTopBar(extraRcLabel(), isLab?'طلبات السحب المنزلي اليوم':'الكشف الأونلاين اليوم', state.role==='hybrid')}
     <div class="scroll no-tabs">
       ${list.map(o=>`
       <div class="lcard ${o.status==='attended'?'done':''}">
@@ -1026,8 +1045,8 @@ function renderReception(){
     <button class="fchip ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">ملغي <b>${counts.cancelled}</b></button>
   </div>
   <div class="scroll no-tabs-fab">${bodyHtml}</div>
-  <button class="fab hub-fab" data-act="open-walkin">${ic('plus')} حجز مباشر</button>
-  <div class="homeind"></div>`;
+  <button class="fab hub-fab" data-act="open-walkin">${ic('plus','s')} حجز مباشر</button>
+  ${renderTabs()}<div class="homeind"></div>`;
 }
 
 /* ===== BOTTOM SHEETS ===== */
@@ -1359,7 +1378,8 @@ document.addEventListener('click', (e)=>{
   if(act==='go-home'){ state.screen='home'; state.openCaseId=null; state.callWarnId=null; render(); return; }
   if(act==='go-screen'){ state.screen=val; state.openCaseId=null; render(); return; }
   if(act==='cfg-role'){
-    state.role=val; state.openCaseId=null; state.screen='home';
+    state.role=val; state.openCaseId=null;
+    state.screen = val==='cc' ? 'new' : val==='rc' ? 'today' : 'home';
     const rs=document.getElementById('roleSel'); if(rs) rs.value=val;
     render(); return;
   }
@@ -1752,7 +1772,7 @@ document.getElementById('roleSel').addEventListener('change', (e)=>{
   state.role = e.target.value;
   state.openCaseId = null;
   state.sheet = null;
-  state.screen = 'home';
+  state.screen = state.role==='cc' ? 'new' : state.role==='rc' ? 'today' : 'home';
   render();
 });
 document.getElementById('branchModeSel').addEventListener('change', (e)=>{
