@@ -97,13 +97,31 @@ svg.i.xs{width:15px;height:15px}
 .scroll.focus-scroll{padding-bottom:250px}
 .scroll::-webkit-scrollbar{width:0;height:0}
 
-/* queue list card (shoghly list view) */
-.qcard{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:transform .12s;text-align:right;width:100%}
-.qcard:active{transform:scale(.985)}
-.qcard.late{box-shadow:inset 0 0 0 1.5px var(--red),var(--shadow)}
-.qtop{display:flex;align-items:center;gap:12px}
-.qmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);font-weight:600}
-.qreason{background:var(--amber50);color:var(--amber);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;line-height:1.45}
+/* ===== UNIFIED CALL CENTER PATIENT CARD (.pcard) — identical across شغلي / التأكيدات / عدم حضور ===== */
+.pcard{background:var(--surface);border-radius:22px;box-shadow:var(--shadow);padding:15px 16px;margin-bottom:10px;display:flex;flex-direction:column;gap:11px;text-align:right;width:100%;transition:transform .12s}
+.pcard.tap{cursor:pointer}
+.pcard.tap:active{transform:scale(.988)}
+.pcard.late{box-shadow:inset 0 0 0 1.5px var(--red),var(--shadow)}
+.pcard-top{display:flex;align-items:flex-start;gap:12px}
+.pcard-badge{width:46px;height:46px;border-radius:15px;background:var(--g50);color:var(--g800);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:800}
+.dark .pcard-badge{color:var(--g600)}
+.pcard-badge.wa{background:#E3F5EA;color:#1A8B4C}
+.dark .pcard-badge.wa{background:#163626;color:#4CC985}
+.pcard-badge b{font-size:17px;line-height:1.05}
+.pcard-badge small{font-size:10.5px;font-weight:700;opacity:.78;margin-top:1px}
+.pcard-main{flex:1;min-width:0}
+.pcard-row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pcard-name{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.pcard-sub{font-size:13px;color:var(--ink2);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-note{background:var(--amber50);color:var(--amber);border-radius:12px;padding:8px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;line-height:1.45}
+.pcard-foot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.pcard-foot .sp{flex:1}
+.ic42{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
+.ic42.wa{background:#E5F4EA;border-color:#E5F4EA;color:#167A43}
+.dark .ic42.wa{background:#163626;border-color:#163626;color:#5AD394}
+.pcard-cta{height:42px;padding:0 16px;border-radius:21px;background:var(--g800);color:#fff;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
+.pcard-cta.soft{background:var(--g50);color:var(--g800);font-size:13.5px;height:36px;padding:0 13px}
+.dark .pcard-cta.soft{color:var(--g600)}
 
 /* focus case card (exact mockup card) */
 .card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
@@ -583,19 +601,22 @@ function renderWorkList(){
   </div>
   <div class="scroll">
     ${curList.length ? curList.map(c=>`
-    <button class="qcard ${c.late?'late':''}" data-act="open-case" data-id="${c.id}">
-      <div class="qtop">
-        <div class="av sm ${c.wa?'wa':''}">${c.wa?ic('wa','s'):c.init}</div>
-        <div class="lmain">
-          <div class="n">${c.name}</div>
-          <div class="d">كشف ${c.spec} · ${c.source} · ${c.branch}</div>
+    <button class="pcard tap ${c.late?'late':''}" data-act="open-case" data-id="${c.id}">
+      <div class="pcard-top">
+        <div class="pcard-badge ${c.wa?'wa':''}">${c.wa?ic('wa','s'):`<b>${c.init}</b>`}</div>
+        <div class="pcard-main">
+          <div class="pcard-row1">
+            <span class="pcard-name">${c.name}</span>
+            ${c.late ? `<span class="pill red">${ic('clock','xs')} ${c.late}</span>` : `<span class="pill gray">${c.source}</span>`}
+          </div>
+          <div class="pcard-sub">كشف ${c.spec} · ${c.branch} · <span class="ltr">${c.displayPhone}</span></div>
         </div>
-        ${c.late ? `<span class="pill red">${ic('clock','xs')} ${c.late}</span>` : ic('chevl','s')}
       </div>
-      ${c.prevReason ? `<div class="qreason">${ic('clock','xs')}<span>${c.prevReason}</span></div>` : ''}
-      <div class="qmeta">
-        <span class="ltr">${c.displayPhone}</span>
-        <span class="row gap6"><span class="dots">${[0,1,2].map(k=>`<i class="${k<c.tries?'f':''}"></i>`).join('')}</span> ${c.tries===0?'أول مكالمة':`${c.tries}/٣`}</span>
+      ${c.prevReason ? `<div class="pcard-note">${ic('clock','xs')}<span>${c.prevReason}</span></div>` : ''}
+      <div class="pcard-foot">
+        <span class="row gap6" style="font-size:12.5px;color:var(--ink2);font-weight:600"><span class="dots">${[0,1,2].map(k=>`<i class="${k<c.tries?'f':''}"></i>`).join('')}</span> ${c.tries===0?'أول مكالمة':`${c.tries}/٣`}</span>
+        <span class="sp"></span>
+        <span class="pcard-cta soft">فتح الحالة ${ic('arrowl','xs')}</span>
       </div>
     </button>`).join('') : `
     <div class="empty">
@@ -690,27 +711,28 @@ function renderCcConfirm(withSubSeg=false){
   <div class="scroll">
     ${pending.length ? `<div class="grp">مواعيد اليوم (${pending.length}) <span class="ln"></span></div>` : ''}
     ${pending.map(x=>`
-    <div class="lcard col">
-      <div class="row gap12">
-        <div class="tcol"><b>${x.time}</b><small>${x.ampm}</small></div>
-        <div class="vsep"></div>
-        <div class="lmain">
-          <div class="n">${x.name}</div>
-          <div class="d">${x.doc} · ${x.branch}</div>
-          <div class="row gap6" style="margin-top:6px;flex-wrap:wrap">
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pcard-badge"><b>${x.time}</b><small>${x.ampm}</small></div>
+        <div class="pcard-main">
+          <div class="pcard-row1">
+            <span class="pcard-name">${x.name}</span>
             ${waPill(x.waStatus)}
-            ${x.tries>0 ? `<span class="pill red">لم يرد ${x.tries}/٣</span>` : ''}
-            ${state.calledIds[x.id] ? `<span class="pill green">${ic('check','xs')} تم الاتصال</span>` : ''}
           </div>
+          <div class="pcard-sub">${x.doc} · ${x.branch}</div>
         </div>
       </div>
+      ${x.tries>0 || state.calledIds[x.id] ? `<div class="row gap6" style="flex-wrap:wrap">
+        ${x.tries>0 ? `<span class="pill red">لم يرد ${x.tries}/٣</span>` : ''}
+        ${state.calledIds[x.id] ? `<span class="pill green">${ic('check','xs')} تم الاتصال</span>` : ''}
+      </div>` : ''}
       ${state.callWarnId===x.id ? `<div class="call-warn" style="margin-top:0">${ic('alert','s')}<span>اتصل بالمريض الأول قبل تسجيل عدم الرد</span></div>` : ''}
-      <div class="row gap8" style="padding-top:8px;border-top:1px solid var(--line)">
-        <button class="ic44" data-act="call-confirm" data-id="${x.id}" data-phone="${x.phone}" aria-label="اتصال">${ic('phone','s')}</button>
-        <button class="ic44 wa" data-act="wa-open" data-phone="${x.phone}" aria-label="واتساب">${ic('wa','s')}</button>
-        <span style="flex:1"></span>
-        <button class="go" data-act="confirm-appt" data-id="${x.id}">${ic('check','s')} أكّد</button>
-        <button class="ic44" data-act="open-cfmenu" data-id="${x.id}" aria-label="نتائج أخرى">${ic('more','s')}</button>
+      <div class="pcard-foot">
+        <button class="ic42" data-act="call-confirm" data-id="${x.id}" data-phone="${x.phone}" aria-label="اتصال">${ic('phone','s')}</button>
+        <button class="ic42 wa" data-act="wa-open" data-phone="${x.phone}" aria-label="واتساب">${ic('wa','s')}</button>
+        <span class="sp"></span>
+        <button class="pcard-cta" data-act="confirm-appt" data-id="${x.id}">${ic('check','s')} أكّد</button>
+        <button class="ic42" data-act="open-cfmenu" data-id="${x.id}" aria-label="نتائج أخرى">${ic('more','s')}</button>
       </div>
     </div>`).join('')}
     ${done.length ? `<button class="grp" style="width:100%" data-act="toggle-cf-done"><span>تم التعامل معهم (${done.length})</span><span class="ln"></span>${ic('chevdown','xs')}</button>` : ''}
@@ -742,23 +764,23 @@ function renderCcNoShow(withSubSeg=false){
   </div>` : ''}
   <div class="scroll">
     ${list.length ? list.map(x=>`
-    <div class="lcard col">
-      <div class="row gap12">
-        <div class="av sm">${x.name[0]}</div>
-        <div class="lmain">
-          <div class="n">${x.name}</div>
-          <div class="d"><span class="ltr">${x.displayPhone}</span> · ${x.doc}</div>
-          <span class="pill red">${ic('clock','xs')} ${x.missedAt}</span>
-        </div>
-        <div class="acts">
-          <button class="ic44" data-act="dial" data-phone="${x.phone}">${ic('phone','s')}</button>
-          <button class="ic44 wa" data-act="wa-open" data-phone="${x.phone}">${ic('wa','s')}</button>
+    <div class="pcard">
+      <div class="pcard-top">
+        <div class="pcard-badge"><b>${x.name[0]}</b></div>
+        <div class="pcard-main">
+          <div class="pcard-row1">
+            <span class="pcard-name">${x.name}</span>
+            <span class="pill red">${ic('clock','xs')} ${x.missedAt}</span>
+          </div>
+          <div class="pcard-sub">${x.doc} · ${x.branch} · <span class="ltr">${x.displayPhone}</span></div>
         </div>
       </div>
-      <div class="ns-acts">
-        <button class="ns-btn pri" data-act="open-book" data-from="noshow" data-id="${x.id}">${ic('cal','xs')} إعادة حجز</button>
-        <button class="ns-btn" data-act="open-fup" data-from="noshow" data-id="${x.id}">${ic('clock','xs')} متابعة لاحقاً</button>
-        <button class="ns-btn" data-act="open-close" data-from="noshow" data-id="${x.id}">${ic('cancel','xs')} إغلاق</button>
+      <div class="pcard-foot">
+        <button class="ic42" data-act="dial" data-phone="${x.phone}" aria-label="اتصال">${ic('phone','s')}</button>
+        <button class="ic42 wa" data-act="wa-open" data-phone="${x.phone}" aria-label="واتساب">${ic('wa','s')}</button>
+        <span class="sp"></span>
+        <button class="pcard-cta" data-act="open-book" data-from="noshow" data-id="${x.id}">${ic('cal','s')} إعادة حجز</button>
+        <button class="ic42" data-act="open-nsmenu" data-id="${x.id}" aria-label="خيارات">${ic('more','s')}</button>
       </div>
     </div>`).join('') : `
     <div class="empty">
@@ -1090,6 +1112,18 @@ function renderSheet(){
       </div>
       <button class="primary" data-act="attend-confirm-svc">${ic('check')} تأكيد الحضور بالخدمة</button>
     `}`;
+  }
+
+  else if(s.type==='nsmenu'){
+    const x = s.ns;
+    content = `<div class="asheet">
+      <div class="ttl">
+        <div class="pcard-badge"><b>${x.name[0]}</b></div>
+        <div class="lmain"><div class="n">${x.name}</div><div class="d">${x.doc} · ${x.missedAt}</div></div>
+      </div>
+      <button class="opt2" data-act="open-fup" data-from="noshow" data-id="${x.id}"><span class="ic">${ic('clock','s')}</span>متابعة لاحقاً</button>
+      <button class="opt2 danger" data-act="open-close" data-from="noshow" data-id="${x.id}"><span class="ic">${ic('cancel','s')}</span>إقفال الحالة</button>
+    </div>`;
   }
 
   else if(s.type==='cfmenu'){
@@ -1475,6 +1509,13 @@ document.addEventListener('click', (e)=>{
     state.calledIds[id] = true;
     state.callWarnId = null;
     showToast(`<b>اتصال:</b> <span class="ltr">${btn.dataset.phone}</span>`);
+    return;
+  }
+  if(act==='open-nsmenu'){
+    const ns = state.noshows.find(x=>x.id===id);
+    if(!ns) return;
+    state.sheet = {type:'nsmenu', ns};
+    render();
     return;
   }
   if(act==='open-cfmenu'){
