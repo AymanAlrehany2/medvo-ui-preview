@@ -477,8 +477,8 @@ const state = {
     {id:'cf4', time:'٨:٠٠', ampm:'م', name:'نورا سامي', phone:'01288899001', spec:'العظام', doc:'د. طارق منصور', branch:'المعادي', waStatus:'confirmed', status:'confirmed', tries:0}
   ],
   noshows: [
-    {id:'ns1', name:'حسام الدين علي', phone:'01066554433', displayPhone:'0106 655 4433', branch:'المعادي', spec:'العظام', doc:'د. طارق منصور', missedAt:'أمس · ٦:٣٠ م'},
-    {id:'ns2', name:'داليا شريف', phone:'01122334499', displayPhone:'0112 233 4499', branch:'المنيل', spec:'الجلدية', doc:'د. سارة علي', missedAt:'أمس · ٨:٠٠ م'}
+    {id:'ns1', name:'حسام الدين علي', phone:'01066554433', displayPhone:'0106 655 4433', branch:'المعادي', spec:'العظام', doc:'د. طارق منصور', missedAt:'أمس · ٦:٣٠ م', tries:0},
+    {id:'ns2', name:'داليا شريف', phone:'01122334499', displayPhone:'0112 233 4499', branch:'المنيل', spec:'الجلدية', doc:'د. سارة علي', missedAt:'أمس · ٨:٠٠ م', tries:0}
   ],
   appts: [
     {id:'a1', hour:'الساعة ٤', time:'٤:٣٠', ampm:'م', name:'منى خالد', phone:'01012340011', spec:'الجلدية', doc:'د. سارة علي', branch:'المعادي', status:'attended', service:'كشف بس', passed:true, late:''},
@@ -948,12 +948,13 @@ function renderCcNoShow(){
             <span class="pname">${x.name}</span>
             <span class="pill red">${ic('clock','xs')} ${x.missedAt}</span>
           </div>
-          <div class="pph"><span class="ltr">${x.displayPhone}</span></div>
-          <div class="psub">${x.spec} · ${x.doc} · ${x.branch}</div>
+          <div class="pph"><span class="ltr">${x.displayPhone}</span> ${state.calledIds[x.id]?`<span class="pill green" style="margin-right:4px">${ic('check','xs')} تم الاتصال</span>`:''}</div>
+          <div class="psub">${x.spec} · ${x.doc} · ${x.branch}${x.tries?` · لم يرد ${x.tries}/٣`:''}</div>
         </div>
       </div>
+      ${state.callWarnId===x.id ? `<div class="call-warn" style="margin-top:0">${ic('alert','s')}<span>اتصل بالمريض الأول قبل تسجيل عدم الرد</span></div>` : ''}
       <div class="pfoot">
-        <button class="ic36" data-act="dial" data-phone="${x.phone}" aria-label="اتصال">${ic('phone','s')}</button>
+        <button class="ic36" data-act="call-ns" data-id="${x.id}" data-phone="${x.phone}" aria-label="اتصال">${ic('phone','s')}</button>
         <button class="ic36 wa" data-act="wa-open" data-phone="${x.phone}" aria-label="واتساب">${ic('wa','s')}</button>
         <span class="sp"></span>
         <button class="btn-soft" data-act="open-book" data-from="noshow" data-id="${x.id}">${ic('cal','xs')} إعادة حجز</button>
@@ -1210,7 +1211,9 @@ function renderSheet(){
     const x = s.ns;
     content = `<div class="asheet">
       <div class="ttl"><div class="pbadge"><b>${x.name[0]}</b></div><div class="l-main"><div class="l-n">${x.name}</div><div class="l-d">${x.doc} · ${x.missedAt}</div></div></div>
-      <button class="opt2" data-act="open-fup" data-from="noshow" data-id="${x.id}"><span class="ic">${ic('clock','s')}</span>متابعة لاحقاً</button>
+      <button class="opt2" data-act="ns-noanswer" data-id="${x.id}"><span class="ic">${ic('phone','s')}</span>لم يتم الرد (${x.tries||0}/٣)</button>
+      <button class="opt2" data-act="open-fup" data-from="noshow" data-id="${x.id}"><span class="ic">${ic('clock','s')}</span>متابعة</button>
+      <button class="opt2" data-act="open-willcall" data-from="noshow" data-id="${x.id}"><span class="ic">${ic('back','s')}</span>هيرجع يتواصل</button>
       <button class="opt2 danger" data-act="open-close" data-from="noshow" data-id="${x.id}"><span class="ic">${ic('cancel','s')}</span>إقفال الحالة</button>
     </div>`;
   }
@@ -1488,11 +1491,34 @@ document.addEventListener('click', (e)=>{
     state.sheet=null; showToast(`<b>تم تسجيل المتابعة:</b> ${s.name} · ${dObj.label}`); return;
   }
 
-  if(act==='open-willcall'){ const c=state.cases.find(x=>x.id===id); if(c){ state.sheet={type:'willcall',refId:id,name:c.name,reason:'',err:false}; render(); } return; }
+  if(act==='call-ns'){ state.calledIds[id]=true; state.callWarnId=null; showToast(`<b>اتصال:</b> <span class="ltr">${btn.dataset.phone}</span>`); return; }
+  if(act==='ns-noanswer'){
+    const x=state.noshows.find(n=>n.id===id); if(!x) return;
+    state.sheet=null;
+    if(!state.calledIds[x.id]){ showCallWarn(x.id); return; }
+    const pt=x.tries||0; x.tries=Math.min(3,pt+1);
+    const idx=state.noshows.findIndex(n=>n.id===id);
+    if(x.tries>=3){
+      const rem=state.noshows.splice(idx,1)[0];
+      showToast(`<b>${x.name}: لم يتم الرد (٣/٣)</b><br>اتبعت رسالة واتساب أخيرة واتقفلت الحالة`, ()=>{ rem.tries=pt; state.noshows.splice(idx,0,rem); });
+    } else {
+      const mv=state.noshows.splice(idx,1)[0]; state.noshows.push(mv);
+      showToast(`<b>${x.name}: لم يتم الرد (${x.tries}/٣)</b><br>اتبعت رسالة واتساب وهنعاود التواصل`, ()=>{ mv.tries=pt; state.noshows.pop(); state.noshows.splice(idx,0,mv); });
+    }
+    return;
+  }
+  if(act==='open-willcall'){
+    const from=btn.dataset.from||'case';
+    const item = from==='noshow' ? state.noshows.find(x=>x.id===id) : state.cases.find(x=>x.id===id);
+    if(item){ state.sheet={type:'willcall',from,refId:id,name:item.name,reason:'',err:false}; render(); }
+    return;
+  }
   if(act==='save-willcall'){
     const r=(document.getElementById('wcReason')?.value||'').trim(); state.sheet.reason=r;
     if(!r){ state.sheet.err=true; render(); document.getElementById('wcReason')?.focus(); return; }
-    const s=state.sheet; state.cases=state.cases.filter(x=>x.id!==s.refId); state.doneToday++; moveToNextOrList();
+    const s=state.sheet;
+    if(s.from==='noshow') state.noshows=state.noshows.filter(x=>x.id!==s.refId);
+    else { state.cases=state.cases.filter(x=>x.id!==s.refId); state.doneToday++; }
     state.sheet=null; showToast(`<b>هيرجع يتواصل:</b> ${s.name} (تذكير بعد ٧ أيام)`); return;
   }
 
