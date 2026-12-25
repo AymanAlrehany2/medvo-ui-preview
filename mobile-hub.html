@@ -193,7 +193,17 @@ body.embed .phone{box-shadow:none!important}
 .pname{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .pph{font-size:13px;color:var(--ink2);font-weight:500;margin-top:2px}
 .psub{font-size:12px;color:var(--ink3);font-weight:400;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pnote{background:var(--amber50);color:var(--amber);border-radius:11px;padding:7px 10px;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:6px;line-height:1.45}
+/* Expandable 1-line AI / Follow-up Summary Strip inside .pcard */
+.pexp{width:100%;background:var(--surface2);border-radius:12px;padding:8px 10px;text-align:right;transition:background .12s}
+.pexp:active{background:var(--line)}
+.pexp-hd{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
+.pexp-hd .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.pexp-hd .ic-gold{color:var(--gold);flex:none;display:grid;place-items:center}
+.pexp-hd .chev{color:var(--ink3);flex:none;transition:transform .16s}
+.pexp.open .pexp-hd .tx{white-space:normal;overflow:visible}
+.pexp.open .pexp-hd .chev{transform:rotate(180deg)}
+.pexp-more{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2);line-height:1.55;display:flex;flex-direction:column;gap:5px}
+.pexp-lbl{font-size:11px;font-weight:700;color:var(--ink3)}
 .pfoot{display:flex;align-items:center;gap:7px;padding-top:9px;border-top:1px solid var(--line)}
 .pfoot .sp{flex:1}
 .ic36{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
@@ -444,7 +454,7 @@ const state = {
   schedMode: 'slots',      // slots | fcfs
   screen: 'home',          // hybrid/ops: home | new | followup | confirm | noshow | today | pending | extra ; owner: ow_today | ow_team | ow_reports | ow_more
   cfDoneOpen: false,
-  openCaseId: null,
+  expandedIds: {},         // inline accordion expand/collapse per case card
   rcFilter: 'wait',        // wait (DEFAULT) | attended | noshow | cancelled
   doneToday: 8,
   calledIds: {},
@@ -532,7 +542,6 @@ function subTopBar(title, sub, showBack=false){
 }
 
 function renderTabs(){
-  if(state.openCaseId) return '';
   if(state.role==='owner'){
     return `<nav class="glass-dock">
       <button class="${state.screen==='ow_today'?'on':''}" data-act="go-screen" data-v="ow_today">${ic('home','s')}<span>اليوم</span></button>
@@ -820,14 +829,18 @@ function renderOwner(){
   ${renderTabs()}<div class="homeind"></div>`;
 }
 
-/* ===== STANDALONE LIST VIEW (جديد / متابعة) ===== */
+/* ===== UNIFIED INLINE LIST VIEW (جديد / متابعة — identical workflow to التأكيدات & عدم حضور!) ===== */
 function renderWorkList(seg){
   const curList = visibleCases(seg);
   const title = seg==='new' ? 'جديد' : 'متابعة';
   return `${subTopBar(title, `${curList.length} حالات`)}
   <div class="scroll">
-    ${curList.length ? curList.map(c=>`
-    <button class="pcard tap ${c.late?'late':''}" data-act="open-case" data-id="${c.id}">
+    ${curList.length ? curList.map(c=>{
+      const isOpen = !!state.expandedIds[c.id];
+      const called = !!state.calledIds[c.id];
+      const previewTxt = c.prevReason ? `سبب المتابعة: ${c.prevReason}` : `${c.aiT}: ${c.ai}`;
+      return `
+    <div class="pcard">
       <div class="pcard-top">
         <div class="pbadge ${c.wa?'wa':''}">${c.wa?ic('wa','s'):`<b>${c.init}</b>`}</div>
         <div class="pmain">
@@ -835,78 +848,40 @@ function renderWorkList(seg){
             <span class="pname">${c.name}</span>
             ${c.late ? `<span class="pill red">${ic('clock','xs')} ${c.late}</span>` : `<span class="pill gray">${c.source}</span>`}
           </div>
-          <div class="pph"><span class="ltr">${c.displayPhone}</span></div>
+          <div class="pph"><span class="ltr">${c.displayPhone}</span> ${called?`<span class="pill green" style="margin-right:4px">${ic('check','xs')} تم الاتصال</span>`:''}</div>
           <div class="psub">${c.spec} · ${c.doc} · ${c.branch}</div>
         </div>
       </div>
-      ${c.prevReason ? `<div class="pnote">${ic('clock','xs')}<span>${c.prevReason}</span></div>` : ''}
+
+      <button class="pexp ${isOpen?'open':''}" data-act="toggle-expand" data-id="${c.id}">
+        <div class="pexp-hd">
+          <span class="ic-gold">${ic(c.prevReason?'clock':'sparkle','xs')}</span>
+          <span class="tx">${previewTxt}</span>
+          <span class="chev">${ic('chevdown','xs')}</span>
+        </div>
+        ${isOpen ? `<div class="pexp-more">
+          ${c.prevReason ? `<div><span class="pexp-lbl">${c.aiT}: </span>${c.ai}</div>` : ''}
+          <div class="row" style="justify-content:space-between">
+            <span>المحاولات: <b>${c.tries} من ٣</b></span>
+            <span>المصدر: <b>${c.source}</b></span>
+          </div>
+        </div>` : ''}
+      </button>
+
+      ${state.callWarnId===c.id ? `<div class="call-warn" style="margin-top:0">${ic('alert','s')}<span>اتصل بالمريض الأول قبل تسجيل عدم الرد</span></div>` : ''}
+
       <div class="pfoot">
-        <span class="row gap6" style="font-size:12px;color:var(--ink2)"><span class="dots">${[0,1,2].map(k=>`<i class="${k<c.tries?'f':''}"></i>`).join('')}</span> ${c.tries===0?'أول مكالمة':`${c.tries}/٣`}</span>
+        <button class="ic36" data-act="call-case" data-id="${c.id}" aria-label="اتصال">${ic('phone','s')}</button>
+        ${c.landline ? '' : `<button class="ic36 wa" data-act="wa-open" data-phone="${c.phone}" aria-label="واتساب">${ic('wa','s')}</button>`}
         <span class="sp"></span>
-        <span class="btn-soft">فتح الحالة ${ic('arrowl','xs')}</span>
+        <button class="btn-soft" data-act="open-book" data-from="case" data-id="${c.id}">${ic('check','xs')} حجز ميعاد</button>
+        <button class="ic36" data-act="open-casemenu" data-id="${c.id}" aria-label="نتائج أخرى">${ic('more','s')}</button>
       </div>
-    </button>`).join('') : `
+    </div>`;
+    }).join('') : `
     <div class="empty"><div class="eic">${ic('check')}</div><h3>مفيش حالات في «${title}»</h3><p>خلّصت كل الحالات المتاحة هنا.</p></div>`}
   </div>
   ${renderTabs()}<div class="homeind"></div>`;
-}
-
-/* ===== FOCUS CASE VIEW ===== */
-function renderCaseFocus(){
-  const seg = state.screen==='followup' ? 'followup' : 'new';
-  const curList = visibleCases(seg);
-  const c = state.cases.find(x=>x.id===state.openCaseId) || curList[0];
-  if(!c){ state.openCaseId=null; return renderWorkList(seg); }
-  const idx = curList.findIndex(x=>x.id===c.id);
-  const called = !!state.calledIds[c.id];
-  const backLbl = seg==='new' ? 'جديد' : 'متابعة';
-
-  return `${statusBar()}
-  <div class="fbar">
-    <button class="backbtn" data-act="back-list">${ic('arrowr','xs')} ${backLbl}</button>
-    <span class="fpos">${idx>=0?`${idx+1} من ${curList.length}`:''} · ${backLbl}</span>
-  </div>
-  <div class="scroll focus-scroll">
-    <div class="fcard">
-      <div class="who">
-        <div class="av ${c.wa?'wa':''}">${c.wa?ic('wa'):c.init}</div>
-        <div style="flex:1;min-width:0">
-          <h2>${c.name}</h2>
-          <div class="ph"><span class="ltr">${c.displayPhone}</span> ${called?`<span class="pill green">${ic('check','xs')} تم الاتصال</span>`:''}</div>
-        </div>
-      </div>
-      <div class="chips">
-        ${c.late?`<span class="pill red">${ic('clock','xs')} متأخر ${c.late}</span>`:''}
-        <span class="pill gray">كشف ${c.spec}</span>
-        <span class="pill gray">${c.source}</span>
-        <span class="pill gray">فرع ${c.branch}</span>
-      </div>
-      ${c.prevReason ? `<div class="pnote" style="margin-top:11px">${ic('clock','xs')}<span>سبب المتابعة السابقة: ${c.prevReason}</span></div>` : ''}
-      <div class="contact">
-        <button class="cbtn call" data-act="call-case" data-id="${c.id}">${ic('phone','s')} اتصال</button>
-        ${c.landline ? '' : `<button class="cbtn wa" data-act="wa-open" data-phone="${c.phone}">${ic('wa','s')} واتساب</button>`}
-      </div>
-      ${state.callWarnId===c.id ? `<div class="call-warn">${ic('alert','s')}<span>اتصل بالمريض الأول قبل تسجيل عدم الرد</span></div>` : ''}
-      <div class="ai"><div class="t">${ic('sparkle','xs')} ${c.aiT}</div><p>${c.ai}</p></div>
-      <div class="tries">
-        <span class="row gap8"><span class="dots">${[0,1,2].map(k=>`<i class="${k<c.tries?'f':''}"></i>`).join('')}</span>${c.tries===0?'أول مكالمة':`المحاولة ${c.tries} من ٣`}</span>
-        ${curList.length>1 ? `<button class="btn-soft neutral" data-act="next-case" data-id="${c.id}">التالية ${ic('arrowl','xs')}</button>` : ''}
-      </div>
-    </div>
-  </div>
-  <div class="dock">
-    <div class="lbl">نتيجة المكالمة</div>
-    <div class="big2">
-      <button class="rbig book" data-act="open-book" data-from="case" data-id="${c.id}">${ic('check','s')} حجز ميعاد</button>
-      <button class="rbig na" data-act="no-answer" data-id="${c.id}">لم يتم الرد</button>
-    </div>
-    <div class="small2">
-      <button class="rsm" data-act="open-fup" data-from="case" data-id="${c.id}">${ic('clock','xs')} متابعة</button>
-      <button class="rsm" data-act="open-willcall" data-id="${c.id}">${ic('back','xs')} هيرجع يتواصل</button>
-    </div>
-    <button class="quiet" data-act="open-close" data-from="case" data-id="${c.id}">إقفال الحالة</button>
-  </div>
-  <div class="homeind"></div>`;
 }
 
 /* ===== CONFIRMATIONS ===== */
@@ -1234,6 +1209,17 @@ function renderSheet(){
       <button class="primary" data-act="attend-confirm-svc">${ic('check','s')} تأكيد الحضور بالخدمة</button>`}`;
   }
 
+  else if(s.type==='casemenu'){
+    const c = s.c;
+    content = `<div class="asheet">
+      <div class="ttl"><div class="pbadge ${c.wa?'wa':''}">${c.wa?ic('wa','s'):`<b>${c.init}</b>`}</div><div class="l-main"><div class="l-n">${c.name}</div><div class="l-d">${c.spec} · ${c.doc}</div></div></div>
+      <button class="opt2" data-act="no-answer" data-id="${c.id}"><span class="ic">${ic('phone','s')}</span>لم يتم الرد (${c.tries}/٣)</button>
+      <button class="opt2" data-act="open-fup" data-from="case" data-id="${c.id}"><span class="ic">${ic('clock','s')}</span>متابعة</button>
+      <button class="opt2" data-act="open-willcall" data-id="${c.id}"><span class="ic">${ic('back','s')}</span>هيرجع يتواصل</button>
+      <button class="opt2 danger" data-act="open-close" data-from="case" data-id="${c.id}"><span class="ic">${ic('cancel','s')}</span>إقفال الحالة</button>
+    </div>`;
+  }
+
   else if(s.type==='nsmenu'){
     const x = s.ns;
     content = `<div class="asheet">
@@ -1360,9 +1346,9 @@ function render(){
   } else if(state.screen==='noshow'){
     inner = renderCcNoShow();
   } else if(state.screen==='followup'){
-    inner = state.openCaseId ? renderCaseFocus() : renderWorkList('followup');
+    inner = renderWorkList('followup');
   } else {
-    inner = state.openCaseId ? renderCaseFocus() : renderWorkList('new');
+    inner = renderWorkList('new');
   }
   document.body.classList.toggle('dark', state.dark);
   const wCls = state.vpW===360?'w360':state.vpW===430?'w430':'';
@@ -1419,18 +1405,11 @@ document.addEventListener('click', (e)=>{
   if(act==='go-home'){ state.screen='home'; state.openCaseId=null; state.callWarnId=null; render(); return; }
   if(act==='go-screen'){ state.screen=val; state.openCaseId=null; render(); return; }
   if(act==='rc-filter'){ state.rcFilter=val; render(); return; }
-  if(act==='open-case'){ state.openCaseId=id; render(); return; }
-  if(act==='back-list'){ state.openCaseId=null; state.callWarnId=null; render(); return; }
+  if(act==='toggle-expand'){ state.expandedIds[id]=!state.expandedIds[id]; render(); return; }
+  if(act==='open-casemenu'){ const c=state.cases.find(x=>x.id===id); if(c){ state.sheet={type:'casemenu',c}; render(); } return; }
   if(act==='jump-case'){
     const c = state.cases.find(x=>x.id===id);
-    if(c){ state.sheet=null; state.screen=c.seg; state.openCaseId=c.id; render(); }
-    return;
-  }
-  if(act==='next-case'){
-    const seg = state.screen==='followup' ? 'followup' : 'new';
-    const list = visibleCases(seg);
-    const idx = list.findIndex(x=>x.id===id);
-    if(list.length>1){ state.openCaseId = list[(idx+1)%list.length].id; state.callWarnId=null; render(); }
+    if(c){ state.sheet=null; state.screen=c.seg; state.expandedIds[c.id]=true; render(); }
     return;
   }
   if(act==='open-branch'){ state.sheet={type:'branch'}; render(); return; }
@@ -1448,6 +1427,7 @@ document.addEventListener('click', (e)=>{
   if(act==='no-answer'){
     const c = state.cases.find(x=>x.id===id);
     if(!c) return;
+    state.sheet = null;
     if(!state.calledIds[c.id]){ showCallWarn(c.id); return; }
     const prevTries = c.tries;
     c.tries = Math.min(3, c.tries + 1);
@@ -1455,13 +1435,11 @@ document.addEventListener('click', (e)=>{
     if(c.tries >= 3){
       const removed = state.cases.splice(idx,1)[0];
       state.doneToday++;
-      moveToNextOrList();
-      showToast(`<b>${c.name}: لم يتم الرد (٣/٣)</b><br>اتبعت رسالة واتساب أخيرة واتقفلت الحالة`, ()=>{ removed.tries=prevTries; state.cases.splice(idx,0,removed); state.doneToday--; state.openCaseId=removed.id; });
+      showToast(`<b>${c.name}: لم يتم الرد (٣/٣)</b><br>اتبعت رسالة واتساب أخيرة واتقفلت الحالة`, ()=>{ removed.tries=prevTries; state.cases.splice(idx,0,removed); state.doneToday--; });
     } else {
       const moved = state.cases.splice(idx,1)[0];
       state.cases.push(moved);
-      moveToNextOrList();
-      showToast(`<b>${c.name}: لم يتم الرد (${c.tries}/٣)</b><br>اتبعت رسالة واتساب وهنعاود التواصل`, ()=>{ moved.tries=prevTries; state.cases.pop(); state.cases.splice(idx,0,moved); state.openCaseId=moved.id; });
+      showToast(`<b>${c.name}: لم يتم الرد (${c.tries}/٣)</b><br>اتبعت رسالة واتساب وهنعاود التواصل`, ()=>{ moved.tries=prevTries; state.cases.pop(); state.cases.splice(idx,0,moved); });
     }
     return;
   }
