@@ -817,7 +817,7 @@ function renderOwner(){
       <button class="list-row" data-act="go-screen" data-v="ow_team">
         <span class="l-dot amber"></span>
         <div class="l-main"><div class="l-n">٣ مواعيد سابقة لم يُسجّل حضورها</div><div class="l-d">مطلوب تقفيلها من الاستقبال</div></div>
-        <span class="pill amber">معلّقة</span>
+        <span class="pill amber">حجز معلق</span>
       </button>
       <button class="list-row" data-act="go-screen" data-v="ow_reports">
         <span class="l-dot green"></span>
@@ -1277,7 +1277,7 @@ function renderShowcase(){
   const roles = [
     {id:'hybrid', t:'كول سنتر + استقبال', s:'5 تابات زجاجية + الرئيسية'},
     {id:'cc', t:'كول سنتر فقط', s:'جديد · متابعة · تأكيدات · عدم حضور'},
-    {id:'rc', t:'استقبال فقط', s:'اليوم · معلّقة · أونلاين / منزلي'},
+    {id:'rc', t:'استقبال فقط', s:'الحضور · حجز معلق · أونلاين / سحب منزلي'},
     {id:'owner', t:'صاحب المركز / مدير', s:'تجربة إدارة مستقلة وتقارير'}
   ];
   el.innerHTML = `
@@ -1559,7 +1559,7 @@ document.addEventListener('click', (e)=>{
     const a=state.sheet.appt; const ps=a.status; a.status='cancelled'; a.cancelReason=r;
     state.sheet=null; showToast(`<b>تم إلغاء الحجز:</b> ${a.name}`, ()=>{ a.status=ps; a.cancelReason=''; }); return;
   }
-  if(act==='yest-mark'){ const y=state.yesterday.find(x=>x.id===id); if(y){ y.status=val; showToast(`<b>مواعيد معلّقة:</b> ${y.name} (${val==='attended'?'حضر':'لم يحضر'})`, ()=>{ y.status='pending'; }); } return; }
+  if(act==='yest-mark'){ const y=state.yesterday.find(x=>x.id===id); if(y){ y.status=val; showToast(`<b>حجز معلق:</b> ${y.name} (${val==='attended'?'حضر':'لم يحضر'})`, ()=>{ y.status='pending'; }); } return; }
   if(act==='online-attend'){ const o=state.online.find(x=>x.id===id); if(o){ o.status='attended'; showToast(`<b>${extraRcLabel()}:</b> تم تأكيد ${o.name}`, ()=>{ o.status='wait'; }); } return; }
 });
 
