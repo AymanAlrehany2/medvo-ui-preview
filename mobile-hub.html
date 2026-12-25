@@ -325,6 +325,8 @@ body.embed .phone{box-shadow:none!important}
 .inp.err{border-color:var(--red);background:var(--red50)}
 .err-msg{color:var(--red);font-size:12.5px;font-weight:700;margin:6px 4px 0;display:flex;align-items:center;gap:5px}
 .rgrid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.rgrid.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rgrid.g2 .rpill{width:100%;height:44px;justify-content:center;text-align:center;padding:0 10px}
 .rpill{height:38px;padding:0 13px;border-radius:13px;border:1px solid var(--line);background:var(--surface2);font-size:13.5px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center}
 .rpill.on{border-color:var(--g800);background:var(--g50);color:var(--g800);font-weight:700}
 .dark .rpill.on{color:var(--g600)}
@@ -442,7 +444,7 @@ const TIME_SLOTS = [
   {t:'٥:٠٠',p:'م',off:false},{t:'٥:٣٠',p:'م',off:true},{t:'٦:٠٠',p:'م',off:false},{t:'٦:٣٠',p:'م',off:false},
   {t:'٧:٠٠',p:'م',off:false},{t:'٧:٣٠',p:'م',off:true},{t:'٨:٠٠',p:'م',off:false},{t:'٨:٣٠',p:'م',off:false}
 ];
-const CLOSE_REASONS = ['السعر غير مناسب','المكان بعيد','اتعالج في مكان تاني','رقم غلط','سبب آخر'];
+const CLOSE_REASONS = ['السعر غير مناسب','اتعالج في مكان تاني','رقم غلط','سبب آخر'];
 
 const state = {
   dark: false,
@@ -1174,7 +1176,7 @@ function renderSheet(){
 
   else if(s.type==='close'){
     content = `<h3>إقفال الحالة · ${s.name}</h3><div class="sh-sub">اختار سبب الإقفال</div>
-    <div class="rgrid">${CLOSE_REASONS.map(r=>`<button class="rpill ${s.reason===r?'on':''}" data-act="cl-reason" data-v="${r}">${r}</button>`).join('')}</div>
+    <div class="rgrid g2">${CLOSE_REASONS.map(r=>`<button class="rpill ${s.reason===r?'on':''}" data-act="cl-reason" data-v="${r}">${r}</button>`).join('')}</div>
     ${s.reason==='سبب آخر' || s.err ? `
       <div class="sec">${s.reason==='سبب آخر'?'اكتب سبب الإقفال (إجباري)':'سبب الإقفال'}</div>
       ${s.reason==='سبب آخر' ? `<input class="inp ${s.err?'err':''}" id="clOther" placeholder="اكتب السبب هنا" value="${s.other||''}">` : ''}
