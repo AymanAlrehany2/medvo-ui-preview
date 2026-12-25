@@ -415,6 +415,7 @@ const state = {
   cc2Sub: 'confirm',       // confirm | noshow (used in grid22)
   rc2Sub: 'pending',       // pending | extra (used in grid22)
   workSeg: 'new',          // new | followup
+  cfDoneOpen: false,       // collapsed by default in التأكيدات
   openCaseId: null,        // null = clean list view, id = full focus view (NO tab bar!)
   rcFilter: 'wait',        // wait (DEFAULT) | attended | noshow | cancelled
   doneToday: 8,
@@ -712,13 +713,13 @@ function renderCcConfirm(withSubSeg=false){
         <button class="ic44" data-act="open-cfmenu" data-id="${x.id}" aria-label="نتائج أخرى">${ic('more','s')}</button>
       </div>
     </div>`).join('')}
-    ${done.length ? `<div class="grp">تم التعامل معهم (${done.length}) <span class="ln"></span></div>` : ''}
-    ${done.map(x=>`
+    ${done.length ? `<button class="grp" style="width:100%" data-act="toggle-cf-done"><span>تم التعامل معهم (${done.length})</span><span class="ln"></span>${ic('chevdown','xs')}</button>` : ''}
+    ${done.length && state.cfDoneOpen ? done.map(x=>`
     <div class="lcard done">
       <div class="tcol"><b style="font-size:18px">${x.time}</b><small>${x.ampm}</small></div>
       <div class="lmain"><div class="n">${x.name}</div><div class="d">${x.doc}${x.cancelReason?` · ${x.cancelReason}`:''}</div></div>
-      <span class="pill ${x.status==='confirmed'?'green':x.status==='cancelled'?'red':'gray'}">${x.status==='confirmed'?'مؤكد':x.status==='cancelled'?'ملغي':'تم التأجيل'}</span>
-    </div>`).join('')}
+      <span class="pill ${x.status==='confirmed'?'green':x.status==='cancelled'||x.status==='noanswer'?'red':'gray'}">${x.status==='confirmed'?'مؤكد':x.status==='cancelled'?'ملغي':x.status==='noanswer'?'لم يرد ٣/٣':'تم التأجيل'}</span>
+    </div>`).join('') : ''}
   </div>
   ${renderTabs()}<div class="homeind"></div>`;
 }
@@ -1483,14 +1484,24 @@ document.addEventListener('click', (e)=>{
     render();
     return;
   }
+  if(act==='toggle-cf-done'){ state.cfDoneOpen=!state.cfDoneOpen; render(); return; }
   if(act==='cf-noanswer'){
     const cf = state.confirms.find(x=>x.id===id);
     if(!cf) return;
     state.sheet = null;
     if(!state.calledIds[cf.id]){ showCallWarn(cf.id); return; }
     const prevTries = cf.tries;
+    const prevStatus = cf.status;
     cf.tries = Math.min(3, cf.tries + 1);
-    showToast(`<b>${cf.name}: لم يتم الرد (${cf.tries}/٣)</b><br>اتبعت رسالة واتساب وهنعاود التواصل`, ()=>{ cf.tries=prevTries; });
+    const idx = state.confirms.findIndex(x=>x.id===id);
+    if(cf.tries >= 3){
+      cf.status = 'noanswer';
+      showToast(`<b>${cf.name}: لم يرد (٣/٣)</b><br>الحجز قائم عند الاستقبال بدون إلغاء`, ()=>{ cf.tries=prevTries; cf.status=prevStatus; });
+    } else {
+      const moved = state.confirms.splice(idx,1)[0];
+      state.confirms.push(moved);
+      showToast(`<b>${cf.name}: لم يتم الرد (${cf.tries}/٣)</b><br>اتبعت رسالة واتساب ونزل آخر القايمة`, ()=>{ cf.tries=prevTries; state.confirms.pop(); state.confirms.splice(idx,0,moved); });
+    }
     return;
   }
   if(act==='open-cf-cancel'){
