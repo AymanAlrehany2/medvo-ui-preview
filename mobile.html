@@ -68,7 +68,9 @@ body.dark .phone{box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,2
 @media (max-width:760px){
   body{flex-direction:column;align-items:center;padding:0;gap:0;background:var(--bg)}
   .showcase{display:none!important}
-  .mbar{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--line);flex:none;z-index:80}
+  .mbar{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:env(safe-area-inset-top) 14px 0;background:var(--surface);border-bottom:1px solid var(--line);flex:none;z-index:80}
+  .hdr{padding-top:18px}
+  .fbar{padding-top:16px}
   body.embed .mbar{display:none!important}
   .mbar-title{font-size:13px;font-weight:700;color:var(--g800);display:flex;align-items:center;gap:7px}
   .dark .mbar-title{color:var(--g600)}
@@ -88,8 +90,8 @@ body.embed .phone{box-shadow:none!important}
 .status .r{display:flex;gap:5px;align-items:center}
 .homeind{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:126px;height:4.5px;border-radius:3px;background:var(--ink);opacity:.22;z-index:60;pointer-events:none}
 
-/* Clean Airy Header */
-.hdr{padding:8px 18px 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+/* Clean Airy Header with safe top breathing room */
+.hdr{padding:16px 18px 6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 .hdr h1{font-size:21px;font-weight:700;letter-spacing:-.2px;line-height:1.2}
 .hdr .sub{font-size:13px;color:var(--ink2);margin-top:2px;font-weight:400;display:flex;align-items:center;gap:5px}
 .br-link{display:inline-flex;align-items:center;gap:3px;color:var(--g700);font-weight:700}
@@ -100,7 +102,7 @@ body.embed .phone{box-shadow:none!important}
 .gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}
 
 /* Focus / Sub Top Bar */
-.fbar{padding:6px 16px 0;display:flex;align-items:center;justify-content:space-between;flex:none}
+.fbar{padding:14px 16px 2px;display:flex;align-items:center;justify-content:space-between;flex:none}
 .backbtn{height:34px;padding:0 10px 0 12px;border-radius:17px;background:var(--surface);border:1px solid var(--line);display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--ink)}
 .fpos{font-size:12.5px;font-weight:500;color:var(--ink2);background:var(--surface);padding:5px 11px;border-radius:14px;border:1px solid var(--line)}
 
@@ -523,7 +525,7 @@ function subTopBar(title, sub, showBack=false){
     <button class="backbtn" data-act="go-home">${ic('arrowr','xs')} الرئيسية</button>
     <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
   </div>` : ''}
-  <div class="hdr" style="padding-top:${showBack?'6px':'8px'}">
+  <div class="hdr" style="padding-top:${showBack?'10px':'16px'}">
     <div><h1>${title}</h1><div class="sub">${branchSub()}${sub?` · ${sub}`:''}</div></div>
     ${showBack ? '' : `<button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>`}
   </div>`;
