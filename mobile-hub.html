@@ -896,7 +896,7 @@ function renderCcConfirm(){
   const pending = list.filter(x=>x.status==='pending');
   const done = list.filter(x=>x.status!=='pending');
   const waPill = (s)=>{
-    if(s==='confirmed') return `<span class="pill green">${ic('check','xs')} أكّد على واتساب</span>`;
+    if(s==='confirmed') return `<span class="pill green">${ic('check','xs')} تم التأكيد على واتساب</span>`;
     if(s==='resched') return `<span class="pill amber">طلب تأجيل على واتساب</span>`;
     return `<span class="pill gray">لم يرد على واتساب</span>`;
   };
@@ -1025,15 +1025,22 @@ function renderReception(){
     if(a.status==='attended') return `<div class="rcard done"><div class="tcol"><b>${state.schedMode==='fcfs'?'اليوم':a.time}</b><small>${state.schedMode==='fcfs'?'أسبقية':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.service||'كشف بس'}</div></div><span class="pill green">${ic('check','xs')} حضر</span></div>`;
     if(a.status==='noshow') return `<div class="rcard done"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · اتبعت للكول سنتر</div></div><span class="pill red">لم يحضر</span></div>`;
     if(a.status==='cancelled') return `<div class="rcard done"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.cancelReason||'ملغي'}</div></div><span class="pill gray">ملغي</span></div>`;
-    return `<div class="rcard">
-      <div class="tcol"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div>
-      <div class="vsep"></div>
-      <div class="l-main">
-        <div class="l-n">${a.name}</div>
-        <div class="l-d">${a.doc}</div>
-        ${a.late && state.schedMode==='slots'?`<span class="pill red" style="margin-top:4px">${ic('clock','xs')} ${a.late}</span>`:''}
+    return `<div class="pcard">
+      <div class="pcard-top">
+        <div class="pbadge"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div>
+        <div class="pmain">
+          <div class="prow1">
+            <span class="pname">${a.name}</span>
+            ${a.late && state.schedMode==='slots'?`<span class="pill red">${ic('clock','xs')} ${a.late}</span>`:''}
+          </div>
+          <div class="pph"><span class="ltr">${a.phone.replace(/(\d{4})(\d{3})(\d{4})/,'$1 $2 $3')}</span></div>
+          <div class="psub">${a.spec} · ${a.doc} · ${a.branch}</div>
+        </div>
       </div>
-      <div class="row gap6">
+      <div class="pfoot">
+        <button class="ic36" data-act="dial" data-phone="${a.phone}" aria-label="اتصال">${ic('phone','s')}</button>
+        <button class="ic36 wa" data-act="wa-open" data-phone="${a.phone}" aria-label="واتساب">${ic('wa','s')}</button>
+        <span class="sp"></span>
         <button class="btn-soft" data-act="open-attend" data-id="${a.id}">${ic('check','xs')} حضر</button>
         <button class="ic36" data-act="open-rmenu" data-id="${a.id}" aria-label="خيارات">${ic('more','s')}</button>
       </div>
@@ -1241,8 +1248,6 @@ function renderSheet(){
       <div class="ttl"><div class="tcol"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.spec}</div></div></div>
       ${canNoShow ? `<button class="opt2" data-act="rc-noshow" data-id="${a.id}"><span class="ic">${ic('userx','s')}</span>لم يحضر</button>` : ''}
       <button class="opt2" data-act="open-book" data-from="rc" data-id="${a.id}"><span class="ic">${ic('move','s')}</span>تأجيل لميعاد تاني</button>
-      <button class="opt2" data-act="dial" data-phone="${a.phone}"><span class="ic">${ic('phone','s')}</span>اتصال</button>
-      <button class="opt2" data-act="wa-open" data-phone="${a.phone}"><span class="ic">${ic('wa','s')}</span>واتساب</button>
       <button class="opt2 danger" data-act="open-cancel" data-id="${a.id}"><span class="ic">${ic('cancel','s')}</span>إلغاء الحجز</button>
     </div>`;
   }
