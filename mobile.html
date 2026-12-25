@@ -672,7 +672,7 @@ function renderHomeHub(){
           </div>
           <span class="pill red">${urgentLead.late?`متأخر ${urgentLead.late}`:'اتصال'}</span>
         </button>` : ''}
-        ${lateAppt ? `
+        ${lateAppt && state.schedMode==='slots' ? `
         <button class="list-row" data-act="open-attend" data-id="${lateAppt.id}">
           <span class="l-dot amber"></span>
           <div class="l-main">
@@ -851,9 +851,17 @@ function srcIconKey(src){
   if(s.includes('اتصال') || s.includes('مكالمة')) return 'phone';
   return 'web';
 }
+const BRAND_SVG = {
+  fb: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.031 2C6.506 2 2.01 6.495 2.01 12.02c0 1.766.462 3.488 1.339 5.004L2 22l5.107-1.34a9.984 9.984 0 0 0 4.924 1.298h.004c5.524 0 10.02-4.496 10.02-10.02C22.055 6.495 17.556 2 12.031 2zm5.826 14.132c-.245.69-1.425 1.32-1.972 1.404-.503.077-1.158.11-1.869-.117-.431-.137-.984-.32-1.693-.627-2.978-1.286-4.922-4.294-5.07-4.493-.148-.198-1.21-1.61-1.21-3.072 0-1.462.766-2.181 1.038-2.479.272-.298.594-.372.792-.372.198 0 .396.002.569.01.183.009.428-.07.67.51.247.595.842 2.057.916 2.206.074.149.124.322.025.52-.099.198-.149.322-.297.496-.149.173-.313.387-.446.52-.149.148-.304.309-.13.606.173.298.771 1.273 1.656 2.062 1.137 1.014 2.096 1.328 2.393 1.477.297.149.47.124.644-.074.173-.198.743-.867.941-1.165.198-.298.396-.248.669-.149.272.099 1.734.818 2.031.967.297.149.495.223.569.347.074.124.074.719-.172 1.409z"/></svg>',
+  ig: '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>',
+  tt: '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298 0 .593.046.877.136V9.4a6.33 6.33 0 0 0-.877-.061A6.34 6.34 0 0 0 3.14 15.7a6.34 6.34 0 0 0 10.86 4.43c1.21-1.22 1.89-2.86 1.89-4.58V8.81a8.2 8.2 0 0 0 4.78 1.52V6.88c-.36 0-.72-.06-1.08-.19z"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>',
+  web: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+};
 function srcBadge(src){
   const k = srcIconKey(src);
-  return `<div class="pbadge" title="${src||'المصدر'}">${ic(k,'s')}</div>`;
+  return `<div class="pbadge" title="${src||'المصدر'}">${BRAND_SVG[k]||BRAND_SVG.web}</div>`;
 }
 function renderWorkList(seg){
   const curList = visibleCases(seg);
@@ -919,13 +927,14 @@ function renderCcConfirm(){
     if(s==='resched') return `<span class="pill amber">طلب تأجيل على واتساب</span>`;
     return `<span class="pill gray">لم يرد على واتساب</span>`;
   };
-  return `${subTopBar('التأكيدات', `مواعيد اليوم (${pending.length} متبقي)`)}
+  const isFcfs = state.schedMode==='fcfs';
+  return `${subTopBar('التأكيدات', `${isFcfs?'حجوزات اليوم · أسبقية الحضور':'مواعيد اليوم'} (${pending.length} متبقي)`)}
   <div class="scroll">
-    ${pending.length ? `<div class="grp">مواعيد اليوم (${pending.length}) <span class="ln"></span></div>` : ''}
+    ${pending.length ? `<div class="grp">${isFcfs?'حجوزات اليوم':'مواعيد اليوم'} (${pending.length}) <span class="ln"></span></div>` : ''}
     ${pending.map(x=>`
     <div class="pcard ${state.highlightId===x.id?'hl-card':''}" data-cid="${x.id}">
       <div class="pcard-top">
-        <div class="pbadge"><b>${x.time}</b><small>${x.ampm}</small></div>
+        ${isFcfs ? '' : `<div class="pbadge"><b>${x.time}</b><small>${x.ampm}</small></div>`}
         <div class="pmain">
           <div class="prow1">
             <span class="pname">${x.name}</span>
@@ -951,7 +960,7 @@ function renderCcConfirm(){
     ${done.length ? `<button class="grp" style="width:100%" data-act="toggle-cf-done"><span>تم التعامل معهم (${done.length})</span><span class="ln"></span>${ic('chevdown','xs')}</button>` : ''}
     ${done.length && state.cfDoneOpen ? done.map(x=>`
     <div class="rcard done">
-      <div class="tcol"><b>${x.time}</b><small>${x.ampm}</small></div>
+      ${isFcfs ? '' : `<div class="tcol"><b>${x.time}</b><small>${x.ampm}</small></div>`}
       <div class="l-main"><div class="l-n">${x.name}</div><div class="l-d">${x.doc}${x.cancelReason?` · ${x.cancelReason}`:''}</div></div>
       <span class="pill ${x.status==='confirmed'?'green':x.status==='cancelled'||x.status==='noanswer'?'red':'gray'}">${x.status==='confirmed'?'مؤكد':x.status==='cancelled'?'ملغي':x.status==='noanswer'?'لم يرد ٣/٣':'تم التأجيل'}</span>
     </div>`).join('') : ''}
@@ -1004,8 +1013,7 @@ function renderReception(){
         <div class="grp">${dl} (${list.filter(y=>y.dayLabel===dl && y.status==='pending').length}) <span class="ln"></span></div>
         ${list.filter(y=>y.dayLabel===dl).map(y=>`
         <div class="rcard ${y.status!=='pending'?'done':''} ${state.highlightId===y.id?'hl-card':''}" data-cid="${y.id}">
-          <div class="tcol"><b>${y.time}</b><small>${y.ampm}</small></div>
-          <div class="vsep"></div>
+          ${state.schedMode==='fcfs' ? '' : `<div class="tcol"><b>${y.time}</b><small>${y.ampm}</small></div><div class="vsep"></div>`}
           <div class="l-main"><div class="l-n">${y.name}</div><div class="l-d">${y.doc} · ${y.branch}</div></div>
           ${y.status==='pending' ? `<div class="row gap6">
             <button class="btn-soft" data-act="open-attend" data-from="pending" data-id="${y.id}">${ic('check','xs')} حضر</button>
@@ -1040,13 +1048,14 @@ function renderReception(){
   const cNs = finished.filter(a=>a.status==='noshow').length;
   const cCan = finished.filter(a=>a.status==='cancelled').length;
 
+  const isFcfs = state.schedMode==='fcfs';
   const renderCard = (a)=>{
-    if(a.status==='attended') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}"><div class="tcol"><b>${state.schedMode==='fcfs'?'اليوم':a.time}</b><small>${state.schedMode==='fcfs'?'أسبقية':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.service||'كشف بس'}</div></div><span class="pill green">${ic('check','xs')} حضر</span></div>`;
-    if(a.status==='noshow') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · اتبعت للكول سنتر</div></div><span class="pill red">لم يحضر</span></div>`;
-    if(a.status==='cancelled') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.cancelReason||'ملغي'}</div></div><span class="pill gray">ملغي</span></div>`;
+    if(a.status==='attended') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}">${isFcfs?'':`<div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div>`}<div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.service||'كشف بس'}</div></div><span class="pill green">${ic('check','xs')} حضر</span></div>`;
+    if(a.status==='noshow') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}">${isFcfs?'':`<div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div>`}<div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · اتبعت للكول سنتر</div></div><span class="pill red">لم يحضر</span></div>`;
+    if(a.status==='cancelled') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}">${isFcfs?'':`<div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div>`}<div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.cancelReason||'ملغي'}</div></div><span class="pill gray">ملغي</span></div>`;
     return `<div class="pcard ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}">
       <div class="pcard-top">
-        <div class="pbadge"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div>
+        ${isFcfs ? '' : `<div class="pbadge"><b>${a.time}</b><small>${a.ampm}</small></div>`}
         <div class="pmain">
           <div class="prow1">
             <span class="pname">${a.name}</span>
@@ -1090,7 +1099,7 @@ function renderReception(){
     }
   }
 
-  return `${subTopBar('الحضور', `${waiting.length} منتظر الآن`)}
+  return `${subTopBar('الحضور', `${waiting.length} منتظر${isFcfs?' · أسبقية الحضور':' الآن'}`)}
   <div class="scroll with-fab">${bodyHtml}</div>
   <button class="fab" data-act="open-walkin">${ic('plus','s')} حجز مباشر</button>
   ${renderTabs()}<div class="homeind"></div>`;
@@ -1253,7 +1262,7 @@ function renderSheet(){
   else if(s.type==='cfmenu'){
     const x = s.cf;
     content = `<div class="asheet">
-      <div class="ttl"><div class="tcol"><b>${x.time}</b><small>${x.ampm}</small></div><div class="l-main"><div class="l-n">${x.name}</div><div class="l-d">${x.doc} · ${x.branch}</div></div></div>
+      <div class="ttl">${state.schedMode==='fcfs'?'':`<div class="tcol"><b>${x.time}</b><small>${x.ampm}</small></div>`}<div class="l-main"><div class="l-n">${x.name}</div><div class="l-d">${x.doc} · ${x.branch}</div></div></div>
       <button class="opt2" data-act="open-book" data-from="confirm" data-id="${x.id}"><span class="ic">${ic('move','s')}</span>تأجيل لميعاد تاني</button>
       <button class="opt2" data-act="cf-noanswer" data-id="${x.id}"><span class="ic">${ic('clock','s')}</span>لم يتم الرد</button>
       <button class="opt2 danger" data-act="open-cf-cancel" data-id="${x.id}"><span class="ic">${ic('cancel','s')}</span>إلغاء الحجز</button>
@@ -1264,7 +1273,7 @@ function renderSheet(){
     const a = s.appt;
     const canNoShow = state.schedMode==='fcfs' || a.passed;
     content = `<div class="asheet">
-      <div class="ttl"><div class="tcol"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.spec}</div></div></div>
+      <div class="ttl">${state.schedMode==='fcfs'?'':`<div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div>`}<div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.spec}</div></div></div>
       ${canNoShow ? `<button class="opt2" data-act="rc-noshow" data-id="${a.id}"><span class="ic">${ic('userx','s')}</span>لم يحضر</button>` : ''}
       <button class="opt2" data-act="open-book" data-from="rc" data-id="${a.id}"><span class="ic">${ic('move','s')}</span>تأجيل لميعاد تاني</button>
       <button class="opt2 danger" data-act="open-cancel" data-id="${a.id}"><span class="ic">${ic('cancel','s')}</span>إلغاء الحجز</button>
@@ -1294,7 +1303,7 @@ function renderSheet(){
     <div style="margin-top:10px"><input class="inp" id="gSearch" placeholder="اكتب اسم المريض أو الرقم..." value="${s.q||''}"></div>
     <div class="sres">
       ${apMatches.map(a=>{ const st=apStatus(a); return `<div class="sitem" data-act="${hasRc?'jump-search':'search-noaccess'}" data-v="${hasRc?'today':`الحالة في الاستقبال (${st.t})`}" data-id="${a.id}" style="cursor:pointer">
-        <div><div class="n">${a.name}</div><div class="m">الحضور · ${a.time} ${a.ampm} · ${a.doc}</div></div>
+        <div><div class="n">${a.name}</div><div class="m">الحضور · ${state.schedMode==='fcfs'?'أسبقية الحضور':`${a.time} ${a.ampm}`} · ${a.doc}</div></div>
         <span class="pill ${st.c}">${st.t}</span>
       </div>`; }).join('')}
       ${csMatches.map(c=>`<div class="sitem" data-act="${hasCc?'jump-case':state.role==='rc'?'walkin-from-case':'search-noaccess'}" data-v="حالة في الكول سنتر" data-id="${c.id}" style="cursor:pointer">
@@ -1302,7 +1311,7 @@ function renderSheet(){
         <span class="pill ${c.seg==='followup'?'amber':'green'}">${c.seg==='followup'?'متابعة':'جديد'}</span>
       </div>`).join('')}
       ${cfMatches.map(x=>`<div class="sitem" data-act="${hasCc?'jump-search':'search-noaccess'}" data-v="${hasCc?'confirm':'الحالة في تأكيدات الكول سنتر'}" data-id="${x.id}" style="cursor:pointer">
-        <div><div class="n">${x.name}</div><div class="m">التأكيدات · ${x.time} ${x.ampm} · ${x.doc}</div></div>
+        <div><div class="n">${x.name}</div><div class="m">التأكيدات · ${state.schedMode==='fcfs'?'أسبقية الحضور':`${x.time} ${x.ampm}`} · ${x.doc}</div></div>
         <span class="pill green">تأكيدات</span>
       </div>`).join('')}
       ${nsMatches.map(x=>`<div class="sitem" data-act="${hasCc?'jump-search':'search-noaccess'}" data-v="${hasCc?'noshow':'الحالة في عدم حضور الكول سنتر'}" data-id="${x.id}" style="cursor:pointer">
@@ -1310,7 +1319,7 @@ function renderSheet(){
         <span class="pill red">عدم حضور</span>
       </div>`).join('')}
       ${ydMatches.map(y=>`<div class="sitem" data-act="${hasRc?'jump-search':'search-noaccess'}" data-v="${hasRc?'pending':'الحالة في الحجز المعلق بالاستقبال'}" data-id="${y.id}" style="cursor:pointer">
-        <div><div class="n">${y.name}</div><div class="m">حجز معلق · ${y.dayLabel} · ${y.time} ${y.ampm}</div></div>
+        <div><div class="n">${y.name}</div><div class="m">حجز معلق · ${y.dayLabel}${state.schedMode==='fcfs'?'':` · ${y.time} ${y.ampm}`}</div></div>
         <span class="pill amber">حجز معلق</span>
       </div>`).join('')}
       ${q && !totalFound && state.role!=='owner' ? `<div class="sitem" data-act="walkin-new" data-q="${q}" style="cursor:pointer"><div><div class="n">رقم غير مسجل (${q})</div><div class="m">اضغط لتسجيل حجز مباشر فوراً</div></div><span class="pill green">+ حجز مباشر</span></div>`:''}
@@ -1648,7 +1657,7 @@ document.addEventListener('click', (e)=>{
   if(act==='rc-noshow'){
     const a=state.appts.find(x=>x.id===id); if(!a) return;
     const ps=a.status; a.status='noshow';
-    const nsItem={id:'ns_'+a.id,name:a.name,phone:a.phone,displayPhone:a.phone,branch:a.branch,spec:a.spec,doc:a.doc,missedAt:`اليوم · ${a.time} ${a.ampm}`};
+    const nsItem={id:'ns_'+a.id,name:a.name,phone:a.phone,displayPhone:a.phone,branch:a.branch,spec:a.spec,doc:a.doc,source:'حجز اليوم',missedAt:state.schedMode==='fcfs'?'اليوم · أسبقية':`اليوم · ${a.time} ${a.ampm}`,tries:0};
     state.noshows.unshift(nsItem); state.sheet=null;
     showToast(`<b>لم يحضر:</b> ${a.name} (اتنقل لعدم حضور الكول سنتر)`, ()=>{ a.status=ps; state.noshows=state.noshows.filter(x=>x.id!==nsItem.id); }); return;
   }
@@ -1664,7 +1673,7 @@ document.addEventListener('click', (e)=>{
     if(y){
       y.status=val;
       if(val==='noshow'){
-        const nsItem={id:'ns_'+y.id,name:y.name,phone:y.phone,displayPhone:y.phone,branch:y.branch,spec:y.spec||'كشف',doc:y.doc,missedAt:`${y.dayLabel} · ${y.time} ${y.ampm}`,tries:0};
+        const nsItem={id:'ns_'+y.id,name:y.name,phone:y.phone,displayPhone:y.phone,branch:y.branch,spec:y.spec||'كشف',doc:y.doc,source:'حجز معلق',missedAt:state.schedMode==='fcfs'?y.dayLabel:`${y.dayLabel} · ${y.time} ${y.ampm}`,tries:0};
         state.noshows.unshift(nsItem);
         showToast(`<b>لم يحضر:</b> ${y.name} (اتنقل لعدم حضور الكول سنتر)`, ()=>{ y.status='pending'; state.noshows=state.noshows.filter(x=>x.id!==nsItem.id); });
       } else {
