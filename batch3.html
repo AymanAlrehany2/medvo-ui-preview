@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MEDVO UI/UX: الدفعة 3 (الشغل النهارده للمدير + المرضى)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @font-face { font-family: 'ThmanyahSans'; src: url('./fonts/thmanyahsans-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
@@ -138,6 +139,92 @@
     .mobile-frame * { scrollbar-width: none; -ms-overflow-style: none; }
     .mobile-frame *::-webkit-scrollbar { display: none; }
     .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  
+    /* ===== UNIFIED MEDVO iOS-26 PREMIUM POLISH (synced with mobile.html) ===== */
+    :root, [data-theme="light"] {
+      --bg-app: #F4F3EE;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EAE8E0;
+      --bg-hover: #F8F7F3;
+      --bg-input: #F8F7F3;
+      --border-hair: #E6E3DA;
+      --border-strong: #D5D1C5;
+      --ink: #131D19;
+      --ink-soft: #55615C;
+      --ink-faint: #8A938F;
+      --brand: #113B27;
+      --brand-hover: #0D2F1F;
+      --brand-deep: #0A2519;
+      --brand-soft: #EEF5F1;
+      --gold: #B8913A;
+      --gold-soft: #F7F0DF;
+      --positive: #175035;
+      --positive-soft: #EEF5F1;
+      --danger: #C4372C;
+      --danger-soft: #FBEAE8;
+      --warn: #9A6A12;
+      --warn-soft: #FBF1DC;
+      --shadow-sm: 0 1px 2px rgba(10,44,34,.06), 0 8px 24px rgba(10,44,34,.07);
+      --glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(17, 59, 39, 0.06) 0%, transparent 72%);
+    }
+    [data-theme="dark"] {
+      --bg-app: #0C1311;
+      --bg-surface: #151E1B;
+      --bg-subtle: #1B2622;
+      --bg-hover: #212E29;
+      --bg-input: #1B2622;
+      --border-hair: #26332E;
+      --border-strong: #32433D;
+      --ink: #ECF1EE;
+      --ink-soft: #A8B4AF;
+      --ink-faint: #77847F;
+      --brand: #238659;
+      --brand-hover: #2E9B69;
+      --brand-deep: #113B27;
+      --brand-soft: #17302A;
+      --gold: #D4AF59;
+      --gold-soft: #2B2617;
+      --positive: #35A673;
+      --positive-soft: #17302A;
+      --danger: #F0675B;
+      --danger-soft: #3A1B18;
+      --warn: #E3B25A;
+      --warn-soft: #33280F;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+      --glow: radial-gradient(ellipse 65% 40% at 50% 0%, rgba(35, 134, 89, 0.07) 0%, transparent 72%);
+    }
+    body {
+      font-family: 'Tajawal', 'ThmanyahSans', system-ui, sans-serif !important;
+      background: var(--bg-app) !important;
+      color: var(--ink) !important;
+    }
+    header.sticky, .studio-hdr {
+      backdrop-filter: blur(20px) saturate(1.5) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(1.5) !important;
+    }
+    .s-card {
+      background: var(--bg-surface) !important;
+      border-color: var(--border-hair) !important;
+      box-shadow: var(--shadow-sm) !important;
+    }
+    .s-btn {
+      background: var(--brand) !important;
+      border-radius: 14px;
+    }
+    .mobile-frame {
+      width: 390px !important;
+      max-width: 390px !important;
+      height: 844px !important;
+      margin: 12px auto !important;
+      border-radius: 42px !important;
+      border: 0 !important;
+      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.18) !important;
+      background: var(--bg-app) !important;
+    }
+    [data-theme="dark"] .mobile-frame {
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">

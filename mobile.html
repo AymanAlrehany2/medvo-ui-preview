@@ -288,6 +288,9 @@ svg.i.xs{width:15px;height:15px}
 .sitem .n{font-size:15px;font-weight:800}
 .sitem .m{font-size:12.5px;color:var(--ink2);margin-top:2px}
 
+body.embed{padding:0!important;gap:0!important;background:transparent!important;min-height:auto!important;overflow:hidden}
+body.embed .pbar{display:none!important}
+body.embed .phone{box-shadow:none!important}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes slideUp{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
 </style>
@@ -320,6 +323,7 @@ svg.i.xs{width:15px;height:15px}
       <option value="fcfs">أسبقية الحضور</option>
     </select>
     <button id="darkBtn" class="pctl">🌙 داكن</button>
+    <a href="./batch2.html" class="pctl" style="text-decoration:none;margin-top:4px">🖥️ العودة للويب (الدفعات 1–6)</a>
   </div>
 </div>
 
@@ -1500,6 +1504,26 @@ document.getElementById('darkBtn').addEventListener('click', (e)=>{
   e.target.textContent = state.dark ? '☀️ فاتح' : '🌙 داكن';
   render();
 });
+
+(function initParams(){
+  const p = new URLSearchParams(location.search);
+  if(p.get('embed')==='1') document.body.classList.add('embed');
+  if(p.get('theme')==='dark'){
+    state.dark = true;
+    const db = document.getElementById('darkBtn');
+    if(db){ db.classList.add('on'); db.textContent='☀️ فاتح'; }
+  }
+  const r = p.get('role');
+  if(r){
+    const map = {both:'hybrid', hybrid:'hybrid', call_center:'cc', cc:'cc', reception:'rc', rc:'rc', owner:'owner', manager:'owner'};
+    if(map[r]){
+      state.role = map[r];
+      const rs = document.getElementById('roleSel');
+      if(rs) rs.value = state.role;
+      if(state.role==='rc') state.tab='today';
+    }
+  }
+})();
 
 render();
 </script>
