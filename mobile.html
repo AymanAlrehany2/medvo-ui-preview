@@ -1168,9 +1168,8 @@ function renderSheet(){
 
   else if(s.type==='willcall'){
     content = `<h3>هيرجع يتواصل · ${s.name}</h3><div class="sh-sub">السيستم هيرجّعهالك تلقائي بعد ٧ أيام لو متواصلش</div>
-    <div class="sec">السبب (إجباري)</div>
-    <input class="inp ${s.err?'err':''}" id="wcReason" placeholder="مثال: هيرتب مع شغله ويرجع يكلمنا" value="${s.reason||''}">
-    ${s.err ? `<div class="err-msg">${ic('alert','xs')} اكتب السبب أولاً</div>` : ''}
+    <div class="sec">ملاحظة (اختياري)</div>
+    <input class="inp" id="wcReason" placeholder="مثال: هيرتب مع شغله ويرجع يكلمنا" value="${s.reason||''}">
     <button class="primary" data-act="save-willcall">حفظ · هيرجع يتواصل</button>`;
   }
 
@@ -1517,7 +1516,6 @@ document.addEventListener('click', (e)=>{
   }
   if(act==='save-willcall'){
     const r=(document.getElementById('wcReason')?.value||'').trim(); state.sheet.reason=r;
-    if(!r){ state.sheet.err=true; render(); document.getElementById('wcReason')?.focus(); return; }
     const s=state.sheet;
     if(s.from==='noshow') state.noshows=state.noshows.filter(x=>x.id!==s.refId);
     else { state.cases=state.cases.filter(x=>x.id!==s.refId); state.doneToday++; }
