@@ -112,7 +112,8 @@ svg.i.xs{width:15px;height:15px}
 .pcard-main{flex:1;min-width:0}
 .pcard-row1{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pcard-name{font-size:16.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.pcard-sub{font-size:13px;color:var(--ink2);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-ph{font-size:13.5px;color:var(--ink2);font-weight:600;margin-top:2px}
+.pcard-sub{font-size:12.5px;color:var(--ink3);font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard-note{background:var(--amber50);color:var(--amber);border-radius:12px;padding:8px 11px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;line-height:1.45}
 .pcard-foot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .pcard-foot .sp{flex:1}
@@ -609,7 +610,8 @@ function renderWorkList(){
             <span class="pcard-name">${c.name}</span>
             ${c.late ? `<span class="pill red">${ic('clock','xs')} ${c.late}</span>` : `<span class="pill gray">${c.source}</span>`}
           </div>
-          <div class="pcard-sub">كشف ${c.spec} · ${c.branch} · <span class="ltr">${c.displayPhone}</span></div>
+          <div class="pcard-ph"><span class="ltr">${c.displayPhone}</span></div>
+          <div class="pcard-sub">${c.spec} · ${c.doc} · ${c.branch}</div>
         </div>
       </div>
       ${c.prevReason ? `<div class="pcard-note">${ic('clock','xs')}<span>${c.prevReason}</span></div>` : ''}
@@ -719,7 +721,8 @@ function renderCcConfirm(withSubSeg=false){
             <span class="pcard-name">${x.name}</span>
             ${waPill(x.waStatus)}
           </div>
-          <div class="pcard-sub">${x.doc} · ${x.branch}</div>
+          <div class="pcard-ph"><span class="ltr">${x.phone.replace(/(\d{4})(\d{3})(\d{4})/,'$1 $2 $3')}</span></div>
+          <div class="pcard-sub">${x.spec} · ${x.doc} · ${x.branch}</div>
         </div>
       </div>
       ${x.tries>0 || state.calledIds[x.id] ? `<div class="row gap6" style="flex-wrap:wrap">
@@ -772,7 +775,8 @@ function renderCcNoShow(withSubSeg=false){
             <span class="pcard-name">${x.name}</span>
             <span class="pill red">${ic('clock','xs')} ${x.missedAt}</span>
           </div>
-          <div class="pcard-sub">${x.doc} · ${x.branch} · <span class="ltr">${x.displayPhone}</span></div>
+          <div class="pcard-ph"><span class="ltr">${x.displayPhone}</span></div>
+          <div class="pcard-sub">${x.spec} · ${x.doc} · ${x.branch}</div>
         </div>
       </div>
       <div class="pcard-foot">
