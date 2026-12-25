@@ -45,13 +45,17 @@ svg.i.xs{width:15px;height:15px}
 
 /* exact 390x844 iOS-26 phone canvas from mockup */
 .phone{width:390px;height:844px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:42px;box-shadow:0 18px 50px rgba(10,44,34,.18);flex:none}
+.mbar{display:none}
 @media (max-width:660px){
   body{flex-direction:column;align-items:center;padding:0;gap:0;background:var(--bg)}
-  .pbar{width:100%;border-radius:0;border:0;border-bottom:1px solid #E6E3DA;padding:8px 10px;flex-direction:row;flex-wrap:wrap;position:static}
-  .pbar-brand,.pbar-lbl{display:none}
-  .pbar-ctrls{flex-direction:row;flex-wrap:wrap;width:100%;gap:6px}
-  .pselect,.pctl{width:auto;height:32px;font-size:12px;flex:1;min-width:84px}
-  .phone{width:100vw;height:calc(100dvh - 50px);border-radius:0;box-shadow:none}
+  .pbar{display:none!important}
+  .mbar{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--line);flex:none;z-index:80}
+  body.embed .mbar{display:none!important}
+  .mbar-title{font-size:13.5px;font-weight:800;color:var(--g800);display:flex;align-items:center;gap:7px}
+  .dark .mbar-title{color:var(--g600)}
+  .mbar-btn{height:34px;padding:0 12px;border-radius:17px;background:var(--g800);color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+  .phone{width:100vw;height:calc(100dvh - 48px);border-radius:0;box-shadow:none}
+  body.embed .phone{height:100dvh}
   .status{display:none!important}
 }
 
@@ -327,6 +331,10 @@ body.embed .phone{box-shadow:none!important}
   </div>
 </div>
 
+<div class="mbar">
+  <span class="mbar-title"><span class="pbar-logo" style="width:22px;height:22px;font-size:11px">M</span> معاينة MEDVO</span>
+  <button class="mbar-btn" data-act="open-preview-cfg">⚙️ الصلاحية والإعدادات</button>
+</div>
 <div id="root"></div>
 
 <script>
@@ -909,7 +917,38 @@ function renderSheet(){
   if(!s) return '';
   let content = '';
 
-  if(s.type==='branch'){
+  if(s.type==='previewCfg'){
+    const roleOpts = [
+      {id:'hybrid', lbl:'كول سنتر + استقبال (2+2)'},
+      {id:'cc', lbl:'كول سنتر فقط'},
+      {id:'rc', lbl:'استقبال فقط'},
+      {id:'owner', lbl:'صاحب المكان / مدير'}
+    ];
+    const orgOpts = [
+      {id:'clinic_online', lbl:'عيادة (أونلاين)'},
+      {id:'clinic_basic', lbl:'عيادة (بدون أونلاين)'},
+      {id:'lab', lbl:'معمل (سحب منزلي)'}
+    ];
+    content = `<h3>إعدادات المعاينة</h3><div class="sh-sub">بدّل الصلاحية أو الإعدادات للتجربة فوراً</div>
+    <div class="sec">الصلاحية</div>
+    <div class="rgrid">${roleOpts.map(o=>`<button class="rpill ${state.role===o.id?'on':''}" data-act="cfg-role" data-v="${o.id}">${o.lbl}</button>`).join('')}</div>
+    <div class="sec">نوع المكان</div>
+    <div class="rgrid">${orgOpts.map(o=>`<button class="rpill ${state.orgType===o.id?'on':''}" data-act="cfg-org" data-v="${o.id}">${o.lbl}</button>`).join('')}</div>
+    <div class="sec">الفروع ونظام الحجز</div>
+    <div class="rgrid">
+      <button class="rpill ${state.branchMode==='multi'?'on':''}" data-act="cfg-bmode" data-v="multi">أكثر من فرع</button>
+      <button class="rpill ${state.branchMode==='single'?'on':''}" data-act="cfg-bmode" data-v="single">فرع واحد</button>
+      <button class="rpill ${state.schedMode==='slots'?'on':''}" data-act="cfg-smode" data-v="slots">مواعيد ثابتة</button>
+      <button class="rpill ${state.schedMode==='fcfs'?'on':''}" data-act="cfg-smode" data-v="fcfs">أسبقية الحضور</button>
+    </div>
+    <div class="sw-row">
+      <span>الوضع الداكن (Dark Mode)</span>
+      <button class="sw ${state.dark?'on':''}" data-act="cfg-dark" aria-label="الوضع الداكن"></button>
+    </div>
+    <button class="primary" data-act="close-sheet">تم</button>`;
+  }
+
+  else if(s.type==='branch'){
     content = `<h3>اختار الفرع</h3><div class="sh-sub">الفروع المتاحة لحسابك</div>
     <div class="rgrid" style="margin-top:14px">
       ${BRANCHES.map(b=>`<button class="rpill ${state.branch===b?'on':''}" data-act="pick-branch" data-v="${b}">${b}</button>`).join('')}
@@ -1127,6 +1166,7 @@ function render(){
   } else {
     inner = state.openCaseId ? renderCaseFocus() : renderWorkList();
   }
+  document.body.classList.toggle('dark', state.dark);
   document.getElementById('root').innerHTML = `<div class="phone ${state.dark?'dark':''}">${inner}${renderSheet()}${renderToast()}</div>`;
   if(state.sheet?.type==='search'){
     const el = document.getElementById('gSearch');
@@ -1168,6 +1208,37 @@ document.addEventListener('click', (e)=>{
   const id = btn.dataset.id;
 
   if(act==='close-sheet'){ state.sheet=null; render(); return; }
+  if(act==='open-preview-cfg'){ state.sheet={type:'previewCfg'}; render(); return; }
+  if(act==='cfg-role'){
+    state.role=val; state.openCaseId=null;
+    const rs=document.getElementById('roleSel'); if(rs) rs.value=val;
+    state.tab = val==='rc' ? 'today' : 'work';
+    render(); return;
+  }
+  if(act==='cfg-org'){
+    state.orgType=val;
+    const os=document.getElementById('orgTypeSel'); if(os) os.value=val;
+    if(!hasExtraRcTab() && state.tab==='extra') state.tab='today';
+    if(!hasExtraRcTab() && state.rc2Sub==='extra') state.rc2Sub='pending';
+    render(); return;
+  }
+  if(act==='cfg-bmode'){
+    state.branchMode=val;
+    const bs=document.getElementById('branchModeSel'); if(bs) bs.value=val;
+    if(val==='single') state.branch='المعادي';
+    render(); return;
+  }
+  if(act==='cfg-smode'){
+    state.schedMode=val;
+    const ss=document.getElementById('schedModeSel'); if(ss) ss.value=val;
+    render(); return;
+  }
+  if(act==='cfg-dark'){
+    state.dark=!state.dark;
+    const db=document.getElementById('darkBtn');
+    if(db){ db.classList.toggle('on', state.dark); db.textContent = state.dark ? '☀️ فاتح' : '🌙 داكن'; }
+    render(); return;
+  }
   if(act==='after-book'){ state.sheet=null; if(state.openCaseId) moveToNextOrList(); render(); return; }
   if(act==='switch-hybrid'){ state.role='hybrid'; state.tab='work'; document.getElementById('roleSel').value='hybrid'; render(); return; }
   if(act==='set-tab'){ state.tab=val; state.openCaseId=null; render(); return; }
