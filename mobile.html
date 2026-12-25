@@ -982,14 +982,14 @@ function renderReception(){
     return `${subTopBar('حجز معلق', 'مواعيد سابقة لم يُسجّل حضورها', state.role==='hybrid')}
     <div class="scroll">
       ${days.map(dl=>`
-        <div class="grp">${dl} <span class="ln"></span></div>
+        <div class="grp">${dl} (${list.filter(y=>y.dayLabel===dl && y.status==='pending').length}) <span class="ln"></span></div>
         ${list.filter(y=>y.dayLabel===dl).map(y=>`
         <div class="rcard ${y.status!=='pending'?'done':''}">
           <div class="tcol"><b>${y.time}</b><small>${y.ampm}</small></div>
           <div class="vsep"></div>
           <div class="l-main"><div class="l-n">${y.name}</div><div class="l-d">${y.doc} · ${y.branch}</div></div>
           ${y.status==='pending' ? `<div class="row gap6">
-            <button class="btn-soft" data-act="yest-mark" data-id="${y.id}" data-v="attended">${ic('check','xs')} حضر</button>
+            <button class="btn-soft" data-act="open-attend" data-from="pending" data-id="${y.id}">${ic('check','xs')} حضر</button>
             <button class="btn-soft neutral" data-act="yest-mark" data-id="${y.id}" data-v="noshow">لم يحضر</button>
           </div>` : `<span class="pill ${y.status==='attended'?'green':'red'}">${y.status==='attended'?'حضر':'لم يحضر'}</span>`}
         </div>`).join('')}
@@ -1570,7 +1570,11 @@ document.addEventListener('click', (e)=>{
   if(act==='open-cf-cancel'){ const cf=state.confirms.find(x=>x.id===id); if(cf){ state.sheet={type:'cancel',from:'confirm',appt:cf,reason:'',err:false}; render(); } return; }
   if(act==='confirm-appt'){ const cf=state.confirms.find(x=>x.id===id); if(cf){ cf.status='confirmed'; showToast(`<b>تم تأكيد الميعاد:</b> ${cf.name}`, ()=>{ cf.status='pending'; }); } return; }
 
-  if(act==='open-attend'){ const a=state.appts.find(x=>x.id===id); if(a){ state.sheet={type:'attend',appt:a,showServices:false,selectedSvc:SERVICES[0].id}; render(); } return; }
+  if(act==='open-attend'){
+    const a = btn.dataset.from==='pending' ? state.yesterday.find(x=>x.id===id) : state.appts.find(x=>x.id===id);
+    if(a){ state.sheet={type:'attend',appt:a,showServices:false,selectedSvc:SERVICES[0].id}; render(); }
+    return;
+  }
   if(act==='attend-show-svc'){ state.sheet.showServices=true; render(); return; }
   if(act==='pick-svc'){ state.sheet.selectedSvc=val; render(); return; }
   if(act==='attend-done' || act==='attend-confirm-svc'){
@@ -1595,7 +1599,20 @@ document.addEventListener('click', (e)=>{
     const a=state.sheet.appt; const ps=a.status; a.status='cancelled'; a.cancelReason=r;
     state.sheet=null; showToast(`<b>تم إلغاء الحجز:</b> ${a.name}`, ()=>{ a.status=ps; a.cancelReason=''; }); return;
   }
-  if(act==='yest-mark'){ const y=state.yesterday.find(x=>x.id===id); if(y){ y.status=val; showToast(`<b>حجز معلق:</b> ${y.name} (${val==='attended'?'حضر':'لم يحضر'})`, ()=>{ y.status='pending'; }); } return; }
+  if(act==='yest-mark'){
+    const y=state.yesterday.find(x=>x.id===id);
+    if(y){
+      y.status=val;
+      if(val==='noshow'){
+        const nsItem={id:'ns_'+y.id,name:y.name,phone:y.phone,displayPhone:y.phone,branch:y.branch,spec:y.spec||'كشف',doc:y.doc,missedAt:`${y.dayLabel} · ${y.time} ${y.ampm}`,tries:0};
+        state.noshows.unshift(nsItem);
+        showToast(`<b>لم يحضر:</b> ${y.name} (اتنقل لعدم حضور الكول سنتر)`, ()=>{ y.status='pending'; state.noshows=state.noshows.filter(x=>x.id!==nsItem.id); });
+      } else {
+        showToast(`<b>حجز معلق:</b> ${y.name} (حضر)`, ()=>{ y.status='pending'; });
+      }
+    }
+    return;
+  }
   if(act==='online-attend'){ const o=state.online.find(x=>x.id===id); if(o){ o.status='attended'; showToast(`<b>${extraRcLabel()}:</b> تم تأكيد ${o.name}`, ()=>{ o.status='wait'; }); } return; }
 });
 
