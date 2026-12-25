@@ -109,17 +109,30 @@ body.desktop-mode .mbar,body.desktop-mode .showcase,body.desktop-mode .status,bo
 .ds-chip.on{border-color:var(--g800);background:var(--g50);color:var(--g800);font-weight:700}
 .dark .ds-chip.on{color:var(--g600)}
 .desk-main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;position:relative;overflow:hidden}
-body.desktop-mode .hdr{padding:16px 28px 12px;background:var(--surface);border-bottom:1px solid var(--line)}
-body.desktop-mode .hdr h1{font-size:19px}
-body.desktop-mode .scroll{padding:20px 28px 40px!important;max-width:1040px;width:100%;margin:0 auto}
+body.desktop-mode .hdr{padding:16px 32px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+body.desktop-mode .hdr h1{font-size:20px}
+body.desktop-mode .scroll{padding:22px 32px 48px!important;max-width:1340px;width:100%;margin:0 auto}
 body.desktop-mode .scrim{position:fixed;inset:0;background:rgba(10,22,16,.4);backdrop-filter:blur(4px);z-index:90}
-body.desktop-mode .sheet{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:440px;max-width:calc(100vw - 32px);max-height:86vh;border-radius:22px;padding:18px 20px 20px;z-index:95;animation:fadeIn .15s ease}
+body.desktop-mode .sheet{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:460px;max-width:calc(100vw - 32px);max-height:86vh;border-radius:22px;padding:20px 22px 22px;z-index:95;animation:fadeIn .15s ease}
 body.desktop-mode .sheet .grab{display:none}
-body.desktop-mode .toast{position:fixed;left:24px;right:auto;top:18px;width:340px;z-index:110}
-@media (min-width: 960px){
-  body.desktop-mode .scroll.cards-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
-  body.desktop-mode .scroll.cards-2col > :not(.pcard){grid-column:1 / -1}
-  body.desktop-mode .scroll.cards-2col .pcard{margin-bottom:0}
+body.desktop-mode .toast{position:fixed;left:24px;right:auto;top:18px;width:360px;z-index:110}
+@media (min-width: 860px){
+  /* Spacious wide-screen Desktop horizontal SaaS rows instead of cramped mobile boxes */
+  body.desktop-mode .scroll.cards-2col{display:flex;flex-direction:column;gap:8px}
+  body.desktop-mode .pcard{display:grid;grid-template-columns:minmax(270px,1.15fr) minmax(240px,1.35fr) auto;align-items:center;gap:18px;padding:13px 18px;margin-bottom:0;border-radius:16px}
+  body.desktop-mode .pcard:not(:has(.pexp)){grid-template-columns:1fr auto}
+  body.desktop-mode .pcard:has(.pexp) .pcard-top{grid-column:1}
+  body.desktop-mode .pcard:has(.pexp) .pexp{grid-column:2;margin:0}
+  body.desktop-mode .pcard:has(.pexp) .pfoot{grid-column:3}
+  body.desktop-mode .pcard .call-warn{grid-column:1 / -1}
+  body.desktop-mode .pcard .pfoot{padding-top:0;border-top:0;gap:8px;justify-content:flex-end}
+  body.desktop-mode .pcard .pfoot .sp{display:none}
+  body.desktop-mode .pcard .prow1{justify-content:flex-start;gap:10px}
+  body.desktop-mode .rcard{padding:13px 18px;border-radius:16px}
+  /* Spacious Desktop KPI & Bento grids */
+  body.desktop-mode .kpi-grid{grid-template-columns:repeat(4,1fr);gap:12px}
+  body.desktop-mode .bento{grid-template-columns:repeat(4,1fr);gap:12px}
+  body.desktop-mode .hero{padding:20px 24px}
 }
 
 /* iOS Status Bar */
