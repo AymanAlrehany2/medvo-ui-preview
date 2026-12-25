@@ -314,9 +314,11 @@ body.embed .phone{box-shadow:none!important}
 .tm.on small{color:rgba(255,255,255,.82)}
 .fcfs-box{background:var(--g50);border-radius:13px;padding:10px 13px;font-size:13px;font-weight:500;color:var(--g800);display:flex;align-items:center;gap:7px}
 .dark .fcfs-box{color:var(--g600)}
-.primary{width:100%;height:48px;border-radius:15px;background:var(--g800);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:16px}
-.primary.neutral{background:var(--ink);color:var(--surface)}
-.primary.danger{background:var(--red);color:#fff}
+.primary{width:100%;height:40px;border-radius:14px;background:var(--g50);color:var(--g800);font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px}
+.dark .primary{color:var(--g600)}
+.primary.neutral{background:var(--surface2);color:var(--ink)}
+.primary.danger{background:var(--red50);color:var(--red)}
+.hl-card{box-shadow:0 0 0 2px var(--g800), var(--shadow) !important}
 .mini-seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:2px}
 .mini-seg button{padding:5px 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--ink2)}
 .mini-seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -326,7 +328,7 @@ body.embed .phone{box-shadow:none!important}
 .err-msg{color:var(--red);font-size:12.5px;font-weight:700;margin:6px 4px 0;display:flex;align-items:center;gap:5px}
 .rgrid{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .rgrid.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.rgrid.g2 .rpill{width:100%;height:44px;justify-content:center;text-align:center;padding:0 10px}
+.rgrid.g2 .rpill{width:100%;height:40px;justify-content:center;text-align:center;padding:0 10px;font-size:12.5px}
 .rpill{height:38px;padding:0 13px;border-radius:13px;border:1px solid var(--line);background:var(--surface2);font-size:13.5px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center}
 .rpill.on{border-color:var(--g800);background:var(--g50);color:var(--g800);font-weight:700}
 .dark .rpill.on{color:var(--g600)}
@@ -846,7 +848,7 @@ function renderWorkList(seg){
       const called = !!state.calledIds[c.id];
       const previewTxt = c.prevReason ? `سبب المتابعة: ${c.prevReason}` : `${c.aiT}: ${c.ai}`;
       return `
-    <div class="pcard">
+    <div class="pcard ${state.highlightId===c.id?'hl-card':''}" data-cid="${c.id}">
       <div class="pcard-top">
         <div class="pbadge ${c.wa?'wa':''}">${c.wa?ic('wa','s'):`<b>${c.init}</b>`}</div>
         <div class="pmain">
@@ -904,7 +906,7 @@ function renderCcConfirm(){
   <div class="scroll">
     ${pending.length ? `<div class="grp">مواعيد اليوم (${pending.length}) <span class="ln"></span></div>` : ''}
     ${pending.map(x=>`
-    <div class="pcard">
+    <div class="pcard ${state.highlightId===x.id?'hl-card':''}" data-cid="${x.id}">
       <div class="pcard-top">
         <div class="pbadge"><b>${x.time}</b><small>${x.ampm}</small></div>
         <div class="pmain">
@@ -946,7 +948,7 @@ function renderCcNoShow(){
   return `${subTopBar('عدم حضور', `${list.length} حالات للمتابعة`, state.role==='hybrid')}
   <div class="scroll">
     ${list.length ? list.map(x=>`
-    <div class="pcard">
+    <div class="pcard ${state.highlightId===x.id?'hl-card':''}" data-cid="${x.id}">
       <div class="pcard-top">
         <div class="pbadge"><b>${x.name[0]}</b></div>
         <div class="pmain">
@@ -984,7 +986,7 @@ function renderReception(){
       ${days.map(dl=>`
         <div class="grp">${dl} (${list.filter(y=>y.dayLabel===dl && y.status==='pending').length}) <span class="ln"></span></div>
         ${list.filter(y=>y.dayLabel===dl).map(y=>`
-        <div class="rcard ${y.status!=='pending'?'done':''}">
+        <div class="rcard ${y.status!=='pending'?'done':''} ${state.highlightId===y.id?'hl-card':''}" data-cid="${y.id}">
           <div class="tcol"><b>${y.time}</b><small>${y.ampm}</small></div>
           <div class="vsep"></div>
           <div class="l-main"><div class="l-n">${y.name}</div><div class="l-d">${y.doc} · ${y.branch}</div></div>
@@ -1022,10 +1024,10 @@ function renderReception(){
   const cCan = finished.filter(a=>a.status==='cancelled').length;
 
   const renderCard = (a)=>{
-    if(a.status==='attended') return `<div class="rcard done"><div class="tcol"><b>${state.schedMode==='fcfs'?'اليوم':a.time}</b><small>${state.schedMode==='fcfs'?'أسبقية':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.service||'كشف بس'}</div></div><span class="pill green">${ic('check','xs')} حضر</span></div>`;
-    if(a.status==='noshow') return `<div class="rcard done"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · اتبعت للكول سنتر</div></div><span class="pill red">لم يحضر</span></div>`;
-    if(a.status==='cancelled') return `<div class="rcard done"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.cancelReason||'ملغي'}</div></div><span class="pill gray">ملغي</span></div>`;
-    return `<div class="pcard">
+    if(a.status==='attended') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}"><div class="tcol"><b>${state.schedMode==='fcfs'?'اليوم':a.time}</b><small>${state.schedMode==='fcfs'?'أسبقية':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.service||'كشف بس'}</div></div><span class="pill green">${ic('check','xs')} حضر</span></div>`;
+    if(a.status==='noshow') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · اتبعت للكول سنتر</div></div><span class="pill red">لم يحضر</span></div>`;
+    if(a.status==='cancelled') return `<div class="rcard done ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.cancelReason||'ملغي'}</div></div><span class="pill gray">ملغي</span></div>`;
+    return `<div class="pcard ${state.highlightId===a.id?'hl-card':''}" data-cid="${a.id}">
       <div class="pcard-top">
         <div class="pbadge"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div>
         <div class="pmain">
@@ -1201,12 +1203,12 @@ function renderSheet(){
     content = `<h3>تسجيل حضور · ${s.appt.name}</h3><div class="sh-sub">هل المريض عمل خدمة إضافية مع الكشف؟</div>
     ${!s.showServices ? `
       <div class="big2" style="margin-top:14px">
-        <button class="rbig book" data-act="attend-done">${ic('check','s')} كشف بس</button>
-        <button class="rbig na" data-act="attend-show-svc">+ عمل خدمة</button>
+        <button class="btn-soft" style="height:40px;font-size:13px" data-act="attend-done">${ic('check','xs')} كشف بس</button>
+        <button class="btn-soft neutral" style="height:40px;font-size:13px" data-act="attend-show-svc">+ عمل خدمة</button>
       </div>` : `
       <div class="sec">اختار الخدمة الإضافية</div>
-      <div class="rgrid">${SERVICES.map(sv=>`<button class="rpill ${s.selectedSvc===sv.id?'on':''}" data-act="pick-svc" data-v="${sv.id}">${sv.name} · ${sv.price}</button>`).join('')}</div>
-      <button class="primary" data-act="attend-confirm-svc">${ic('check','s')} تأكيد الحضور بالخدمة</button>`}`;
+      <div class="rgrid g2">${SERVICES.map(sv=>`<button class="rpill ${s.selectedSvc===sv.id?'on':''}" data-act="pick-svc" data-v="${sv.id}">${sv.name} · ${sv.price}</button>`).join('')}</div>
+      <button class="primary" data-act="attend-confirm-svc">${ic('check','xs')} تأكيد الحضور بالخدمة</button>`}`;
   }
 
   else if(s.type==='casemenu'){
@@ -1262,18 +1264,40 @@ function renderSheet(){
 
   else if(s.type==='search'){
     const q = (s.q||'').trim();
+    const hasRc = state.role==='hybrid' || state.role==='rc';
+    const hasCc = state.role==='hybrid' || state.role==='cc';
     const apMatches = q ? state.appts.filter(a=>a.name.includes(q)||a.phone.includes(q)) : state.appts.slice(0,2);
     const csMatches = q ? state.cases.filter(c=>c.name.includes(q)||c.phone.includes(q)) : state.cases.slice(0,2);
-    content = `<h3>بحث سريع</h3><div class="sh-sub">ابحث بالاسم أو رقم الموبايل في كل الحالات والمواعيد</div>
+    const cfMatches = q ? state.confirms.filter(x=>x.name.includes(q)||x.phone.includes(q)) : [];
+    const nsMatches = q ? state.noshows.filter(x=>x.name.includes(q)||x.phone.includes(q)) : [];
+    const ydMatches = q ? state.yesterday.filter(y=>y.name.includes(q)||y.phone.includes(q)) : [];
+    const totalFound = apMatches.length + csMatches.length + cfMatches.length + nsMatches.length + ydMatches.length;
+    content = `<h3>بحث سريع</h3><div class="sh-sub">ابحث بالاسم أو رقم الموبايل واضغط على أي نتيجة للانتقال إليها</div>
     <div style="margin-top:10px"><input class="inp" id="gSearch" placeholder="اكتب اسم المريض أو الرقم..." value="${s.q||''}"></div>
     <div class="sres">
-      ${apMatches.map(a=>`<div class="sitem"><div><div class="n">${a.name}</div><div class="m">حجز اليوم · ${a.time} ${a.ampm} · ${a.doc}</div></div><span class="pill green">محجوز</span></div>`).join('')}
-      ${csMatches.map(c=>`<div class="sitem"><div><div class="n">${c.name}</div><div class="m">${c.seg==='followup'?'متابعة':'جديد'} · <span class="ltr">${c.displayPhone}</span></div></div>
-        ${state.role==='owner' ? `<span class="pill gray">متابعة</span>` : isReceptionView()
-          ? `<button class="btn-soft" data-act="walkin-from-case" data-id="${c.id}">+ حجز مباشر</button>`
-          : `<button class="btn-soft" data-act="jump-case" data-id="${c.id}">فتح الحالة</button>`}
+      ${apMatches.map(a=>`<div class="sitem" ${hasRc?`data-act="jump-search" data-v="today" data-id="${a.id}" style="cursor:pointer"`:''}>
+        <div><div class="n">${a.name}</div><div class="m">الحضور · ${a.time} ${a.ampm} · ${a.doc}</div></div>
+        ${hasRc ? `<button class="btn-soft" data-act="jump-search" data-v="today" data-id="${a.id}">عرض</button>` : `<span class="pill green">محجوز اليوم</span>`}
       </div>`).join('')}
-      ${q && !apMatches.length && !csMatches.length && state.role!=='owner' ? `<div class="sitem"><div><div class="n">رقم غير مسجل (${q})</div><div class="m">سجّله حجز مباشر فوراً</div></div><button class="btn-soft" data-act="walkin-new" data-q="${q}">+ حجز مباشر</button></div>`:''}
+      ${csMatches.map(c=>`<div class="sitem" ${hasCc?`data-act="jump-case" data-id="${c.id}" style="cursor:pointer"`:''}>
+        <div><div class="n">${c.name}</div><div class="m">${c.seg==='followup'?'متابعة':'جديد'} · <span class="ltr">${c.displayPhone}</span></div></div>
+        ${state.role==='owner' ? `<span class="pill gray">${c.seg==='followup'?'متابعة':'جديد'}</span>` : hasCc
+          ? `<button class="btn-soft" data-act="jump-case" data-id="${c.id}">عرض</button>`
+          : `<button class="btn-soft" data-act="walkin-from-case" data-id="${c.id}">+ حجز مباشر</button>`}
+      </div>`).join('')}
+      ${cfMatches.map(x=>`<div class="sitem" ${hasCc?`data-act="jump-search" data-v="confirm" data-id="${x.id}" style="cursor:pointer"`:''}>
+        <div><div class="n">${x.name}</div><div class="m">التأكيدات · ${x.time} ${x.ampm} · ${x.doc}</div></div>
+        ${hasCc ? `<button class="btn-soft" data-act="jump-search" data-v="confirm" data-id="${x.id}">عرض</button>` : `<span class="pill gray">تأكيدات</span>`}
+      </div>`).join('')}
+      ${nsMatches.map(x=>`<div class="sitem" ${hasCc?`data-act="jump-search" data-v="noshow" data-id="${x.id}" style="cursor:pointer"`:''}>
+        <div><div class="n">${x.name}</div><div class="m">عدم حضور · ${x.missedAt}</div></div>
+        ${hasCc ? `<button class="btn-soft" data-act="jump-search" data-v="noshow" data-id="${x.id}">عرض</button>` : `<span class="pill gray">عدم حضور</span>`}
+      </div>`).join('')}
+      ${ydMatches.map(y=>`<div class="sitem" ${hasRc?`data-act="jump-search" data-v="pending" data-id="${y.id}" style="cursor:pointer"`:''}>
+        <div><div class="n">${y.name}</div><div class="m">حجز معلق · ${y.dayLabel} · ${y.time} ${y.ampm}</div></div>
+        ${hasRc ? `<button class="btn-soft" data-act="jump-search" data-v="pending" data-id="${y.id}">عرض</button>` : `<span class="pill gray">حجز معلق</span>`}
+      </div>`).join('')}
+      ${q && !totalFound && state.role!=='owner' ? `<div class="sitem"><div><div class="n">رقم غير مسجل (${q})</div><div class="m">سجّله حجز مباشر فوراً</div></div><button class="btn-soft" data-act="walkin-new" data-q="${q}">+ حجز مباشر</button></div>`:''}
     </div>`;
   }
 
@@ -1409,7 +1433,24 @@ document.addEventListener('click', (e)=>{
   if(act==='open-casemenu'){ const c=state.cases.find(x=>x.id===id); if(c){ state.sheet={type:'casemenu',c}; render(); } return; }
   if(act==='jump-case'){
     const c = state.cases.find(x=>x.id===id);
-    if(c){ state.sheet=null; state.screen=c.seg; state.expandedIds[c.id]=true; render(); }
+    if(c){ state.sheet=null; state.screen=c.seg; state.expandedIds[c.id]=true; state.highlightId=c.id; render(); setTimeout(()=>{ const el=document.querySelector(`[data-cid="${c.id}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },60); setTimeout(()=>{ if(state.highlightId===c.id){ state.highlightId=null; render(); } },2000); }
+    return;
+  }
+  if(act==='jump-search'){
+    state.sheet=null;
+    state.screen=val;
+    if(val==='today'){
+      const a = state.appts.find(x=>x.id===id);
+      if(a && a.status!=='wait') state.rcDoneOpen = true;
+    }
+    if(val==='confirm'){
+      const cf = state.confirms.find(x=>x.id===id);
+      if(cf && cf.status!=='pending') state.cfDoneOpen = true;
+    }
+    state.highlightId=id;
+    render();
+    setTimeout(()=>{ const el=document.querySelector(`[data-cid="${id}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },60);
+    setTimeout(()=>{ if(state.highlightId===id){ state.highlightId=null; render(); } },2000);
     return;
   }
   if(act==='open-branch'){ state.sheet={type:'branch'}; render(); return; }
