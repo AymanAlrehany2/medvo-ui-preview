@@ -141,12 +141,8 @@ body.embed .phone{box-shadow:none!important}
 .ditem:active{background:var(--surface2);transform:scale(.96)}
 .dicon{width:42px;height:42px;border-radius:14px;background:var(--g50);color:var(--g800);display:grid;place-items:center;position:relative}
 .dark .dicon{color:var(--g600)}
-.dicon.gold{background:var(--gold50);color:var(--gold)}
-.dicon.red{background:var(--red50);color:var(--red)}
 .dicon.solid{background:var(--g800);color:#fff}
-.dbd{position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--g800);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--surface);line-height:1}
-.dbd.red{background:var(--red)}
-.dbd.gold{background:var(--gold)}
+.dbd{position:absolute;top:-4px;left:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:1.5px solid var(--surface);line-height:1}
 .dlbl{font-size:12px;font-weight:500;color:var(--ink2);white-space:nowrap}
 .ditem.on .dlbl{color:var(--g800);font-weight:700}
 .dark .ditem.on .dlbl{color:var(--g600)}
@@ -182,7 +178,7 @@ body.embed .phone{box-shadow:none!important}
 .pcard{background:var(--surface);border-radius:19px;box-shadow:var(--shadow);padding:13px 14px;margin-bottom:9px;display:flex;flex-direction:column;gap:10px;text-align:right;width:100%;transition:transform .12s}
 .pcard.tap{cursor:pointer}
 .pcard.tap:active{transform:scale(.988)}
-.pcard.late{box-shadow:inset 3px 0 0 var(--red),var(--shadow)}
+.pcard.late{box-shadow:var(--shadow)}
 .pcard-top{display:flex;align-items:flex-start;gap:11px}
 .pbadge{width:42px;height:42px;border-radius:14px;background:var(--g50);color:var(--g800);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;font-weight:700}
 .dark .pbadge{color:var(--g600)}
@@ -242,7 +238,7 @@ body.embed .phone{box-shadow:none!important}
 .grp{font-size:12px;font-weight:700;color:var(--ink3);margin:14px 4px 7px;display:flex;align-items:center;gap:8px}
 .grp .ln{flex:1;height:1px;background:var(--line)}
 .rcard{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px 13px;display:flex;gap:10px;align-items:center;margin-bottom:8px}
-.rcard.late{box-shadow:inset 3px 0 0 var(--red),var(--shadow)}
+.rcard.late{box-shadow:var(--shadow)}
 .rcard.done{box-shadow:none;background:transparent;border:1px dashed var(--line);padding:10px 13px}
 .rcard.done .n{color:var(--ink2);font-weight:500}
 .tcol{width:46px;flex:none;text-align:center}
@@ -274,8 +270,7 @@ body.embed .phone{box-shadow:none!important}
 .glass-dock button{flex:1;height:48px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--ink3);position:relative;min-width:0;transition:all .15s}
 .glass-dock button.on{background:var(--g50);color:var(--g800);font-weight:700}
 .dark .glass-dock button.on{color:var(--g600)}
-.glass-dock .gbd2{position:absolute;top:4px;right:12px;min-width:16px;height:16px;border-radius:8px;background:var(--g800);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
-.glass-dock .gbd2.red{background:var(--red)}
+.glass-dock .gbd2{position:absolute;top:4px;right:12px;min-width:15px;height:15px;border-radius:8px;background:var(--red);color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;padding:0 4px;border:1.5px solid var(--surface)}
 
 /* ===== BOTTOM SHEETS ===== */
 .scrim{position:absolute;inset:0;background:rgba(8,20,16,.40);z-index:50;animation:fadeIn .15s ease}
@@ -628,11 +623,11 @@ function renderHomeHub(){
     <div class="sec-hd"><span>أقسام إضافية</span><small>وصول سريع</small></div>
     <div class="dock-strip ${extraOn?'c3':'c2'}">
       <button class="ditem" data-act="go-screen" data-v="noshow">
-        <div class="dicon red">${ic('userx','s')}${nN?`<span class="dbd red">${nN}</span>`:''}</div>
+        <div class="dicon">${ic('userx','s')}${nN?`<span class="dbd">${nN}</span>`:''}</div>
         <span class="dlbl">عدم حضور</span>
       </button>
       <button class="ditem" data-act="go-screen" data-v="pending">
-        <div class="dicon gold">${ic('history','s')}${pN?`<span class="dbd gold">${pN}</span>`:''}</div>
+        <div class="dicon">${ic('history','s')}${pN?`<span class="dbd">${pN}</span>`:''}</div>
         <span class="dlbl">معلّقة</span>
       </button>
       ${extraOn ? `
@@ -1091,7 +1086,7 @@ function renderReception(){
         <span class="dlbl">حضر</span>
       </button>
       <button class="ditem ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow">
-        <div class="dicon ${state.rcFilter==='noshow'?'solid':'red'}">${ic('userx','s')}${counts.noshow?`<span class="dbd red">${counts.noshow}</span>`:''}</div>
+        <div class="dicon ${state.rcFilter==='noshow'?'solid':''}">${ic('userx','s')}${counts.noshow?`<span class="dbd">${counts.noshow}</span>`:''}</div>
         <span class="dlbl">لم يحضر</span>
       </button>
       <button class="ditem ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">
