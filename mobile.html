@@ -296,14 +296,9 @@ svg.i.xs{width:15px;height:15px}
 <div class="pbar">
   <div class="pbar-brand"><span class="pbar-logo">M</span> MEDVO · إعدادات المعاينة</div>
   <div class="pbar-ctrls">
-    <div class="pbar-lbl">شكل التنقل (للمشترك)</div>
-    <select id="navStyleSel" class="pselect">
-      <option value="split">الشكل 1: iOS 26 Split Pill</option>
-      <option value="grid22">الشكل 2: 4 تابات (2 + 2)</option>
-    </select>
     <div class="pbar-lbl">الصلاحية</div>
     <select id="roleSel" class="pselect">
-      <option value="hybrid">كول سنتر + استقبال</option>
+      <option value="hybrid">كول سنتر + استقبال (Split Pill)</option>
       <option value="cc">كول سنتر فقط</option>
       <option value="rc">استقبال فقط</option>
       <option value="owner">صاحب المكان / مدير</option>
@@ -1476,15 +1471,6 @@ document.addEventListener('input', (e)=>{
   }
 });
 
-document.getElementById('navStyleSel').addEventListener('change', (e)=>{
-  state.navStyle = e.target.value;
-  state.openCaseId = null;
-  if(state.role==='hybrid'){
-    if(state.navStyle==='split'){ state.splitSpace='cc'; state.tab='work'; }
-    else { state.tab='work'; }
-  }
-  render();
-});
 document.getElementById('orgTypeSel').addEventListener('change', (e)=>{
   state.orgType = e.target.value;
   if(!hasExtraRcTab() && state.tab==='extra') state.tab='today';
