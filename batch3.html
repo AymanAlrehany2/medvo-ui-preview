@@ -8,56 +8,52 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, [data-theme="light"] {
-      --bg-app: #F3F5F3;
+      --bg-app: #F5F6F4;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #E8ECE9;
-      --bg-hover: #F5F7F5;
+      --bg-subtle: #EAECE9;
+      --bg-hover: #F6F7F5;
       --bg-input: #F6F7F5;
-      --border-hair: #E2E7E4;
-      --border-strong: #CBD4CE;
-      --ink: #0F1A14;
-      --ink-soft: #43524A;
-      --ink-faint: #73827A;
+      --border-hair: #E7EAE8;
+      --border-strong: #D4DBD7;
+      --ink: #111B16;
+      --ink-soft: #4C5A53;
+      --ink-faint: #7A8780;
       --brand: #113B27;
-      --brand-hover: #0B2A1C;
-      --brand-deep: #082015;
-      --brand-mid: #1C5B3D;
-      --brand-soft: #E9F3EE;
-      --brand-line: #CBE0D5;
+      --brand-hover: #0D2F1F;
+      --brand-deep: #0A2519;
+      --brand-soft: #EDF5F1;
+      --brand-line: #DCEBE3;
       --gold: #B58D35;
       --gold-soft: #F7F0DF;
-      --positive: #155E3C;
-      --positive-soft: #E8F4EE;
+      --positive: #175035;
+      --positive-soft: #EDF5F1;
       --danger: #C4372C;
       --danger-soft: #FBECEB;
-      --shadow-sm: 0 1px 2px rgba(10,37,25,.05), 0 8px 24px rgba(10,37,25,.05);
-      --shadow-md: 0 4px 16px rgba(10,37,25,.09);
+      --shadow-sm: 0 1px 2px rgba(15,45,32,.03), 0 4px 14px rgba(15,45,32,.035);
     }
     [data-theme="dark"] {
-      --bg-app: #0A110E;
-      --bg-surface: #121B17;
-      --bg-subtle: #1A2620;
-      --bg-hover: #1E2C25;
-      --bg-input: #1A2620;
-      --border-hair: #22322A;
-      --border-strong: #30453B;
-      --ink: #EEF3F0;
-      --ink-soft: #A7B7AE;
-      --ink-faint: #778A80;
+      --bg-app: #0B120F;
+      --bg-surface: #131C18;
+      --bg-subtle: #1A2520;
+      --bg-hover: #1D2923;
+      --bg-input: #1A2520;
+      --border-hair: #223029;
+      --border-strong: #2E4037;
+      --ink: #EDF2EF;
+      --ink-soft: #A8B6AF;
+      --ink-faint: #77877F;
       --brand: #238659;
-      --brand-hover: #2C9B68;
-      --brand-deep: #0E3021;
-      --brand-mid: #35A673;
-      --brand-soft: #152E22;
-      --brand-line: #214937;
+      --brand-hover: #2E9B69;
+      --brand-deep: #113B27;
+      --brand-soft: #152C22;
+      --brand-line: #1E3E30;
       --gold: #D4AF59;
       --gold-soft: #2A2416;
       --positive: #35A673;
-      --positive-soft: #152E22;
+      --positive-soft: #152C22;
       --danger: #F06B60;
       --danger-soft: #381A18;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,.38), 0 10px 26px rgba(0,0,0,.32);
-      --shadow-md: 0 8px 28px rgba(0,0,0,.45);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
     }
 
     * { box-sizing: border-box; }
@@ -84,44 +80,43 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-hair);
       box-shadow: var(--shadow-sm);
-      border-radius: 18px;
+      border-radius: 16px;
     }
     .s-subtle { background: var(--bg-subtle); }
     .s-border { border-color: var(--border-hair); }
     .s-ink { color: var(--ink); }
     .s-soft { color: var(--ink-soft); }
     .s-faint { color: var(--ink-faint); }
-    .s-btn { background: var(--brand); color: #fff; border-radius: 12px; font-weight: 700; transition: 140ms ease; }
+    .s-btn { background: var(--brand); color: #fff; border-radius: 10px; font-weight: 700; transition: 140ms ease; }
     .s-btn:hover { background: var(--brand-hover); }
 
-    /* ===== BUTTON HIERARCHY (Clear Primary Brand vs Secondary) ===== */
+    /* ===== BUTTONS (10% Brand Solid for Primary CTAs Only, Batch 2 Soft for Secondary) ===== */
     .btn-primary {
-      height: 36px; padding: 0 15px; border-radius: 12px;
+      height: 34px; padding: 0 14px; border-radius: 11px;
       background: var(--brand); color: #FFFFFF; border: 1px solid var(--brand);
       font-size: 12.5px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      white-space: nowrap; box-shadow: 0 2px 8px rgba(17,59,39,.18);
-      transition: background .14s ease, transform .1s ease;
+      white-space: nowrap; transition: background .14s ease;
     }
     .btn-primary:hover { background: var(--brand-hover); }
-    .btn-primary.sm { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
-    .btn-primary.full { width: 100%; height: 40px; font-size: 13px; }
+    .btn-primary.sm { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+    .btn-primary.full { width: 100%; height: 38px; font-size: 13px; }
 
     .btn-soft {
-      height: 36px; padding: 0 13px; border-radius: 12px;
+      height: 34px; padding: 0 12px; border-radius: 11px;
       background: var(--brand-soft); color: var(--brand);
       border: 1px solid var(--brand-line);
       font-size: 12.5px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      white-space: nowrap; transition: background .14s ease, border-color .14s ease;
+      white-space: nowrap; transition: background .14s ease;
     }
     .btn-soft:hover { background: var(--brand-line); }
     .btn-soft.neutral {
       background: var(--bg-surface); color: var(--ink-soft);
-      border-color: var(--border-strong); font-weight: 500;
+      border-color: var(--border-hair); font-weight: 500;
     }
-    .btn-soft.neutral:hover { border-color: var(--brand); color: var(--brand); }
-    .btn-soft.sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
+    .btn-soft.neutral:hover { background: var(--bg-hover); color: var(--ink); border-color: var(--border-strong); }
+    .btn-soft.sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 10px; }
     .btn-soft.full { width: 100%; height: 38px; font-size: 13px; }
 
     /* Small Red Count Badge (Frozen Rule) */
@@ -135,104 +130,110 @@
     /* Pills */
     .pill {
       display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
       white-space: nowrap;
     }
-    .pill.olive { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line); }
-    .pill.solid { background: var(--brand); color: #fff; }
+    .pill.olive { background: var(--brand-soft); color: var(--brand); }
     .pill.gray { background: var(--bg-hover); color: var(--ink-soft); border: 1px solid var(--border-hair); font-weight: 500; }
     .pill.red { background: var(--danger-soft); color: var(--danger); }
 
     /* Icons */
-    .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     .ic.s { width: 14px; height: 14px; }
 
     /* Platform Monochromatic Olive Badge */
     .plat-ic {
-      width: 34px; height: 34px; border-radius: 11px;
-      background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line);
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--brand-soft); color: var(--brand);
       display: inline-flex; align-items: center; justify-content: center; flex: none;
     }
     .plat-ic.off {
       background: var(--bg-hover); color: var(--ink-faint); border: 1px dashed var(--border-strong);
     }
-    .plat-ic.sm { width: 28px; height: 28px; border-radius: 9px; }
+    .plat-ic.sm { width: 26px; height: 26px; border-radius: 8px; }
 
-    /* Avatar */
     .av {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: var(--brand); color: #fff;
+      width: 36px; height: 36px; border-radius: 11px;
+      background: var(--brand-soft); color: var(--brand);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 700; flex: none;
+      font-size: 12.5px; font-weight: 700; flex: none;
     }
-    .av.soft { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line); }
 
-    /* KPI Card (Pure White, Frozen v2.0 Rule — No Colored Top Borders) */
-    .kpi-card {
+    /* ===== LINEAR / STRIPE UNIFIED METRICS STRIP (1px Dividers, Clickable Drill-Down) ===== */
+    .metric-strip {
       background: var(--bg-surface);
       border: 1px solid var(--border-hair);
-      border-radius: 18px;
-      padding: 15px 16px;
+      border-radius: 16px;
       box-shadow: var(--shadow-sm);
+      display: grid;
+      overflow: hidden;
+    }
+    .m-cell {
+      padding: 15px 18px;
+      text-align: right;
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border-hair);
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      transition: background .14s ease;
     }
+    .m-cell:last-child { border-left: 0; }
+    .m-cell:hover { background: var(--bg-hover); }
 
-    /* MEDVO Impact Card (Pure White Surface + Soft Olive Accent Tiles, Matching Batch 2) */
-    .medvo-hero {
-      background: var(--bg-surface);
-      color: var(--ink);
-      border-radius: 18px;
-      border: 1px solid var(--brand-line);
-      box-shadow: var(--shadow-sm);
+    /* Compact Stripe Data Table */
+    .s-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: right; }
+    .s-table th {
+      font-size: 11px; font-weight: 500; color: var(--ink-faint);
+      padding: 8px 10px; border-bottom: 1px solid var(--border-hair);
+      white-space: nowrap;
     }
+    .s-table td {
+      padding: 10px 10px; border-bottom: 1px solid var(--border-hair);
+      color: var(--ink); vertical-align: middle;
+    }
+    .s-table tr:last-child td { border-bottom: 0; }
+    .s-table tbody tr:hover td { background: var(--bg-hover); }
+
+    /* MEDVO System Impact Tiles (Clean White Surface + Soft Olive Metric Cells) */
     .mh-stat {
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-line);
-      border-radius: 14px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border-hair);
+      border-radius: 12px;
       padding: 11px 13px;
     }
-    .mh-stat-num { color: var(--brand); }
-    .mh-stat-lbl { color: var(--ink-soft); }
     .mh-chip {
-      height: 30px; padding: 0 10px; border-radius: 999px;
-      display: inline-flex; align-items: center; gap: 6px;
+      height: 28px; padding: 0 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 5px;
       font-size: 11.5px; font-weight: 500;
       background: var(--brand-soft); color: var(--brand);
       border: 1px solid var(--brand-line);
-      transition: background .14s ease;
     }
     .mh-chip.off {
       background: var(--bg-hover); color: var(--ink-faint);
       border-style: dashed; border-color: var(--border-strong);
     }
     .mh-chip.off:hover { border-color: var(--brand); color: var(--brand); }
-    .mh-cta {
-      height: 30px; padding: 0 12px; border-radius: 10px;
-      background: var(--brand); color: #FFFFFF; font-size: 11.5px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 5px; border: 0;
-    }
-    .mh-cta:hover { background: var(--brand-hover); }
 
-    /* ===== DESKTOP SHELL (NATIVE FULL-WIDTH, ZERO POPUPS) ===== */
+    /* ===== DESKTOP SHELL (EXACT BATCH 2 MATCH) ===== */
     .desk-shell {
       display: flex; width: 100%; height: calc(100vh - 50px); min-height: 680px;
       background: var(--bg-app); overflow: hidden;
     }
     .desk-sb {
-      width: 242px; flex: none; background: var(--bg-surface);
+      width: 236px; flex: none; background: var(--bg-surface);
       border-left: 1px solid var(--border-hair);
       display: flex; flex-direction: column; padding: 16px 12px; gap: 10px;
       overflow-y: auto;
     }
     .desk-sb::-webkit-scrollbar { width: 0; }
     .sb-brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 10px; border-bottom: 1px solid var(--border-hair); }
-    .sb-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+    .sb-logo { width: 28px; height: 28px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; }
     .sb-sec { font-size: 11px; font-weight: 700; color: var(--ink-faint); padding: 8px 10px 2px; }
     .nav-btn {
-      width: 100%; height: 40px; padding: 0 12px; border-radius: 12px;
+      width: 100%; height: 38px; padding: 0 10px; border-radius: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 13.5px; font-weight: 500; color: var(--ink-soft);
-      background: transparent; border: 0; text-align: right; transition: background .14s ease, color .14s ease;
+      background: transparent; border: 0; text-align: right; transition: background .14s ease;
     }
     .nav-btn:hover { background: var(--bg-hover); color: var(--ink); }
     .nav-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
@@ -241,113 +242,97 @@
 
     .desk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative; }
     .desk-top {
-      height: 64px; flex: none; background: var(--bg-surface);
+      height: 60px; flex: none; background: var(--bg-surface);
       border-bottom: 1px solid var(--border-hair);
       padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
-    .desk-content { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 36px; }
+    .desk-content { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 32px; }
     .desk-content.no-pad { padding: 0; overflow: hidden; display: flex; }
     .desk-content::-webkit-scrollbar { width: 6px; }
-    .desk-content::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    .desk-content::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
 
-    /* Desktop Split-Pane (Team & Patients - Zero Popups) */
+    /* Split-Pane (Team & Patients - Zero Popups) */
     .split-list {
       flex: 1; min-width: 0; overflow-y: auto; padding: 18px 22px 28px;
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .split-list::-webkit-scrollbar { width: 6px; }
-    .split-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    .split-list::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
     .split-detail {
-      width: 440px; flex: none; background: var(--bg-surface);
+      width: 430px; flex: none; background: var(--bg-surface);
       border-right: 1px solid var(--border-hair);
       display: flex; flex-direction: column; height: 100%; overflow: hidden;
     }
     .sd-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--border-hair); flex: none; }
     .sd-body { flex: 1; overflow-y: auto; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 12px; }
     .sd-body::-webkit-scrollbar { width: 5px; }
-    .sd-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    .sd-body::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
 
     .qrow {
       width: 100%; background: var(--bg-surface); border: 1.5px solid var(--border-hair);
-      border-radius: 16px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      text-align: right; box-shadow: var(--shadow-sm); transition: border-color .14s ease, transform .1s ease;
+      border-radius: 15px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-align: right; transition: border-color .14s ease;
     }
     .qrow:hover { border-color: var(--brand-line); }
-    .qrow.on { border-color: var(--brand); background: var(--bg-surface); box-shadow: 0 0 0 2px var(--brand-soft); }
+    .qrow.on { border-color: var(--brand); }
 
-    /* Quiet Supervision Alerts Side Drawer */
+    /* Quiet Supervision Side Drawer */
     .sup-drawer {
-      position: absolute; top: 64px; left: 0; bottom: 0; width: 400px;
+      position: absolute; top: 60px; left: 0; bottom: 0; width: 390px;
       background: var(--bg-surface); border-right: 1px solid var(--border-strong);
-      box-shadow: 14px 0 40px rgba(10,37,25,.16);
+      box-shadow: 12px 0 36px rgba(10,37,25,.12);
       z-index: 40; display: flex; flex-direction: column;
       animation: slideIn .16s ease-out;
     }
     @keyframes slideIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
 
-    /* Progress bar */
-    .pbar { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .pbar { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
     .pbar > i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
-    .pbar.thin { height: 6px; }
 
-    /* Controls */
     .sel-sm {
-      height: 36px; padding: 0 11px; border-radius: 11px;
-      border: 1px solid var(--border-strong); background: var(--bg-surface);
+      height: 34px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid var(--border-hair); background: var(--bg-hover);
       color: var(--ink); font-size: 12.5px; font-weight: 500; outline: none; cursor: pointer;
     }
     .sel-sm:focus { border-color: var(--brand); }
     .seg-bar { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--bg-hover); border: 1px solid var(--border-hair); gap: 2px; }
     .seg-btn {
-      height: 28px; padding: 0 11px; border-radius: 8px; border: 0; background: transparent;
+      height: 27px; padding: 0 11px; border-radius: 8px; border: 0; background: transparent;
       color: var(--ink-soft); font-size: 12px; font-weight: 500; transition: 130ms ease;
     }
     .seg-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
     .inp-sm {
-      height: 38px; border-radius: 12px; background: var(--bg-surface);
-      border: 1px solid var(--border-strong); padding: 0 36px 0 12px;
+      height: 36px; border-radius: 11px; background: var(--bg-surface);
+      border: 1px solid var(--border-hair); padding: 0 34px 0 12px;
       font-size: 13px; color: var(--ink); outline: none; width: 100%;
     }
-    .inp-sm:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .inp-sm:focus { border-color: var(--brand); }
 
-    /* Timeline */
     .tl-item { position: relative; padding-right: 18px; padding-bottom: 14px; }
-    .tl-item::before {
-      content: ''; position: absolute; right: 4px; top: 8px; bottom: -3px; width: 1.5px; background: var(--border-hair);
-    }
+    .tl-item::before { content: ''; position: absolute; right: 4px; top: 8px; bottom: -3px; width: 1.5px; background: var(--border-hair); }
     .tl-item:last-child::before { display: none; }
-    .tl-dot {
-      position: absolute; right: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%;
-      background: var(--brand); border: 2px solid var(--bg-surface); box-shadow: 0 0 0 1.5px var(--brand-line);
-    }
+    .tl-dot { position: absolute; right: 0; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); border: 2px solid var(--bg-surface); box-shadow: 0 0 0 1px var(--brand-line); }
 
-    /* ===== MOBILE FRAME (390px iOS-26 PREMIUM) ===== */
+    /* ===== MOBILE FRAME (390px EXACT BATCH 2 MATCH) ===== */
     .mobile-stage { padding: 16px 12px 28px; display: flex; justify-content: center; }
     .mobile-frame {
       position: relative; width: 390px; max-width: 390px; height: 844px;
-      border-radius: 42px; overflow: hidden;
-      background: var(--bg-app);
-      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.2);
+      border-radius: 42px; overflow: hidden; background: var(--bg-app);
+      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.18);
       display: flex; flex-direction: column;
     }
     [data-theme="dark"] .mobile-frame { box-shadow: 0 22px 60px rgba(0,0,0,.55); }
-    .m-top {
-      padding: 26px 16px 10px; background: var(--bg-app);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;
-    }
-    .m-scroll {
-      flex: 1; overflow-y: auto; padding: 6px 16px 96px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
+    .m-top { padding: 26px 16px 10px; background: var(--bg-app); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
+    .m-scroll { flex: 1; overflow-y: auto; padding: 6px 16px 96px; display: flex; flex-direction: column; gap: 11px; }
     .m-scroll::-webkit-scrollbar { width: 0; }
     .m-nav-wrap {
       position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 25;
-      background: rgba(255,255,255,.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(255,255,255,.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border-hair); border-radius: 26px; padding: 6px;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      box-shadow: 0 10px 28px rgba(10,37,25,.14);
+      box-shadow: 0 10px 28px rgba(10,37,25,.12);
     }
-    [data-theme="dark"] .m-nav-wrap { background: rgba(18,27,23,.92); box-shadow: 0 12px 30px rgba(0,0,0,.48); }
+    [data-theme="dark"] .m-nav-wrap { background: rgba(19,28,24,.88); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
     .m-tab {
       height: 48px; border-radius: 20px; border: 0; background: transparent;
       color: var(--ink-faint); font-size: 11px; font-weight: 500;
@@ -355,16 +340,8 @@
     }
     .m-tab.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
 
-    /* Mobile Bottom Sheet */
-    .m-sheet-bg {
-      position: absolute; inset: 0; background: rgba(10,20,16,.48); z-index: 45;
-      display: flex; align-items: flex-end; animation: fade .14s ease-out;
-    }
-    .m-sheet {
-      width: 100%; max-height: 82%; background: var(--bg-surface);
-      border-radius: 26px 26px 0 0; padding: 10px 16px 24px;
-      display: flex; flex-direction: column; gap: 12px; overflow-y: auto;
-    }
+    .m-sheet-bg { position: absolute; inset: 0; background: rgba(10,20,16,.46); z-index: 45; display: flex; align-items: flex-end; animation: fade .14s ease-out; }
+    .m-sheet { width: 100%; max-height: 82%; background: var(--bg-surface); border-radius: 26px 26px 0 0; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
     .m-sheet::-webkit-scrollbar { width: 0; }
     .m-grab { width: 38px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 2px; flex: none; }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -372,12 +349,11 @@
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    /* Toast */
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--brand-deep); color: #fff; padding: 10px 18px; border-radius: 14px;
+      background: var(--brand-deep); color: #fff; padding: 9px 16px; border-radius: 14px;
       font-size: 12.5px; font-weight: 700; z-index: 120;
-      box-shadow: 0 12px 30px rgba(0,0,0,.24); display: none; align-items: center; gap: 8px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22); display: none; align-items: center; gap: 8px;
     }
     .toast.show { display: inline-flex; }
   
@@ -491,6 +467,7 @@
     [data-theme="dark"] .mobile-frame {
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
     }
+
   </style>
 </head>
 <body>
@@ -536,12 +513,11 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ===== OFFICIAL FILLED VECTOR PLATFORM LOGOS =====
     const BRAND_SVG = {
-      whatsapp: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>`,
-      facebook: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z"/></svg>`,
-      instagram: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>`,
-      tiktok: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>`,
+      whatsapp: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>`,
+      facebook: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>`,
       phone: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`
     };
 
@@ -564,21 +540,21 @@
       phone: `<svg class="ic s" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`
     };
 
-    // ===== STATE =====
     const state = {
-      role: 'owner',        // 'owner' | 'manager'
-      plan: 'wa',           // 'wa' | 'all'
-      viewport: 'desktop',  // 'desktop' | 'mobile'
-      theme: 'light',       // 'light' | 'dark'
-      tab: 'dashboard',     // 'dashboard' | 'team' | 'patients' | 'reports'
-      period: '7d',         // 'today' | '7d' | 'month'
-      branch: 'all',        // 'all' | 'maadi' | 'manial' | 'nasr'
-      teamType: 'cc',       // 'cc' | 'rec'
+      role: 'owner',
+      plan: 'wa',
+      viewport: 'desktop',
+      theme: 'light',
+      tab: 'dashboard',
+      period: '7d',
+      branch: 'all',
+      dashTableMode: 'sources', // 'sources' | 'branches'
+      teamType: 'cc',
       selectedEmpId: 'cc1',
-      patFilter: 'all',     // 'all' | 'attended' | 'noshow' | 'followup' | 'closed'
+      patFilter: 'all',
       patQuery: '',
       selectedPatId: 'p1',
-      reportSub: 'funnel',  // 'funnel' | 'ai' | 'loss' | 'branches'
+      reportSub: 'funnel',
       alertsOpen: false,
       mobileSheet: null,
       remindedIds: {}
@@ -722,7 +698,6 @@
       { d: 'الجمعة', b: 14, a: 11 }
     ];
 
-    // ===== HELPERS & SVG VISUALS =====
     function num(n) { return Math.round(n).toLocaleString('en-US'); }
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -733,13 +708,13 @@
     }
 
     function sparkSVG(pts) {
-      const w = 68, h = 26, max = Math.max(...pts), min = Math.min(...pts);
+      const w = 56, h = 22, max = Math.max(...pts), min = Math.min(...pts);
       const coords = pts.map((v, i) => {
         const x = (i / (pts.length - 1)) * w;
-        const y = h - 3 - ((v - min) / Math.max(1, max - min)) * (h - 6);
+        const y = h - 2 - ((v - min) / Math.max(1, max - min)) * (h - 4);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       }).join(' ');
-      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none"><polyline points="${coords}" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none"><polyline points="${coords}" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
 
     function trendChartSVG() {
@@ -747,16 +722,16 @@
       const rows = TREND_DAYS.map(x => ({ d: x.d, b: Math.max(3, Math.round(x.b * mult)), a: Math.max(2, Math.round(x.a * mult)) }));
       const maxVal = Math.max(...rows.map(r => r.b)) + 4;
       return `
-        <div class="grid grid-cols-7 gap-3 items-end h-[168px] pt-4">
+        <div class="grid grid-cols-7 gap-3 items-end h-[156px] pt-3">
           ${rows.map(r => {
-            const bh = Math.round((r.b / maxVal) * 124);
-            const ah = Math.round((r.a / maxVal) * 124);
+            const bh = Math.round((r.b / maxVal) * 112);
+            const ah = Math.round((r.a / maxVal) * 112);
             return `
-              <div class="flex flex-col items-center gap-2 h-full justify-end">
-                <div class="text-[11px] font-bold tabular-nums s-soft">${r.a}/${r.b}</div>
-                <div class="flex items-end gap-1 h-[124px]">
-                  <div class="w-4 rounded-t-md" style="height:${bh}px;background:var(--brand-line);" title="حجوزات: ${r.b}"></div>
-                  <div class="w-4 rounded-t-md" style="height:${ah}px;background:var(--brand);" title="حضور فعلي: ${r.a}"></div>
+              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div class="text-[11px] font-medium tabular-nums s-faint">${r.a}/${r.b}</div>
+                <div class="flex items-end gap-1 h-[112px]">
+                  <div class="w-3.5 rounded-t" style="height:${bh}px;background:var(--brand-line);" title="حجوزات: ${r.b}"></div>
+                  <div class="w-3.5 rounded-t" style="height:${ah}px;background:var(--brand);" title="حضور فعلي: ${r.a}"></div>
                 </div>
                 <div class="text-[11px] s-faint">${r.d}</div>
               </div>
@@ -772,28 +747,40 @@
       const leads = Math.max(12, Math.round(310 * m * planBoost));
       const booked = Math.max(6, Math.round(leads * 0.44));
       const attended = Math.max(4, Math.round(booked * 0.81));
+      const noshow = Math.max(1, booked - attended);
       const upsell = Math.max(2, Math.round(attended * 0.34));
+      const repeatPct = 38;
       const convPct = Math.round((booked / leads) * 100);
       const attendPct = Math.round((attended / booked) * 100);
+      const noshowPct = 100 - attendPct;
       const rev = Math.round(attended * 580 + upsell * 420);
+      const revLostNoShow = Math.round(noshow * 520);
       const aiReplies = Math.round(leads * 0.86);
       const autoConf = Math.round(booked * 0.78);
       const recoveredAuto = Math.max(3, Math.round(booked * 0.16));
       const hoursSaved = Math.max(2, Math.round(aiReplies * 0.09));
-      return { leads, booked, attended, upsell, convPct, attendPct, rev, aiReplies, autoConf, recoveredAuto, hoursSaved };
+      return { leads, booked, attended, noshow, upsell, repeatPct, convPct, attendPct, noshowPct, rev, revLostNoShow, aiReplies, autoConf, recoveredAuto, hoursSaved };
     }
 
     function getChannels() {
       const m = PERIOD_MULT[state.period] * BRANCH_MULT[state.branch];
       const allOn = state.plan === 'all';
       return [
-        { key: 'whatsapp', name: 'واتساب', connected: true, leads: Math.max(8, Math.round(186 * m)), booked: Math.max(4, Math.round(88 * m)), attended: Math.max(3, Math.round(73 * m)) },
-        { key: 'facebook', name: 'فيسبوك', connected: allOn, leads: allOn ? Math.max(4, Math.round(112 * m)) : 0, booked: allOn ? Math.max(2, Math.round(46 * m)) : 0, attended: allOn ? Math.max(2, Math.round(36 * m)) : 0 },
-        { key: 'instagram', name: 'إنستجرام', connected: allOn, leads: allOn ? Math.max(3, Math.round(68 * m)) : 0, booked: allOn ? Math.max(1, Math.round(28 * m)) : 0, attended: allOn ? Math.max(1, Math.round(22 * m)) : 0 },
-        { key: 'tiktok', name: 'تيك توك', connected: allOn, leads: allOn ? Math.max(2, Math.round(44 * m)) : 0, booked: allOn ? Math.max(1, Math.round(16 * m)) : 0, attended: allOn ? Math.max(1, Math.round(12 * m)) : 0 }
+        { key: 'whatsapp', name: 'واتساب', connected: true, leads: Math.max(8, Math.round(186 * m)), booked: Math.max(4, Math.round(88 * m)), attended: Math.max(3, Math.round(73 * m)), upsell: Math.max(1, Math.round(25 * m)), rev: Math.round(73 * m * 590) },
+        { key: 'facebook', name: 'فيسبوك', connected: allOn, leads: allOn ? Math.max(4, Math.round(112 * m)) : 0, booked: allOn ? Math.max(2, Math.round(46 * m)) : 0, attended: allOn ? Math.max(2, Math.round(36 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(11 * m)) : 0, rev: allOn ? Math.round(36 * m * 560) : 0 },
+        { key: 'instagram', name: 'إنستجرام', connected: allOn, leads: allOn ? Math.max(3, Math.round(68 * m)) : 0, booked: allOn ? Math.max(1, Math.round(28 * m)) : 0, attended: allOn ? Math.max(1, Math.round(22 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(8 * m)) : 0, rev: allOn ? Math.round(22 * m * 610) : 0 },
+        { key: 'tiktok', name: 'تيك توك', connected: allOn, leads: allOn ? Math.max(2, Math.round(44 * m)) : 0, booked: allOn ? Math.max(1, Math.round(16 * m)) : 0, attended: allOn ? Math.max(1, Math.round(12 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(4 * m)) : 0, rev: allOn ? Math.round(12 * m * 540) : 0 }
       ];
     }
 
+    function drill(tab, sub, filter) {
+      state.tab = tab;
+      if (sub) state.reportSub = sub;
+      if (filter) state.patFilter = filter;
+      state.alertsOpen = false;
+      state.mobileSheet = null;
+      render();
+    }
     function setRole(r) { state.role = r; render(); }
     function setPlan(p) { state.plan = p; render(); }
     function setViewport(v) { state.viewport = v; state.alertsOpen = false; state.mobileSheet = null; render(); }
@@ -801,11 +788,7 @@
     function setTab(t) { state.tab = t; state.alertsOpen = false; state.mobileSheet = null; render(); }
     function setPeriod(p) { state.period = p; render(); }
     function setBranch(b) { state.branch = b; render(); }
-    function setTeamType(tt) {
-      state.teamType = tt;
-      state.selectedEmpId = tt === 'cc' ? CC_TEAM[0].id : REC_TEAM[0].id;
-      render();
-    }
+    function setTeamType(tt) { state.teamType = tt; state.selectedEmpId = tt === 'cc' ? CC_TEAM[0].id : REC_TEAM[0].id; render(); }
     function selectEmp(id, openSheet) { state.selectedEmpId = id; if (openSheet) state.mobileSheet = 'emp'; render(); }
     function selectPat(id, openSheet) { state.selectedPatId = id; if (openSheet) state.mobileSheet = 'pat'; render(); }
     function toggleAlerts() {
@@ -832,58 +815,57 @@
       document.getElementById('th-dark').classList.toggle('on', state.theme === 'dark');
     }
 
-    // ===== DESKTOP RENDERERS =====
+    // ===== DESKTOP DASHBOARD (STRIPE + LINEAR + JANE APP STRUCTURE ON BATCH 2 IDENTITY) =====
     function renderDesktopDashboard() {
       const k = getMetrics();
       const channels = getChannels();
       const unconnected = channels.filter(c => !c.connected);
       const isOwner = state.role === 'owner';
 
-      const kpiCards = [
-        { lbl: 'الاستفسارات', val: num(k.leads), delta: '+14%', pts: [18,22,20,27,25,31,34], accent: false },
-        { lbl: 'الحجوزات', val: num(k.booked), delta: `تحويل ${k.convPct}%`, pts: [8,10,9,13,12,15,17], accent: false },
-        { lbl: 'الحضور الفعلي', val: `${k.attendPct}%`, delta: `${num(k.attended)} حضر`, pts: [72,75,74,78,80,79,81], accent: true },
-        { lbl: 'سرعة الرد', val: '6 د', delta: 'أسرع 22%', pts: [11,10,9,8,7,7,6], accent: false },
-        ...(isOwner ? [{ lbl: 'الإيراد المسجّل', val: `${num(k.rev)} ج`, delta: '+18%', pts: [30,36,34,42,46,51,58], accent: true }] : [])
+      const stripCells = [
+        { lbl: 'الاستفسارات والحجز', val: num(k.booked), sub: `من ${num(k.leads)} استفسار · تحويل ${k.convPct}%`, pts: [18,22,20,27,25,31,34], act: `drill('reports','funnel')` },
+        { lbl: 'الحضور الفعلي', val: `${k.attendPct}%`, sub: `${num(k.attended)} حضر · غياب ${k.noshowPct}%`, pts: [72,75,74,78,80,79,81], act: `drill('reports','branches')` },
+        { lbl: 'عودة المرضى والخدمات', val: `${k.repeatPct}%`, sub: `${num(k.upsell)} خدمة إضافية مع الكشف`, pts: [28,30,31,34,35,36,38], act: `drill('patients',null,'attended')` },
+        { lbl: 'متوسط سرعة الرد', val: '6 د', sub: 'أسرع 22% عن الأسبوع الماضي', pts: [11,10,9,8,7,7,6], act: `drill('team')` },
+        ...(isOwner ? [{ lbl: 'الإيراد المسجّل', val: `${num(k.rev)} ج`, sub: `فاقد الغياب ${num(k.revLostNoShow)} ج`, pts: [30,36,34,42,46,51,58], act: `drill('reports','branches')` }] : [])
       ];
 
       return `
-        <div class="space-y-5 max-w-[1380px]">
-          <!-- 1. KPI Strip with Sparklines -->
-          <div class="grid gap-3.5" style="grid-template-columns:repeat(${kpiCards.length}, minmax(0, 1fr));">
-            ${kpiCards.map(c => `
-              <div class="kpi-card ${c.accent ? 'accent' : ''}">
+        <div class="space-y-4 max-w-[1380px]">
+          <!-- 1. Unified 1px-Divided Executive Metrics Strip (Clickable Drill-Down) -->
+          <div class="metric-strip" style="grid-template-columns:repeat(${stripCells.length}, minmax(0, 1fr));">
+            ${stripCells.map(c => `
+              <button onclick="${c.act}" class="m-cell" title="اضغط لعرض التفاصيل">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-medium s-soft">${c.lbl}</span>
-                  <span class="pill olive">${c.delta}</span>
-                </div>
-                <div class="flex items-end justify-between gap-2">
-                  <div class="text-2xl font-bold s-ink tabular-nums leading-none">${c.val}</div>
                   ${sparkSVG(c.pts)}
                 </div>
-              </div>
+                <div>
+                  <div class="text-2xl font-bold s-ink tabular-nums leading-tight">${c.val}</div>
+                  <div class="text-[11.5px] s-faint mt-1">${c.sub}</div>
+                </div>
+              </button>
             `).join('')}
           </div>
 
-          <!-- 2. Main Visual Row: Trend Chart (7 cols) + MEDVO AI Hero Card (5 cols) -->
+          <!-- 2. Main Split Row: Attendance Trend (7 cols) + MEDVO System Impact (5 cols) -->
           <div class="grid grid-cols-12 gap-4">
-            <!-- Bookings vs Actual Attendance Trend Chart -->
             <div class="col-span-7 s-card p-5 flex flex-col justify-between">
-              <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 class="text-[15px] font-bold s-ink">الحجوزات مقابل الحضور الفعلي</h2>
-                  <div class="flex items-center gap-4 text-[11.5px] s-faint mt-1">
-                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand-line);"></i> الحجوزات</span>
-                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand);"></i> الحضور الفعلي</span>
+                  <div class="flex flex-wrap items-center gap-3 text-[11.5px] s-faint mt-1">
+                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand-line);"></i> الحجوزات (${num(k.booked)})</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand);"></i> الحضور (${num(k.attended)})</span>
+                    <span class="pill olive">السيستم استرد ${num(k.recoveredAuto)} غياب</span>
                   </div>
                 </div>
-                <button onclick="setTab('reports')" class="btn-primary sm">التقارير الكاملة ${IC.arrowL}</button>
+                <button onclick="setTab('reports')" class="btn-soft sm neutral">التقارير ${IC.arrowL}</button>
               </div>
               ${trendChartSVG()}
             </div>
 
-            <!-- MEDVO System Impact Card (Pure White + Olive Numbers, Matching Batch 2) -->
-            <div class="col-span-5 medvo-hero p-5 flex flex-col justify-between gap-4">
+            <div class="col-span-5 s-card p-5 flex flex-col justify-between gap-3.5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span style="color:var(--brand);">${IC.spark}</span>
@@ -894,20 +876,20 @@
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.aiReplies)}</div>
-                  <div class="text-xs mt-0.5 mh-stat-lbl">رد فوري 24/7</div>
+                  <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div>
+                  <div class="text-xs s-soft mt-0.5">رد فوري 24/7</div>
                 </div>
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.autoConf)}</div>
-                  <div class="text-xs mt-0.5 mh-stat-lbl">تأكيد تلقائي</div>
+                  <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConf)}</div>
+                  <div class="text-xs s-soft mt-0.5">تأكيد تلقائي</div>
                 </div>
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.recoveredAuto)}</div>
-                  <div class="text-xs mt-0.5 mh-stat-lbl">استرداد غياب</div>
+                  <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.recoveredAuto)}</div>
+                  <div class="text-xs s-soft mt-0.5">استرداد غياب</div>
                 </div>
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.hoursSaved)} س</div>
-                  <div class="text-xs mt-0.5 mh-stat-lbl">وقت متوفر</div>
+                  <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.hoursSaved)} س</div>
+                  <div class="text-xs s-soft mt-0.5">وقت متوفر</div>
                 </div>
               </div>
 
@@ -919,60 +901,105 @@
                     <button onclick="activateAllPreview()" class="mh-chip off">${BRAND_SVG[ch.key]} ${ch.name}</button>
                   `).join('')}
                 </div>
-                ${unconnected.length ? `<button onclick="activateAllPreview()" class="mh-cta">ربط المنصات</button>` : ''}
+                ${unconnected.length ? `<button onclick="activateAllPreview()" class="btn-primary sm">ربط المنصات</button>` : ''}
               </div>
             </div>
           </div>
 
-          <!-- 3. Bottom Row: Patient Funnel (6 cols) + Top Attendance Sources (6 cols) -->
+          <!-- 3. Bottom Row: Compact Stripe Data Table (7 cols) + Funnel with Drop-Offs (5 cols) -->
           <div class="grid grid-cols-12 gap-4">
-            <div class="col-span-6 s-card p-5 space-y-4">
+            <div class="col-span-7 s-card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="seg-bar">
+                  <button onclick="state.dashTableMode='sources';render();" class="seg-btn ${state.dashTableMode === 'sources' ? 'on' : ''}">أداء المصادر</button>
+                  <button onclick="state.dashTableMode='branches';render();" class="seg-btn ${state.dashTableMode === 'branches' ? 'on' : ''}">الفروع والدكاترة</button>
+                </div>
+                <button onclick="exportExcel('ملخص الأداء')" class="btn-primary sm">${IC.download} تصدير Excel</button>
+              </div>
+
+              ${state.dashTableMode === 'sources' ? `
+                <table class="s-table">
+                  <thead>
+                    <tr>
+                      <th>المصدر</th>
+                      <th>استفسار</th>
+                      <th>حجز</th>
+                      <th>حضور فعلي</th>
+                      <th>خدمات</th>
+                      ${isOwner ? `<th>الإيراد</th>` : ''}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${channels.map(ch => `
+                      <tr>
+                        <td>
+                          <div class="flex items-center gap-2">
+                            <span class="plat-ic sm ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span>
+                            <span class="font-bold s-ink">${ch.name}</span>
+                          </div>
+                        </td>
+                        ${ch.connected ? `
+                          <td class="tabular-nums s-soft">${num(ch.leads)}</td>
+                          <td class="tabular-nums font-bold">${num(ch.booked)}</td>
+                          <td class="tabular-nums"><span class="pill olive">${num(ch.attended)} (${Math.round((ch.attended / Math.max(1, ch.booked)) * 100)}%)</span></td>
+                          <td class="tabular-nums s-soft">${num(ch.upsell)}</td>
+                          ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(ch.rev)} ج</td>` : ''}
+                        ` : `
+                          <td colspan="${isOwner ? 5 : 4}" class="text-left">
+                            <span class="text-xs s-faint ml-2">غير متصل</span>
+                            <button onclick="activateAllPreview()" class="btn-primary sm">ربط</button>
+                          </td>
+                        `}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              ` : `
+                <table class="s-table">
+                  <thead>
+                    <tr>
+                      <th>الفرع / الطبيب</th>
+                      <th>الحجوزات</th>
+                      <th>الحضور</th>
+                      <th>الغياب</th>
+                      <th>خدمات</th>
+                      ${isOwner ? `<th>الإيراد</th>` : ''}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${BRANCH_DOCS.map(b => `
+                      <tr>
+                        <td class="font-bold s-ink">${b.name}</td>
+                        <td class="tabular-nums font-bold">${b.bookings}</td>
+                        <td class="tabular-nums"><span class="pill olive">${b.attendPct}%</span></td>
+                        <td class="tabular-nums"><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td>
+                        <td class="tabular-nums s-soft">${b.upsell}</td>
+                        ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(b.rev)} ج</td>` : ''}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              `}
+            </div>
+
+            <div class="col-span-5 s-card p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <h3 class="text-[14.5px] font-bold s-ink">مسار المريض (القمع التشغيلي)</h3>
-                <span class="pill olive">تحويل نهائي ${Math.round((k.attended / k.leads) * 100)}%</span>
+                <h3 class="text-[14.5px] font-bold s-ink">مسار المريض ونقاط التسرب</h3>
+                <button onclick="drill('reports','loss')" class="text-xs font-bold" style="color:var(--brand);">أسباب الإقفال ←</button>
               </div>
               <div class="space-y-3">
                 ${[
-                  { lbl: '1. استفسار جديد', val: k.leads, pct: 100 },
-                  { lbl: '2. حجز ميعاد', val: k.booked, pct: k.convPct },
-                  { lbl: '3. حضور فعلي بالمركز', val: k.attended, pct: Math.round((k.attended / k.leads) * 100) },
-                  { lbl: '4. خدمة إضافية مع الكشف', val: k.upsell, pct: Math.round((k.upsell / k.leads) * 100) }
+                  { lbl: '1. استفسار جديد', val: k.leads, pct: 100, drop: '' },
+                  { lbl: '2. حجز ميعاد', val: k.booked, pct: k.convPct, drop: `-${100 - k.convPct}%` },
+                  { lbl: '3. حضور فعلي', val: k.attended, pct: Math.round((k.attended / k.leads) * 100), drop: `غياب ${k.noshowPct}%` },
+                  { lbl: '4. خدمة إضافية', val: k.upsell, pct: Math.round((k.upsell / k.leads) * 100), drop: `${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}% من الحاضرين` }
                 ].map(st => `
-                  <div class="space-y-1.5">
+                  <div class="space-y-1">
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-bold s-ink">${st.lbl}</span>
-                      <span class="tabular-nums s-soft"><b class="s-ink">${num(st.val)}</b> · ${st.pct}%</span>
+                      <span class="tabular-nums s-soft"><b class="s-ink">${num(st.val)}</b> ${st.drop ? `· <span class="s-faint">${st.drop}</span>` : ''}</span>
                     </div>
                     <div class="pbar"><i style="width:${Math.max(8, st.pct)}%;"></i></div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="col-span-6 s-card p-5 space-y-3.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-[14.5px] font-bold s-ink">أفضل مصادر الحضور الفعلي</h3>
-                <button onclick="exportExcel('لوحة التحكم')" class="btn-soft sm">${IC.download} Excel</button>
-              </div>
-              <div class="divide-y s-border">
-                ${channels.map(ch => `
-                  <div class="py-2.5 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                      <span class="plat-ic sm ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span>
-                      <div>
-                        <div class="text-[13px] font-bold s-ink">${ch.name}</div>
-                        <div class="text-[11px] s-faint">${ch.connected ? `${num(ch.leads)} استفسار` : 'غير متصل'}</div>
-                      </div>
-                    </div>
-                    ${ch.connected ? `
-                      <div class="flex items-center gap-4 text-xs tabular-nums">
-                        <div class="text-center"><div class="font-bold s-ink">${num(ch.booked)}</div><div class="text-[10.5px] s-faint">حجز</div></div>
-                        <div class="text-center"><div class="font-bold" style="color:var(--brand);">${num(ch.attended)}</div><div class="text-[10.5px] s-faint">حضر</div></div>
-                        <span class="pill solid">${Math.round((ch.attended / Math.max(1, ch.booked)) * 100)}%</span>
-                      </div>
-                    ` : `
-                      <button onclick="activateAllPreview()" class="btn-primary sm">ربط</button>
-                    `}
                   </div>
                 `).join('')}
               </div>
@@ -994,7 +1021,7 @@
               <button onclick="setTeamType('cc')" class="seg-btn ${isCC ? 'on' : ''}">الكول سنتر (${CC_TEAM.length})</button>
               <button onclick="setTeamType('rec')" class="seg-btn ${!isCC ? 'on' : ''}">الاستقبال (${REC_TEAM.length})</button>
             </div>
-            <button onclick="exportExcel('أداء الفريق')" class="btn-primary sm">${IC.download} تصدير أداء الفريق</button>
+            <button onclick="exportExcel('أداء الفريق')" class="btn-primary sm">${IC.download} تصدير Excel</button>
           </div>
 
           ${list.map(emp => {
@@ -1003,14 +1030,14 @@
             return `
               <button onclick="selectEmp('${emp.id}', false)" class="qrow ${on ? 'on' : ''}">
                 <div class="flex items-center gap-3 min-w-0">
-                  <span class="av ${on ? '' : 'soft'}">${emp.init}</span>
+                  <span class="av">${emp.init}</span>
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                      <span class="text-[14.5px] font-bold s-ink">${emp.name}</span>
+                      <span class="text-[14px] font-bold s-ink">${emp.name}</span>
                       <span class="pill gray">${emp.branch}</span>
                       ${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}
                     </div>
-                    <div class="text-xs s-soft mt-1 flex items-center gap-4 tabular-nums">
+                    <div class="text-xs s-faint mt-1 flex items-center gap-4 tabular-nums">
                       ${isCC ? `
                         <span>معيّن: <b class="s-ink">${emp.assigned}</b></span>
                         <span>محجوز: <b class="s-ink">${emp.booked}</b></span>
@@ -1024,23 +1051,22 @@
                     </div>
                   </div>
                 </div>
-                <div class="flex flex-col items-end gap-1.5 shrink-0">
-                  <span class="pill ${on ? 'solid' : 'olive'}">${isCC ? `تحويل ${emp.conv}%` : `${emp.upsell} خدمة`}</span>
-                  <span class="text-[11px] s-faint">${alertCnt > 0 ? `${alertCnt} يحتاج متابعة` : 'منتظم'}</span>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="pill olive">${isCC ? `تحويل ${emp.conv}%` : `${emp.upsell} خدمة`}</span>
+                  <span class="text-[11px] s-faint">${alertCnt > 0 ? `${alertCnt} متأخر` : 'منتظم'}</span>
                 </div>
               </button>
             `;
           }).join('')}
         </div>
 
-        <!-- Fixed Left Live Detail Pane -->
         <aside class="split-detail">
           <div class="sd-head">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="av">${sel.init}</span>
                 <div>
-                  <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
+                  <h2 class="text-[15.5px] font-bold s-ink">${sel.name}</h2>
                   <div class="text-xs s-faint">${isCC ? 'كول سنتر' : 'استقبال'} · ${sel.branch}</div>
                 </div>
               </div>
@@ -1065,7 +1091,7 @@
           </div>
 
           <div class="sd-body">
-            <div class="text-xs font-bold s-ink">الحالات النشطة والمتأخرة (${sel.cases.length})</div>
+            <div class="text-xs font-bold s-soft">الحالات النشطة والمتأخرة (${sel.cases.length})</div>
             ${sel.cases.map(cs => `
               <div class="rounded-2xl p-3 border s-border flex items-center justify-between gap-2" style="background:var(--bg-hover);">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1107,16 +1133,16 @@
               <span class="absolute right-3 top-1/2 -translate-y-1/2 s-faint">${IC.search}</span>
               <input value="${state.patQuery}" oninput="state.patQuery=this.value;render();" placeholder="ابحث بالاسم أو رقم الموبايل أو الدكتور..." class="inp-sm" />
             </div>
-            <button onclick="exportExcel('دليل المرضى')" class="btn-primary">${IC.download} تصدير Excel</button>
+            <button onclick="exportExcel('دليل المرضى')" class="btn-primary sm">${IC.download} تصدير Excel</button>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-wrap">
+            <div class="seg-bar">
               ${[['all','الكل'],['attended','حضروا'],['noshow','عدم حضور'],['followup','متابعة'],['closed','مقفولين']].map(([k,l]) => `
-                <button onclick="state.patFilter='${k}';render();" class="${state.patFilter === k ? 'btn-primary sm' : 'btn-soft sm neutral'}">${l}</button>
+                <button onclick="state.patFilter='${k}';render();" class="seg-btn ${state.patFilter === k ? 'on' : ''}">${l}</button>
               `).join('')}
             </div>
-            <span class="text-[11px] font-medium" style="color:var(--brand);">الدمج التلقائي للأرقام مفعّل</span>
+            <span class="text-[11px] s-faint">التوحيد التلقائي للأرقام مفعّل</span>
           </div>
 
           ${list.length ? list.map(p => `
@@ -1128,7 +1154,7 @@
                     <span class="text-[14px] font-bold s-ink truncate">${p.name}</span>
                     <span class="text-xs s-faint ltr">${p.phone}</span>
                   </div>
-                  <div class="text-xs s-soft mt-0.5 truncate">${p.doctor} · ${p.branch}</div>
+                  <div class="text-xs s-faint mt-0.5 truncate">${p.doctor} · ${p.branch}</div>
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
@@ -1139,18 +1165,17 @@
           `).join('') : `<div class="s-card p-8 text-center text-xs s-faint">لا يوجد مريض مطابق للبحث الحالي</div>`}
         </div>
 
-        <!-- Fixed Left Patient Profile -->
         <aside class="split-detail">
           <div class="sd-head">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3">
                 <span class="plat-ic">${BRAND_SVG[sel.platform] || BRAND_SVG.phone}</span>
                 <div>
-                  <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
+                  <h2 class="text-[15.5px] font-bold s-ink">${sel.name}</h2>
                   <div class="text-xs s-faint"><span class="ltr">${sel.phone}</span> · ${sel.branch}</div>
                 </div>
               </div>
-              <span class="pill ${sel.status === 'noshow' ? 'red' : sel.status === 'attended' ? 'solid' : 'gray'}">${sel.statusLbl}</span>
+              <span class="pill ${sel.status === 'noshow' ? 'red' : sel.status === 'attended' ? 'olive' : 'gray'}">${sel.statusLbl}</span>
             </div>
 
             <div class="flex items-center gap-2 mt-3">
@@ -1170,20 +1195,20 @@
               ${isOwner ? `
                 <div class="rounded-xl p-2.5 text-center border s-border" style="background:var(--bg-hover);">
                   <div class="text-sm font-bold tabular-nums" style="color:var(--brand);">${num(sel.totalPaid)} ج</div>
-                  <div class="text-[11px] s-faint">إجمالي المسجّل</div>
+                  <div class="text-[11px] s-faint">المسجّل</div>
                 </div>
               ` : ''}
             </div>
 
             ${sel.mergedNote ? `
-              <div class="mt-2.5 rounded-xl px-3 py-1.5 text-[11.5px] font-medium flex items-center gap-2" style="background:var(--brand-soft);color:var(--brand);">
+              <div class="mt-2.5 rounded-xl px-3 py-1.5 text-[11.5px] flex items-center gap-2" style="background:var(--brand-soft);color:var(--brand);">
                 ${IC.check} <span>${sel.mergedNote}</span>
               </div>
             ` : ''}
           </div>
 
           <div class="sd-body">
-            <div class="text-xs font-bold s-ink">الخط الزمني الكامل للمريض</div>
+            <div class="text-xs font-bold s-soft">الخط الزمني الكامل للمريض</div>
             <div>
               ${sel.timeline.map(t => `
                 <div class="tl-item">
@@ -1204,62 +1229,55 @@
       const isOwner = state.role === 'owner';
 
       return `
-        <div class="space-y-5 max-w-[1380px]">
+        <div class="space-y-4 max-w-[1380px]">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="seg-bar">
               ${[['funnel','قمع التحويل'],['ai','تأثير MEDVO والمنصات'],['loss','أسباب الإقفال'],['branches','الفروع والدكاترة']].map(([id,lbl]) => `
                 <button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${lbl}</button>
               `).join('')}
             </div>
-            <button onclick="exportExcel('التقارير التفصيلية')" class="btn-primary">${IC.download} تصدير التقرير Excel</button>
+            <button onclick="exportExcel('التقارير التفصيلية')" class="btn-primary sm">${IC.download} تصدير التقرير Excel</button>
           </div>
 
           ${state.reportSub === 'funnel' ? `
-            <div class="s-card p-5 space-y-4">
-              <h3 class="text-[15px] font-bold s-ink">القمع التفصيلي من الاستفسار حتى الخدمة الإضافية</h3>
-              <div class="grid grid-cols-4 gap-3.5">
-                ${[
-                  { step: '1. الاستفسارات', val: k.leads, pct: '100%', note: 'كل المصادر المتصلة' },
-                  { step: '2. الحجوزات', val: k.booked, pct: `${k.convPct}%`, note: 'نسبة التحويل' },
-                  { step: '3. الحضور الفعلي', val: k.attended, pct: `${k.attendPct}%`, note: 'من إجمالي الحجوزات' },
-                  { step: '4. خدمات إضافية', val: k.upsell, pct: `${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}%`, note: 'من الحاضرين' }
-                ].map((x, idx) => `
-                  <div class="kpi-card ${idx >= 2 ? 'accent' : ''}">
-                    <div class="text-xs font-medium s-soft">${x.step}</div>
+            <div class="metric-strip" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
+              ${[
+                { step: '1. الاستفسارات', val: k.leads, sub: 'كل المصادر المتصلة' },
+                { step: '2. الحجوزات', val: k.booked, sub: `نسبة التحويل ${k.convPct}%` },
+                { step: '3. الحضور الفعلي', val: k.attended, sub: `${k.attendPct}% من الحجوزات` },
+                { step: '4. خدمات إضافية', val: k.upsell, sub: `${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}% من الحاضرين` }
+              ].map(x => `
+                <div class="m-cell" style="cursor:default;">
+                  <span class="text-xs s-faint">${x.step}</span>
+                  <div>
                     <div class="text-2xl font-bold s-ink tabular-nums">${num(x.val)}</div>
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="pill solid">${x.pct}</span>
-                      <span class="s-faint text-[11px]">${x.note}</span>
-                    </div>
+                    <div class="text-xs mt-1" style="color:var(--brand);">${x.sub}</div>
                   </div>
-                `).join('')}
-              </div>
+                </div>
+              `).join('')}
             </div>
           ` : ''}
 
           ${state.reportSub === 'ai' ? `
-            <div class="s-card p-5 space-y-4">
+            <div class="s-card p-5 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="text-[15px] font-bold s-ink">أداء السيستم والمنصات (${state.plan === 'all' ? 'كل المنصات' : 'واتساب فقط'})</h3>
                 ${state.plan === 'wa' ? `<button onclick="activateAllPreview()" class="btn-primary sm">ربط باقي المنصات</button>` : ''}
               </div>
-              <div class="divide-y s-border">
-                ${channels.map(ch => `
-                  <div class="py-3 flex items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                      <span class="plat-ic ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span>
-                      <div class="text-[14px] font-bold s-ink">${ch.name}</div>
-                    </div>
-                    ${ch.connected ? `
-                      <div class="flex items-center gap-6 text-xs tabular-nums">
-                        <div><span class="s-faint">استفسارات:</span> <b class="s-ink">${num(ch.leads)}</b></div>
-                        <div><span class="s-faint">حجوزات:</span> <b class="s-ink">${num(ch.booked)}</b></div>
-                        <div><span class="s-faint">حضور فعلي:</span> <span class="pill solid">${num(ch.attended)}</span></div>
-                      </div>
-                    ` : `<button onclick="activateAllPreview()" class="btn-primary sm">ربط المنصة</button>`}
-                  </div>
-                `).join('')}
-              </div>
+              <table class="s-table">
+                <thead><tr><th>المنصة</th><th>الحالة</th><th>استفسار</th><th>حجز</th><th>حضور فعلي</th></tr></thead>
+                <tbody>
+                  ${channels.map(ch => `
+                    <tr>
+                      <td><div class="flex items-center gap-2"><span class="plat-ic sm ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span><b>${ch.name}</b></div></td>
+                      <td>${ch.connected ? `<span class="pill olive">متصل</span>` : `<span class="pill gray">غير متصل</span>`}</td>
+                      <td class="tabular-nums">${ch.connected ? num(ch.leads) : '-'}</td>
+                      <td class="tabular-nums font-bold">${ch.connected ? num(ch.booked) : '-'}</td>
+                      <td class="tabular-nums">${ch.connected ? `<b style="color:var(--brand);">${num(ch.attended)}</b>` : `<button onclick="activateAllPreview()" class="btn-primary sm">ربط</button>`}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
             </div>
           ` : ''}
 
@@ -1283,32 +1301,26 @@
           ${state.reportSub === 'branches' ? `
             <div class="s-card p-5 space-y-3">
               <h3 class="text-[15px] font-bold s-ink">مقارنة الفروع والدكاترة</h3>
-              <div class="overflow-x-auto">
-                <table class="w-full text-right text-xs">
-                  <thead>
-                    <tr class="border-b s-border s-faint">
-                      <th class="py-2.5 font-medium">الفرع / الطبيب</th>
-                      <th class="py-2.5 font-medium">الحجوزات</th>
-                      <th class="py-2.5 font-medium">نسبة الحضور</th>
-                      <th class="py-2.5 font-medium">عدم الحضور</th>
-                      <th class="py-2.5 font-medium">خدمات إضافية</th>
-                      ${isOwner ? `<th class="py-2.5 font-medium">الإيراد المسجّل</th>` : ''}
+              <table class="s-table">
+                <thead>
+                  <tr>
+                    <th>الفرع / الطبيب</th><th>الحجوزات</th><th>الحضور</th><th>عدم الحضور</th><th>خدمات إضافية</th>
+                    ${isOwner ? `<th>الإيراد المسجّل</th>` : ''}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${BRANCH_DOCS.map(b => `
+                    <tr>
+                      <td class="font-bold s-ink">${b.name} <span class="pill gray mr-1">${b.spec}</span></td>
+                      <td class="tabular-nums font-bold">${b.bookings}</td>
+                      <td class="tabular-nums"><span class="pill olive">${b.attendPct}%</span></td>
+                      <td class="tabular-nums"><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td>
+                      <td class="tabular-nums font-bold">${b.upsell}</td>
+                      ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(b.rev)} ج</td>` : ''}
                     </tr>
-                  </thead>
-                  <tbody class="divide-y s-border">
-                    ${BRANCH_DOCS.map(b => `
-                      <tr>
-                        <td class="py-3 font-bold s-ink">${b.name} <span class="pill gray mr-1">${b.spec}</span></td>
-                        <td class="py-3 tabular-nums font-bold">${b.bookings}</td>
-                        <td class="py-3 tabular-nums"><span class="pill solid">${b.attendPct}%</span></td>
-                        <td class="py-3 tabular-nums"><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td>
-                        <td class="py-3 tabular-nums font-bold">${b.upsell}</td>
-                        ${isOwner ? `<td class="py-3 tabular-nums font-bold" style="color:var(--brand);">${num(b.rev)} ج</td>` : ''}
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
+                  `).join('')}
+                </tbody>
+              </table>
             </div>
           ` : ''}
         </div>
@@ -1328,64 +1340,47 @@
 
       return `
         <div class="desk-shell">
-          <!-- Right Sidebar -->
           <aside class="desk-sb">
             <div class="sb-brand">
               <div class="flex items-center gap-2.5">
                 <span class="sb-logo">M</span>
                 <div>
-                  <div class="text-[14.5px] font-bold s-ink leading-tight">عيادات النور</div>
+                  <div class="text-[14px] font-bold s-ink leading-tight">عيادات النور</div>
                   <div class="text-[11px] s-faint">${isOwner ? 'صاحب المركز' : 'مدير المركز'}</div>
                 </div>
               </div>
             </div>
 
             <div class="sb-sec">المتابعة اليومية</div>
-            <nav class="flex flex-col gap-1">
-              <button onclick="setTab('dashboard')" class="nav-btn ${state.tab === 'dashboard' ? 'on' : ''}">
-                <span class="l">${IC.dash} لوحة التحكم</span>
-              </button>
-              <button onclick="setTab('team')" class="nav-btn ${state.tab === 'team' ? 'on' : ''}">
-                <span class="l">${IC.team} أداء الفريق</span>
-                <span class="bd-red">${SUPERVISION_ALERTS.length}</span>
-              </button>
-              <button onclick="setTab('patients')" class="nav-btn ${state.tab === 'patients' ? 'on' : ''}">
-                <span class="l">${IC.patients} المرضى</span>
-              </button>
-              <button onclick="setTab('reports')" class="nav-btn ${state.tab === 'reports' ? 'on' : ''}">
-                <span class="l">${IC.reports} التقارير</span>
-              </button>
+            <nav class="flex flex-col gap-0.5">
+              <button onclick="setTab('dashboard')" class="nav-btn ${state.tab === 'dashboard' ? 'on' : ''}"><span class="l">${IC.dash} لوحة التحكم</span></button>
+              <button onclick="setTab('team')" class="nav-btn ${state.tab === 'team' ? 'on' : ''}"><span class="l">${IC.team} أداء الفريق</span><span class="bd-red">${SUPERVISION_ALERTS.length}</span></button>
+              <button onclick="setTab('patients')" class="nav-btn ${state.tab === 'patients' ? 'on' : ''}"><span class="l">${IC.patients} المرضى</span></button>
+              <button onclick="setTab('reports')" class="nav-btn ${state.tab === 'reports' ? 'on' : ''}"><span class="l">${IC.reports} التقارير</span></button>
             </nav>
 
             <div class="sb-sec mt-3">الإدارة والاشتراك</div>
-            <nav class="flex flex-col gap-1">
-              <a href="./batch4.html" class="nav-btn nav-link">
-                <span class="l">${IC.settings} الإعدادات والقنوات</span>
-              </a>
-              ${isOwner ? `
-                <a href="./batch5.html" class="nav-btn nav-link">
-                  <span class="l">${IC.wallet} الباقة والمحفظة</span>
-                </a>
-              ` : ''}
+            <nav class="flex flex-col gap-0.5">
+              <a href="./batch4.html" class="nav-btn nav-link"><span class="l">${IC.settings} الإعدادات والقنوات</span></a>
+              ${isOwner ? `<a href="./batch5.html" class="nav-btn nav-link"><span class="l">${IC.wallet} الباقة والمحفظة</span></a>` : ''}
             </nav>
 
             <div class="mt-auto pt-3 border-t s-border">
-              <div class="rounded-2xl p-3 border s-border" style="background:var(--bg-hover);">
+              <div class="rounded-xl p-3 border s-border" style="background:var(--bg-hover);">
                 <div class="text-[11.5px] font-bold s-ink">${state.plan === 'all' ? 'باقة كل المنصات' : 'باقة واتساب فقط'}</div>
                 ${state.plan === 'wa' ? `<button onclick="activateAllPreview()" class="btn-primary sm full mt-2">ربط باقي المنصات</button>` : `<div class="text-[11px] s-faint mt-0.5">جميع القنوات مفعّلة</div>`}
               </div>
             </div>
           </aside>
 
-          <!-- Main Area -->
           <section class="desk-main">
             <div class="desk-top">
               <div class="flex items-baseline gap-2.5 min-w-0">
-                <h1 class="text-[18px] font-bold s-ink whitespace-nowrap">${hTitle}</h1>
+                <h1 class="text-[17.5px] font-bold s-ink whitespace-nowrap">${hTitle}</h1>
                 <span class="text-xs s-faint truncate">${hSub}</span>
               </div>
 
-              <div class="flex items-center gap-2.5 shrink-0">
+              <div class="flex items-center gap-2 shrink-0">
                 <div class="seg-bar">
                   <button onclick="setPeriod('today')" class="seg-btn ${state.period === 'today' ? 'on' : ''}">اليوم</button>
                   <button onclick="setPeriod('7d')" class="seg-btn ${state.period === '7d' ? 'on' : ''}">7 أيام</button>
@@ -1399,8 +1394,7 @@
                   <option value="nasr" ${state.branch === 'nasr' ? 'selected' : ''}>فرع مدينة نصر</option>
                 </select>
 
-                <!-- Primary Supervision Trigger -->
-                <button onclick="toggleAlerts()" class="${state.alertsOpen ? 'btn-primary' : 'btn-soft'}">
+                <button onclick="toggleAlerts()" class="btn-soft neutral">
                   ${IC.bell}
                   <span>إشراف</span>
                   <span class="bd-red">${SUPERVISION_ALERTS.length}</span>
@@ -1419,7 +1413,7 @@
               <div class="sup-drawer">
                 <div class="p-4 border-b s-border flex items-center justify-between">
                   <div>
-                    <div class="text-[15px] font-bold s-ink">تنبيهات الإشراف (${SUPERVISION_ALERTS.length})</div>
+                    <div class="text-[14.5px] font-bold s-ink">تنبيهات الإشراف (${SUPERVISION_ALERTS.length})</div>
                     <div class="text-[11.5px] s-faint">الشغل المتأخر والمعلق عند الفريق</div>
                   </div>
                   <button onclick="toggleAlerts()" class="btn-soft sm neutral">${IC.close}</button>
@@ -1461,7 +1455,7 @@
               <button onclick="setPeriod('7d')" class="seg-btn ${state.period === '7d' ? 'on' : ''}">7 أيام</button>
               <button onclick="setPeriod('month')" class="seg-btn ${state.period === 'month' ? 'on' : ''}">الشهر</button>
             </div>
-            <select onchange="setBranch(this.value)" class="sel-sm" style="height:34px;font-size:11.5px;">
+            <select onchange="setBranch(this.value)" class="sel-sm" style="height:32px;font-size:11.5px;">
               <option value="all" ${state.branch === 'all' ? 'selected' : ''}>كل الفروع</option>
               <option value="maadi" ${state.branch === 'maadi' ? 'selected' : ''}>المعادي</option>
               <option value="manial" ${state.branch === 'manial' ? 'selected' : ''}>المنيل</option>
@@ -1469,69 +1463,79 @@
             </select>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="kpi-card">
-              <div class="flex justify-between items-center"><span class="text-[11.5px] s-soft">الاستفسارات</span><span class="pill olive">+14%</span></div>
-              <div class="text-xl font-bold s-ink tabular-nums">${num(k.leads)}</div>
-            </div>
-            <div class="kpi-card">
-              <div class="flex justify-between items-center"><span class="text-[11.5px] s-soft">الحجوزات</span><span class="pill olive">${k.convPct}%</span></div>
-              <div class="text-xl font-bold s-ink tabular-nums">${num(k.booked)}</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="text-[11.5px] s-soft">الحضور الفعلي</div>
-              <div class="text-xl font-bold s-ink tabular-nums">${k.attendPct}%</div>
-            </div>
-            <div class="kpi-card accent">
-              <div class="text-[11.5px] s-soft">${isOwner ? 'الإيراد المسجّل' : 'سرعة الرد'}</div>
-              <div class="text-xl font-bold s-ink tabular-nums">${isOwner ? `${num(k.rev)} ج` : '6 د'}</div>
-            </div>
+          <!-- Unified 2x2 Metrics Card with 1px Dividers -->
+          <div class="s-card overflow-hidden grid grid-cols-2">
+            <button onclick="drill('reports','funnel')" class="p-3.5 text-right border-b border-l s-border">
+              <div class="text-[11px] s-faint">الحجوزات</div>
+              <div class="text-xl font-bold s-ink tabular-nums mt-0.5">${num(k.booked)}</div>
+              <div class="text-[11px]" style="color:var(--brand);">تحويل ${k.convPct}%</div>
+            </button>
+            <button onclick="drill('reports','branches')" class="p-3.5 text-right border-b s-border">
+              <div class="text-[11px] s-faint">الحضور الفعلي</div>
+              <div class="text-xl font-bold s-ink tabular-nums mt-0.5">${k.attendPct}%</div>
+              <div class="text-[11px] s-faint">غياب ${k.noshowPct}%</div>
+            </button>
+            <button onclick="drill('patients',null,'attended')" class="p-3.5 text-right border-l s-border">
+              <div class="text-[11px] s-faint">عودة المرضى</div>
+              <div class="text-xl font-bold s-ink tabular-nums mt-0.5">${k.repeatPct}%</div>
+              <div class="text-[11px] s-faint">${num(k.upsell)} خدمة إضافية</div>
+            </button>
+            <button onclick="drill('reports','branches')" class="p-3.5 text-right">
+              <div class="text-[11px] s-faint">${isOwner ? 'الإيراد المسجّل' : 'سرعة الرد'}</div>
+              <div class="text-xl font-bold tabular-nums mt-0.5" style="color:var(--brand);">${isOwner ? `${num(k.rev)} ج` : '6 د'}</div>
+              <div class="text-[11px] s-faint">${isOwner ? `فاقد غياب ${num(k.revLostNoShow)} ج` : 'ضمن الهدف'}</div>
+            </button>
           </div>
 
-          <div class="medvo-hero p-4 space-y-3">
+          <!-- MEDVO System Impact -->
+          <div class="s-card p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-[14px] font-bold s-ink"><span style="color:var(--brand);">${IC.spark}</span> إنجاز سيستم MEDVO</div>
+              <div class="flex items-center gap-1.5 text-[13.5px] font-bold s-ink"><span style="color:var(--brand);">${IC.spark}</span> إنجاز سيستم MEDVO</div>
               <span class="pill olive">${num(k.hoursSaved)} س متوفرة</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums mh-stat-num">${num(k.aiReplies)}</div>
-                <div class="text-[10.5px] mh-stat-lbl">رد فوري</div>
+              <div class="mh-stat" style="padding:8px 6px;">
+                <div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div>
+                <div class="text-[10.5px] s-faint">رد فوري</div>
               </div>
-              <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums mh-stat-num">${num(k.autoConf)}</div>
-                <div class="text-[10.5px] mh-stat-lbl">تأكيد تلقائي</div>
+              <div class="mh-stat" style="padding:8px 6px;">
+                <div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConf)}</div>
+                <div class="text-[10.5px] s-faint">تأكيد تلقائي</div>
               </div>
-              <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums mh-stat-num">${num(k.recoveredAuto)}</div>
-                <div class="text-[10.5px] mh-stat-lbl">استرداد غياب</div>
+              <div class="mh-stat" style="padding:8px 6px;">
+                <div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.recoveredAuto)}</div>
+                <div class="text-[10.5px] s-faint">استرداد غياب</div>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t s-border">
               ${channels.map(ch => ch.connected ? `
-                <span class="mh-chip" style="height:28px;font-size:11px;padding:0 9px;">${BRAND_SVG[ch.key]} ${ch.name}</span>
+                <span class="mh-chip" style="height:26px;font-size:11px;padding:0 8px;">${BRAND_SVG[ch.key]} ${ch.name}</span>
               ` : `
-                <button onclick="activateAllPreview()" class="mh-chip off" style="height:28px;font-size:11px;padding:0 9px;">${BRAND_SVG[ch.key]} ${ch.name}</button>
+                <button onclick="activateAllPreview()" class="mh-chip off" style="height:26px;font-size:11px;padding:0 8px;">${BRAND_SVG[ch.key]} ${ch.name}</button>
               `).join('')}
             </div>
           </div>
 
-          <div class="s-card p-4 space-y-3">
+          <!-- Compact Sources Table -->
+          <div class="s-card p-4 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[13.5px] font-bold s-ink">مسار المريض</span>
-              <button onclick="setTab('reports')" class="btn-primary sm">التقارير</button>
+              <span class="text-[13.5px] font-bold s-ink">أداء المصادر</span>
+              <button onclick="setTab('reports')" class="text-xs font-bold" style="color:var(--brand);">التقارير ←</button>
             </div>
-            ${[
-              ['استفسار', k.leads, 100],
-              ['حجز', k.booked, k.convPct],
-              ['حضر فعلياً', k.attended, Math.round((k.attended / k.leads) * 100)],
-              ['خدمة إضافية', k.upsell, Math.round((k.upsell / k.leads) * 100)]
-            ].map(([l, v, p]) => `
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs"><span class="s-ink font-medium">${l}</span><span class="s-faint tabular-nums"><b class="s-ink">${num(v)}</b> (${p}%)</span></div>
-                <div class="pbar thin"><i style="width:${Math.max(8, p)}%;"></i></div>
-              </div>
-            `).join('')}
+            <table class="s-table">
+              <thead><tr><th>المصدر</th><th>حجز</th><th>حضر</th></tr></thead>
+              <tbody>
+                ${channels.map(ch => `
+                  <tr>
+                    <td><div class="flex items-center gap-1.5"><span class="plat-ic sm ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span><b>${ch.name}</b></div></td>
+                    ${ch.connected ? `
+                      <td class="tabular-nums font-bold">${num(ch.booked)}</td>
+                      <td class="tabular-nums"><span class="pill olive">${num(ch.attended)}</span></td>
+                    ` : `<td colspan="2" class="text-left"><button onclick="activateAllPreview()" class="btn-primary sm">ربط</button></td>`}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
           </div>
         `;
       }
@@ -1549,7 +1553,7 @@
             return `
               <button onclick="selectEmp('${emp.id}', true)" class="s-card p-3.5 text-right w-full flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="av soft">${emp.init}</span>
+                  <span class="av">${emp.init}</span>
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
                       <span class="text-[13.5px] font-bold s-ink">${emp.name}</span>
@@ -1560,7 +1564,7 @@
                     </div>
                   </div>
                 </div>
-                <span class="btn-primary sm">فتح</span>
+                <span class="btn-soft sm">فتح</span>
               </button>
             `;
           }).join('')}
@@ -1576,7 +1580,7 @@
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             ${[['all','الكل'],['attended','حضروا'],['noshow','عدم حضور'],['followup','متابعة'],['closed','مقفولين']].map(([k,l]) => `
-              <button onclick="state.patFilter='${k}';render();" class="${state.patFilter === k ? 'btn-primary sm' : 'btn-soft sm neutral'}">${l}</button>
+              <button onclick="state.patFilter='${k}';render();" class="btn-soft sm ${state.patFilter === k ? '' : 'neutral'}">${l}</button>
             `).join('')}
           </div>
           ${list.map(p => `
@@ -1596,9 +1600,9 @@
 
       return `
         <div class="flex items-center justify-between gap-2">
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div class="seg-bar">
             ${[['funnel','القمع'],['loss','الإقفال'],['branches','الفروع']].map(([id,l]) => `
-              <button onclick="state.reportSub='${id}';render();" class="${state.reportSub === id ? 'btn-primary sm' : 'btn-soft sm neutral'}">${l}</button>
+              <button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${l}</button>
             `).join('')}
           </div>
           <button onclick="exportExcel('التقارير')" class="btn-primary sm">${IC.download} Excel</button>
@@ -1618,7 +1622,7 @@
             <div class="s-card p-4 space-y-2">
               <div class="text-[13px] font-bold s-ink">${b.name}</div>
               <div class="flex items-center justify-between text-xs">
-                <span class="pill solid">حضور ${b.attendPct}%</span>
+                <span class="pill olive">حضور ${b.attendPct}%</span>
                 <span class="s-faint">${b.bookings} حجز · ${b.upsell} خدمة</span>
                 ${isOwner ? `<b style="color:var(--brand);">${num(b.rev)} ج</b>` : ''}
               </div>
@@ -1667,18 +1671,12 @@
         const sel = list.find(e => e.id === state.selectedEmpId) || list[0];
         inner = `
           <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[15px] font-bold s-ink">${sel.name}</div>
-              <div class="text-xs s-faint">${sel.branch}</div>
-            </div>
+            <div><div class="text-[15px] font-bold s-ink">${sel.name}</div><div class="text-xs s-faint">${sel.branch}</div></div>
             <button onclick="remindEmp('${sel.id}','${sel.name}')" class="btn-primary sm">${IC.send} تذكير</button>
           </div>
           ${sel.cases.map(cs => `
             <div class="rounded-2xl p-3 border s-border flex items-center justify-between" style="background:var(--bg-hover);">
-              <div>
-                <div class="text-[13px] font-bold s-ink">${cs.name}</div>
-                <div class="text-[11px] s-faint">${cs.doctor} · ${cs.kind}</div>
-              </div>
+              <div><div class="text-[13px] font-bold s-ink">${cs.name}</div><div class="text-[11px] s-faint">${cs.doctor} · ${cs.kind}</div></div>
               <span class="pill ${cs.overdueTxt.includes('متأخر') || cs.overdueTxt === 'أمس' ? 'red' : 'olive'}">${cs.overdueTxt}</span>
             </div>
           `).join('')}
@@ -1687,20 +1685,13 @@
         const sel = PATIENTS.find(p => p.id === state.selectedPatId) || PATIENTS[0];
         inner = `
           <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[15px] font-bold s-ink">${sel.name}</div>
-              <div class="text-xs s-faint"><span class="ltr">${sel.phone}</span> · ${sel.branch}</div>
-            </div>
-            <span class="pill solid">${sel.statusLbl}</span>
+            <div><div class="text-[15px] font-bold s-ink">${sel.name}</div><div class="text-xs s-faint"><span class="ltr">${sel.phone}</span> · ${sel.branch}</div></div>
+            <span class="pill olive">${sel.statusLbl}</span>
           </div>
-          <div class="text-xs font-bold s-ink">الخط الزمني للمريض</div>
+          <div class="text-xs font-bold s-soft">الخط الزمني للمريض</div>
           <div>
             ${sel.timeline.map(t => `
-              <div class="tl-item">
-                <span class="tl-dot"></span>
-                <div class="text-[12.5px] font-bold s-ink">${t.title}</div>
-                <div class="text-[11px] s-faint">${t.by} · ${t.time}</div>
-              </div>
+              <div class="tl-item"><span class="tl-dot"></span><div class="text-[12.5px] font-bold s-ink">${t.title}</div><div class="text-[11px] s-faint">${t.by} · ${t.time}</div></div>
             `).join('')}
           </div>
         `;
@@ -1734,10 +1725,7 @@
                 <div class="text-[11px] s-faint">${state.role === 'owner' ? 'صاحب المركز' : 'مدير المركز'} · عيادات النور</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="toggleAlerts()" class="btn-soft sm relative">
-                  ${IC.bell}
-                  <span class="bd-red">${SUPERVISION_ALERTS.length}</span>
-                </button>
+                <button onclick="toggleAlerts()" class="btn-soft sm neutral relative">${IC.bell}<span class="bd-red">${SUPERVISION_ALERTS.length}</span></button>
                 <button onclick="state.mobileSheet='menu';render();" class="btn-soft sm neutral">${IC.more}</button>
               </div>
             </div>
