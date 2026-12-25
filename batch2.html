@@ -1520,37 +1520,46 @@
       // S15: تأكيد المواعيد (شاشة مستقلة)
       // ============================================================
       else if (cur === 's15') {
-        const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed').length;
+        const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed' && c.status !== 'cancelled').length;
         const waBadge = (w) => w === 'confirmed'
           ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--positive-soft);color:var(--positive);">واتساب: أكّد ✓</span>`
           : w === 'reschedule'
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">واتساب: طلب تأجيل</span>`
-            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد على واتساب</span>`;
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">طلب تأجيل</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد واتساب</span>`;
         box.innerHTML = `
           ${appHeader('تأكيد المواعيد', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${pendingConfirmCnt}</span>`)}
-          <div class="space-y-2 text-xs">
+          <div class="space-y-2.5 text-xs">
             ${confirmList.map(c => `
-              <div class="s-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-bold text-sm s-ink">${c.name}</span>
-                    ${waBadge(c.waReply)}
-                    ${c.status==='confirmed' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--brand-soft);color:var(--brand);">تم الاتصال ✓</span>` : ''}
-                  </div>
-                  <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums">${c.time}</span></div>
-                </div>
-                <div class="${isMob ? 'w-full space-y-1.5' : 'flex flex-wrap items-center justify-end gap-1.5 shrink-0'}">
-                  <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
-                    <button onclick="toast('اتصال بـ ${c.phone}')" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center gap-1 whitespace-nowrap">📞 اتصال</button>
-                    <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="h-9 px-3 rounded-xl border font-bold flex items-center justify-center gap-1 whitespace-nowrap" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬 واتساب</a>
-                  </div>
-                  ${c.status!=='confirmed' && role!=='owner' && role!=='manager' ? `
-                    <div class="${isMob ? 'grid grid-cols-2 gap-1.5' : 'flex items-center gap-1.5'}">
-                      <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-xl s-btn font-bold flex items-center justify-center whitespace-nowrap">أكّد الميعاد ✓</button>
-                      <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-xl s-subtle font-bold s-ink flex items-center justify-center whitespace-nowrap">تأجيل</button>
+              <div class="s-card rounded-2xl p-4 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="font-bold text-sm s-ink">${c.name}</span>
+                      ${waBadge(c.waReply)}
+                      ${c.tries ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--danger-soft);color:var(--danger);">لم يرد ${c.tries}/3</span>` : ''}
+                      ${c.status==='confirmed' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--positive-soft);color:var(--positive);">مؤكد ✓</span>` : ''}
+                      ${c.status==='cancelled' ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--danger-soft);color:var(--danger);">ملغي${c.cancelReason?' · '+c.cancelReason:''}</span>` : ''}
                     </div>
-                  ` : ''}
+                    <div class="s-soft mt-0.5">${c.service} · ${c.doctor} · <span class="tabular-nums font-bold s-ink">${c.time}</span></div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button onclick="c._called=true;toast('اتصال بـ ${c.phone}')" title="اتصال" class="w-9 h-9 rounded-full s-subtle font-bold s-ink flex items-center justify-center">📞</button>
+                    <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" title="واتساب" class="w-9 h-9 rounded-full border font-bold flex items-center justify-center" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬</a>
+                    ${c.status!=='confirmed' && c.status!=='cancelled' && role!=='owner' && role!=='manager' ? `
+                      <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-full s-btn font-bold whitespace-nowrap">أكّد ✓</button>
+                      <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-full s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>
+                      <button onclick="const it=confirmList.find(x=>x.id===${c.id});if(it){it.tries=(it.tries||0)+1;toast(it.name+': لم يتم الرد ('+it.tries+'/3) — اتبعت رسالة واتساب');render();}" class="h-9 px-3 rounded-full s-subtle font-bold s-soft whitespace-nowrap">لم يتم الرد</button>
+                      <button onclick="window._cfCancelId=(window._cfCancelId===${c.id}?null:${c.id});window._cfCancelErr=false;render();" class="h-9 px-3 rounded-full font-bold whitespace-nowrap" style="background:var(--danger-soft);color:var(--danger);">إلغاء</button>
+                    ` : ''}
+                  </div>
                 </div>
+                ${window._cfCancelId===c.id ? `
+                  <div class="pt-2.5 border-t s-border flex flex-wrap items-center gap-2">
+                    <input id="cf-cancel-inp-${c.id}" placeholder="اكتب سبب الإلغاء (إجباري)..." class="flex-1 min-w-[200px] h-10 px-3 rounded-xl s-input text-xs" style="${window._cfCancelErr?'border:1.5px solid var(--danger);background:var(--danger-soft);':''}">
+                    <button onclick="const v=(document.getElementById('cf-cancel-inp-${c.id}')?.value||'').trim();if(!v){window._cfCancelErr=true;render();document.getElementById('cf-cancel-inp-${c.id}')?.focus();return;}const it=confirmList.find(x=>x.id===${c.id});if(it){it.status='cancelled';it.cancelReason=v;}window._cfCancelId=null;window._cfCancelErr=false;toast('تم إلغاء الحجز');render();" class="h-10 px-4 rounded-xl font-bold text-white" style="background:var(--danger);">تأكيد الإلغاء</button>
+                  </div>
+                  ${window._cfCancelErr ? `<div class="text-[11px] font-bold" style="color:var(--danger);">اكتب سبب الإلغاء أولاً</div>` : ''}
+                ` : ''}
               </div>`).join('')}
           </div>`;
       }

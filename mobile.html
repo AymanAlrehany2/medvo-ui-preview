@@ -432,10 +432,10 @@ const state = {
     {id:'c4', seg:'followup', init:'س', name:'سمير فوزي', phone:'0225198840', displayPhone:'02 2519 8840', landline:true, late:'', branch:'المنيل', spec:'العظام', doc:'د. هاني فؤاد', source:'مكالمة واردة', aiT:'ملخص المساعد الذكي', ai:'عايز يرتب ميعاد كشف للركبة أول ما يرجع من السفر.', prevReason:'كان مسافر وطلب نكلمه يوم الخميس نحجزله', tries:2, wa:false}
   ],
   confirms: [
-    {id:'cf1', time:'٥:٠٠', ampm:'م', name:'سلمى طارق', phone:'01091122334', spec:'العظام', doc:'د. طارق منصور', branch:'المعادي', waStatus:'none', confirmed:false},
-    {id:'cf2', time:'٧:٣٠', ampm:'م', name:'هالة إبراهيم', phone:'01145566778', spec:'الباطنة', doc:'د. محمد عبد الله', branch:'المنيل', waStatus:'resched', confirmed:false},
-    {id:'cf3', time:'٦:٠٠', ampm:'م', name:'كريم مجدي', phone:'01007788991', spec:'الجلدية', doc:'د. سارة علي', branch:'المعادي', waStatus:'confirmed', confirmed:false},
-    {id:'cf4', time:'٨:٠٠', ampm:'م', name:'نورا سامي', phone:'01288899001', spec:'العظام', doc:'د. طارق منصور', branch:'المعادي', waStatus:'confirmed', confirmed:true}
+    {id:'cf1', time:'٥:٠٠', ampm:'م', name:'سلمى طارق', phone:'01091122334', spec:'العظام', doc:'د. طارق منصور', branch:'المعادي', waStatus:'none', status:'pending', tries:0},
+    {id:'cf2', time:'٧:٣٠', ampm:'م', name:'هالة إبراهيم', phone:'01145566778', spec:'الباطنة', doc:'د. محمد عبد الله', branch:'المنيل', waStatus:'resched', status:'pending', tries:0},
+    {id:'cf3', time:'٦:٠٠', ampm:'م', name:'كريم مجدي', phone:'01007788991', spec:'الجلدية', doc:'د. سارة علي', branch:'المعادي', waStatus:'confirmed', status:'pending', tries:0},
+    {id:'cf4', time:'٨:٠٠', ampm:'م', name:'نورا سامي', phone:'01288899001', spec:'العظام', doc:'د. طارق منصور', branch:'المعادي', waStatus:'confirmed', status:'confirmed', tries:0}
   ],
   noshows: [
     {id:'ns1', name:'حسام الدين علي', phone:'01066554433', displayPhone:'0106 655 4433', branch:'المعادي', spec:'العظام', doc:'د. طارق منصور', missedAt:'أمس · ٦:٣٠ م'},
@@ -498,7 +498,7 @@ function branchSub(){
 
 function renderTabs(){
   const wN = totalCcCount();
-  const cN = state.confirms.filter(x=>matchBranch(x) && !x.confirmed).length;
+  const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
   const nN = state.noshows.filter(matchBranch).length;
   const ccTotalBadge = wN + cN + nN;
   const rcWait = visibleAppts().filter(a=>a.status==='wait').length;
@@ -663,16 +663,16 @@ function renderCaseFocus(){
   <div class="homeind"></div>`;
 }
 
-/* ===== CONFIRMATIONS ===== */
+/* ===== CONFIRMATIONS (Clean, Minimalist: Call + WA + Confirm + ⋯ Sheet) ===== */
 function renderCcConfirm(withSubSeg=false){
   const list = state.confirms.filter(matchBranch);
-  const pending = list.filter(x=>!x.confirmed);
-  const done = list.filter(x=>x.confirmed);
+  const pending = list.filter(x=>x.status==='pending');
+  const done = list.filter(x=>x.status!=='pending');
   const nN = state.noshows.filter(matchBranch).length;
   const waPill = (s)=>{
     if(s==='confirmed') return `<span class="pill green">${ic('check','xs')} واتساب: أكّد</span>`;
-    if(s==='resched') return `<span class="pill amber">واتساب: طلب تأجيل</span>`;
-    return `<span class="pill gray">لم يرد على واتساب</span>`;
+    if(s==='resched') return `<span class="pill amber">طلب تأجيل</span>`;
+    return `<span class="pill gray">لم يرد واتساب</span>`;
   };
   return `${statusBar()}
   <div class="hdr">
@@ -687,7 +687,7 @@ function renderCcConfirm(withSubSeg=false){
     <button data-act="cc2-sub" data-v="noshow">عدم حضور <span class="n">${nN}</span></button>
   </div>` : ''}
   <div class="scroll">
-    ${pending.length ? `<div class="grp">محتاجين مكالمة تأكيد (${pending.length}) <span class="ln"></span></div>` : ''}
+    ${pending.length ? `<div class="grp">مواعيد اليوم (${pending.length}) <span class="ln"></span></div>` : ''}
     ${pending.map(x=>`
     <div class="lcard col">
       <div class="row gap12">
@@ -695,24 +695,29 @@ function renderCcConfirm(withSubSeg=false){
         <div class="vsep"></div>
         <div class="lmain">
           <div class="n">${x.name}</div>
-          <div class="d">كشف ${x.spec} · ${x.doc}</div>
-          ${waPill(x.waStatus)}
+          <div class="d">${x.doc} · ${x.branch}</div>
+          <div class="row gap6" style="margin-top:6px;flex-wrap:wrap">
+            ${waPill(x.waStatus)}
+            ${x.tries>0 ? `<span class="pill red">لم يرد ${x.tries}/٣</span>` : ''}
+            ${state.calledIds[x.id] ? `<span class="pill green">${ic('check','xs')} تم الاتصال</span>` : ''}
+          </div>
         </div>
       </div>
-      <div class="row gap8">
-        <button class="ic44" data-act="dial" data-phone="${x.phone}">${ic('phone','s')}</button>
-        <button class="ic44 wa" data-act="wa-open" data-phone="${x.phone}">${ic('wa','s')}</button>
+      ${state.callWarnId===x.id ? `<div class="call-warn" style="margin-top:0">${ic('alert','s')}<span>اتصل بالمريض الأول قبل تسجيل عدم الرد</span></div>` : ''}
+      <div class="row gap8" style="padding-top:8px;border-top:1px solid var(--line)">
+        <button class="ic44" data-act="call-confirm" data-id="${x.id}" data-phone="${x.phone}" aria-label="اتصال">${ic('phone','s')}</button>
+        <button class="ic44 wa" data-act="wa-open" data-phone="${x.phone}" aria-label="واتساب">${ic('wa','s')}</button>
         <span style="flex:1"></span>
-        <button class="go outline" data-act="open-book" data-from="confirm" data-id="${x.id}">تأجيل</button>
         <button class="go" data-act="confirm-appt" data-id="${x.id}">${ic('check','s')} أكّد</button>
+        <button class="ic44" data-act="open-cfmenu" data-id="${x.id}" aria-label="نتائج أخرى">${ic('more','s')}</button>
       </div>
     </div>`).join('')}
-    ${done.length ? `<div class="grp">تم تأكيدهم (${done.length}) <span class="ln"></span></div>` : ''}
+    ${done.length ? `<div class="grp">تم التعامل معهم (${done.length}) <span class="ln"></span></div>` : ''}
     ${done.map(x=>`
     <div class="lcard done">
       <div class="tcol"><b style="font-size:18px">${x.time}</b><small>${x.ampm}</small></div>
-      <div class="lmain"><div class="n">${x.name}</div><div class="d">${x.doc} · ${x.branch}</div></div>
-      <span class="pill green">${ic('check','xs')} مؤكد</span>
+      <div class="lmain"><div class="n">${x.name}</div><div class="d">${x.doc}${x.cancelReason?` · ${x.cancelReason}`:''}</div></div>
+      <span class="pill ${x.status==='confirmed'?'green':x.status==='cancelled'?'red':'gray'}">${x.status==='confirmed'?'مؤكد':x.status==='cancelled'?'ملغي':'تم التأجيل'}</span>
     </div>`).join('')}
   </div>
   ${renderTabs()}<div class="homeind"></div>`;
@@ -721,7 +726,7 @@ function renderCcConfirm(withSubSeg=false){
 /* ===== NO-SHOWS ===== */
 function renderCcNoShow(withSubSeg=false){
   const list = state.noshows.filter(matchBranch);
-  const cN = state.confirms.filter(x=>matchBranch(x) && !x.confirmed).length;
+  const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
   return `${statusBar()}
   <div class="hdr">
     <div>
@@ -1086,6 +1091,19 @@ function renderSheet(){
     `}`;
   }
 
+  else if(s.type==='cfmenu'){
+    const x = s.cf;
+    content = `<div class="asheet">
+      <div class="ttl">
+        <div class="tcol"><b>${x.time}</b><small>${x.ampm}</small></div>
+        <div class="lmain"><div class="n">${x.name}</div><div class="d">${x.doc} · ${x.branch}</div></div>
+      </div>
+      <button class="opt2" data-act="open-book" data-from="confirm" data-id="${x.id}"><span class="ic">${ic('move','s')}</span>تأجيل لميعاد تاني</button>
+      <button class="opt2" data-act="cf-noanswer" data-id="${x.id}"><span class="ic">${ic('clock','s')}</span>لم يتم الرد</button>
+      <button class="opt2 danger" data-act="open-cf-cancel" data-id="${x.id}"><span class="ic">${ic('cancel','s')}</span>إلغاء الحجز</button>
+    </div>`;
+  }
+
   else if(s.type==='rmenu'){
     const a = s.appt;
     const canNoShow = state.schedMode==='fcfs' || a.passed;
@@ -1370,7 +1388,7 @@ document.addEventListener('click', (e)=>{
       state.noshows = state.noshows.filter(x=>x.id!==s.refId);
     } else if(s.from==='confirm'){
       const cf = state.confirms.find(x=>x.id===s.refId);
-      if(cf) cf.confirmed=true;
+      if(cf) cf.status='rescheduled';
     }
     if(s.from==='walkin' || s.from==='walkin-case'){
       const [tm, ap] = s.slot.split(' ');
@@ -1452,11 +1470,41 @@ document.addEventListener('click', (e)=>{
     return;
   }
 
+  if(act==='call-confirm'){
+    state.calledIds[id] = true;
+    state.callWarnId = null;
+    showToast(`<b>اتصال:</b> <span class="ltr">${btn.dataset.phone}</span>`);
+    return;
+  }
+  if(act==='open-cfmenu'){
+    const cf = state.confirms.find(x=>x.id===id);
+    if(!cf) return;
+    state.sheet = {type:'cfmenu', cf};
+    render();
+    return;
+  }
+  if(act==='cf-noanswer'){
+    const cf = state.confirms.find(x=>x.id===id);
+    if(!cf) return;
+    state.sheet = null;
+    if(!state.calledIds[cf.id]){ showCallWarn(cf.id); return; }
+    const prevTries = cf.tries;
+    cf.tries = Math.min(3, cf.tries + 1);
+    showToast(`<b>${cf.name}: لم يتم الرد (${cf.tries}/٣)</b><br>اتبعت رسالة واتساب وهنعاود التواصل`, ()=>{ cf.tries=prevTries; });
+    return;
+  }
+  if(act==='open-cf-cancel'){
+    const cf = state.confirms.find(x=>x.id===id);
+    if(!cf) return;
+    state.sheet = {type:'cancel', from:'confirm', appt:cf, reason:'', err:false};
+    render();
+    return;
+  }
   if(act==='confirm-appt'){
     const cf = state.confirms.find(x=>x.id===id);
     if(!cf) return;
-    cf.confirmed = true;
-    showToast(`<b>تم تأكيد الميعاد:</b> ${cf.name}`, ()=>{ cf.confirmed=false; });
+    cf.status = 'confirmed';
+    showToast(`<b>تم تأكيد الميعاد:</b> ${cf.name}`, ()=>{ cf.status='pending'; });
     return;
   }
 
@@ -1519,7 +1567,7 @@ document.addEventListener('click', (e)=>{
     a.status = 'cancelled';
     a.cancelReason = r;
     state.sheet = null;
-    showToast(`<b>تم إلغاء الحجز:</b> ${a.name}`, ()=>{ a.status=prevStatus; });
+    showToast(`<b>تم إلغاء الحجز:</b> ${a.name}`, ()=>{ a.status=prevStatus; a.cancelReason=''; });
     return;
   }
 
