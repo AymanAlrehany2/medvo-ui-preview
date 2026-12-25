@@ -167,7 +167,7 @@
     }
     .av.soft { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line); }
 
-    /* KPI Executive Card */
+    /* KPI Card (Pure White, Frozen v2.0 Rule — No Colored Top Borders) */
     .kpi-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-hair);
@@ -175,50 +175,43 @@
       padding: 15px 16px;
       box-shadow: var(--shadow-sm);
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      position: relative; overflow: hidden;
-    }
-    .kpi-card.accent {
-      border-color: var(--brand-line);
-      border-top: 3px solid var(--brand);
     }
 
-    /* Hero MEDVO Impact Card (Rich Olive Brand Surface) */
+    /* MEDVO Impact Card (Pure White Surface + Soft Olive Accent Tiles, Matching Batch 2) */
     .medvo-hero {
-      background: linear-gradient(145deg, #082015 0%, #113B27 55%, #195538 100%);
-      color: #FFFFFF;
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,.1);
-      box-shadow: 0 12px 30px rgba(10, 37, 25, 0.22);
-    }
-    [data-theme="dark"] .medvo-hero {
-      background: linear-gradient(145deg, #0D291C 0%, #15422D 55%, #1D5A3D 100%);
-      border-color: rgba(53, 166, 115, 0.28);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      background: var(--bg-surface);
+      color: var(--ink);
+      border-radius: 18px;
+      border: 1px solid var(--brand-line);
+      box-shadow: var(--shadow-sm);
     }
     .mh-stat {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
       border-radius: 14px;
       padding: 11px 13px;
     }
+    .mh-stat-num { color: var(--brand); }
+    .mh-stat-lbl { color: var(--ink-soft); }
     .mh-chip {
       height: 30px; padding: 0 10px; border-radius: 999px;
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 11.5px; font-weight: 500;
-      background: rgba(255, 255, 255, 0.14); color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--brand-soft); color: var(--brand);
+      border: 1px solid var(--brand-line);
       transition: background .14s ease;
     }
     .mh-chip.off {
-      background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.7);
-      border-style: dashed; border-color: rgba(255, 255, 255, 0.25);
+      background: var(--bg-hover); color: var(--ink-faint);
+      border-style: dashed; border-color: var(--border-strong);
     }
-    .mh-chip.off:hover { background: rgba(255, 255, 255, 0.13); color: #FFFFFF; }
+    .mh-chip.off:hover { border-color: var(--brand); color: var(--brand); }
     .mh-cta {
-      height: 30px; padding: 0 12px; border-radius: 999px;
-      background: #FFFFFF; color: #113B27; font-size: 11.5px; font-weight: 700;
+      height: 30px; padding: 0 12px; border-radius: 10px;
+      background: var(--brand); color: #FFFFFF; font-size: 11.5px; font-weight: 700;
       display: inline-flex; align-items: center; gap: 5px; border: 0;
     }
+    .mh-cta:hover { background: var(--brand-hover); }
 
     /* ===== DESKTOP SHELL (NATIVE FULL-WIDTH, ZERO POPUPS) ===== */
     .desk-shell {
@@ -242,7 +235,7 @@
       background: transparent; border: 0; text-align: right; transition: background .14s ease, color .14s ease;
     }
     .nav-btn:hover { background: var(--bg-hover); color: var(--ink); }
-    .nav-btn.on { background: var(--brand); color: #FFFFFF; font-weight: 700; box-shadow: 0 4px 12px rgba(17,59,39,.18); }
+    .nav-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
     .nav-btn .l { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .nav-link { text-decoration: none; }
 
@@ -304,12 +297,12 @@
       color: var(--ink); font-size: 12.5px; font-weight: 500; outline: none; cursor: pointer;
     }
     .sel-sm:focus { border-color: var(--brand); }
-    .seg-bar { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-hair); gap: 2px; }
+    .seg-bar { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--bg-hover); border: 1px solid var(--border-hair); gap: 2px; }
     .seg-btn {
-      height: 29px; padding: 0 12px; border-radius: 9px; border: 0; background: transparent;
+      height: 28px; padding: 0 11px; border-radius: 8px; border: 0; background: transparent;
       color: var(--ink-soft); font-size: 12px; font-weight: 500; transition: 130ms ease;
     }
-    .seg-btn.on { background: var(--brand); color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 6px rgba(17,59,39,.18); }
+    .seg-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
     .inp-sm {
       height: 38px; border-radius: 12px; background: var(--bg-surface);
       border: 1px solid var(--border-strong); padding: 0 36px 0 12px;
@@ -360,7 +353,7 @@
       color: var(--ink-faint); font-size: 11px; font-weight: 500;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
-    .m-tab.on { background: var(--brand); color: #FFFFFF; font-weight: 700; }
+    .m-tab.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
 
     /* Mobile Bottom Sheet */
     .m-sheet-bg {
@@ -498,7 +491,6 @@
     [data-theme="dark"] .mobile-frame {
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
     }
-
   </style>
 </head>
 <body>
@@ -890,36 +882,36 @@
               ${trendChartSVG()}
             </div>
 
-            <!-- MEDVO System Impact Hero Card (Distinct Brand Olive, Numbers First) -->
+            <!-- MEDVO System Impact Card (Pure White + Olive Numbers, Matching Batch 2) -->
             <div class="col-span-5 medvo-hero p-5 flex flex-col justify-between gap-4">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  ${IC.spark}
-                  <h2 class="text-[15px] font-bold">إنجاز سيستم MEDVO</h2>
+                  <span style="color:var(--brand);">${IC.spark}</span>
+                  <h2 class="text-[15px] font-bold s-ink">إنجاز سيستم MEDVO</h2>
                 </div>
-                <span class="text-[11px] px-2.5 py-0.5 rounded-full" style="background:rgba(255,255,255,.15);">${PERIOD_NAMES[state.period]}</span>
+                <span class="pill olive">${PERIOD_NAMES[state.period]}</span>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums">${num(k.aiReplies)}</div>
-                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">رد فوري 24/7</div>
+                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.aiReplies)}</div>
+                  <div class="text-xs mt-0.5 mh-stat-lbl">رد فوري 24/7</div>
                 </div>
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums">${num(k.autoConf)}</div>
-                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">تأكيد تلقائي</div>
+                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.autoConf)}</div>
+                  <div class="text-xs mt-0.5 mh-stat-lbl">تأكيد تلقائي</div>
                 </div>
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums">${num(k.recoveredAuto)}</div>
-                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">استرداد غياب</div>
+                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.recoveredAuto)}</div>
+                  <div class="text-xs mt-0.5 mh-stat-lbl">استرداد غياب</div>
                 </div>
                 <div class="mh-stat">
-                  <div class="text-2xl font-bold tabular-nums">${num(k.hoursSaved)} س</div>
-                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">وقت متوفر</div>
+                  <div class="text-2xl font-bold tabular-nums mh-stat-num">${num(k.hoursSaved)} س</div>
+                  <div class="text-xs mt-0.5 mh-stat-lbl">وقت متوفر</div>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t" style="border-color:rgba(255,255,255,.14);">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t s-border">
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${channels.map(ch => ch.connected ? `
                     <span class="mh-chip">${BRAND_SVG[ch.key]} <b>${ch.name}</b></span>
@@ -1498,24 +1490,24 @@
 
           <div class="medvo-hero p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-[14px] font-bold">${IC.spark} إنجاز سيستم MEDVO</div>
-              <span class="text-[11px] px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.16);">${num(k.hoursSaved)} س متوفرة</span>
+              <div class="flex items-center gap-1.5 text-[14px] font-bold s-ink"><span style="color:var(--brand);">${IC.spark}</span> إنجاز سيستم MEDVO</div>
+              <span class="pill olive">${num(k.hoursSaved)} س متوفرة</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums">${num(k.aiReplies)}</div>
-                <div class="text-[10.5px]" style="color:rgba(255,255,255,.82);">رد فوري</div>
+                <div class="text-lg font-bold tabular-nums mh-stat-num">${num(k.aiReplies)}</div>
+                <div class="text-[10.5px] mh-stat-lbl">رد فوري</div>
               </div>
               <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums">${num(k.autoConf)}</div>
-                <div class="text-[10.5px]" style="color:rgba(255,255,255,.82);">تأكيد تلقائي</div>
+                <div class="text-lg font-bold tabular-nums mh-stat-num">${num(k.autoConf)}</div>
+                <div class="text-[10.5px] mh-stat-lbl">تأكيد تلقائي</div>
               </div>
               <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums">${num(k.recoveredAuto)}</div>
-                <div class="text-[10.5px]" style="color:rgba(255,255,255,.82);">استرداد غياب</div>
+                <div class="text-lg font-bold tabular-nums mh-stat-num">${num(k.recoveredAuto)}</div>
+                <div class="text-[10.5px] mh-stat-lbl">استرداد غياب</div>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t" style="border-color:rgba(255,255,255,.14);">
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t s-border">
               ${channels.map(ch => ch.connected ? `
                 <span class="mh-chip" style="height:28px;font-size:11px;padding:0 9px;">${BRAND_SVG[ch.key]} ${ch.name}</span>
               ` : `
