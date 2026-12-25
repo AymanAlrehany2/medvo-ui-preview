@@ -8,56 +8,56 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root, [data-theme="light"] {
-      --bg-app: #F5F6F4;
+      --bg-app: #F3F5F3;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #EAECE9;
-      --bg-hover: #F6F7F5;
+      --bg-subtle: #E8ECE9;
+      --bg-hover: #F5F7F5;
       --bg-input: #F6F7F5;
-      --border-hair: #E7EAE8;
-      --border-strong: #D4DBD7;
-      --ink: #111B16;
-      --ink-soft: #4C5A53;
-      --ink-faint: #7A8780;
+      --border-hair: #E2E7E4;
+      --border-strong: #CBD4CE;
+      --ink: #0F1A14;
+      --ink-soft: #43524A;
+      --ink-faint: #73827A;
       --brand: #113B27;
-      --brand-hover: #0D2F1F;
-      --brand-deep: #0A2519;
-      --brand-soft: #EDF5F1;
-      --brand-line: #DCEBE3;
+      --brand-hover: #0B2A1C;
+      --brand-deep: #082015;
+      --brand-mid: #1C5B3D;
+      --brand-soft: #E9F3EE;
+      --brand-line: #CBE0D5;
       --gold: #B58D35;
       --gold-soft: #F7F0DF;
-      --positive: #175035;
-      --positive-soft: #EDF5F1;
+      --positive: #155E3C;
+      --positive-soft: #E8F4EE;
       --danger: #C4372C;
       --danger-soft: #FBECEB;
-      --warn: #9A6510;
-      --warn-soft: #FBF2DE;
-      --shadow-sm: 0 1px 2px rgba(15,45,32,.04), 0 6px 20px rgba(15,45,32,.045);
+      --shadow-sm: 0 1px 2px rgba(10,37,25,.05), 0 8px 24px rgba(10,37,25,.05);
+      --shadow-md: 0 4px 16px rgba(10,37,25,.09);
     }
     [data-theme="dark"] {
-      --bg-app: #0B120F;
-      --bg-surface: #131C18;
-      --bg-subtle: #1A2520;
-      --bg-hover: #202E28;
-      --bg-input: #1A2520;
-      --border-hair: #223029;
-      --border-strong: #2E4037;
-      --ink: #EDF2EF;
-      --ink-soft: #A8B6AF;
-      --ink-faint: #77877F;
+      --bg-app: #0A110E;
+      --bg-surface: #121B17;
+      --bg-subtle: #1A2620;
+      --bg-hover: #1E2C25;
+      --bg-input: #1A2620;
+      --border-hair: #22322A;
+      --border-strong: #30453B;
+      --ink: #EEF3F0;
+      --ink-soft: #A7B7AE;
+      --ink-faint: #778A80;
       --brand: #238659;
-      --brand-hover: #2E9B69;
-      --brand-deep: #113B27;
-      --brand-soft: #152C22;
-      --brand-line: #1E3E30;
+      --brand-hover: #2C9B68;
+      --brand-deep: #0E3021;
+      --brand-mid: #35A673;
+      --brand-soft: #152E22;
+      --brand-line: #214937;
       --gold: #D4AF59;
       --gold-soft: #2A2416;
       --positive: #35A673;
-      --positive-soft: #152C22;
+      --positive-soft: #152E22;
       --danger: #F06B60;
       --danger-soft: #381A18;
-      --warn: #E3B25A;
-      --warn-soft: #31260F;
-      --shadow-sm: 0 1px 2px rgba(0,0,0,.36), 0 8px 24px rgba(0,0,0,.32);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.38), 0 10px 26px rgba(0,0,0,.32);
+      --shadow-md: 0 8px 28px rgba(0,0,0,.45);
     }
 
     * { box-sizing: border-box; }
@@ -74,7 +74,7 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .ltr { direction: ltr; unicode-bidi: bidi-override; display: inline-block; }
 
-    /* Preview Studio Header */
+    /* Studio Preview Header */
     .studio-hdr {
       position: sticky; top: 0; z-index: 50;
       background: var(--bg-surface);
@@ -94,9 +94,21 @@
     .s-btn { background: var(--brand); color: #fff; border-radius: 12px; font-weight: 700; transition: 140ms ease; }
     .s-btn:hover { background: var(--brand-hover); }
 
-    /* Unified v2.0 Soft-Pill Buttons */
+    /* ===== BUTTON HIERARCHY (Clear Primary Brand vs Secondary) ===== */
+    .btn-primary {
+      height: 36px; padding: 0 15px; border-radius: 12px;
+      background: var(--brand); color: #FFFFFF; border: 1px solid var(--brand);
+      font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap; box-shadow: 0 2px 8px rgba(17,59,39,.18);
+      transition: background .14s ease, transform .1s ease;
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-primary.sm { height: 32px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+    .btn-primary.full { width: 100%; height: 40px; font-size: 13px; }
+
     .btn-soft {
-      height: 34px; padding: 0 13px; border-radius: 12px;
+      height: 36px; padding: 0 13px; border-radius: 12px;
       background: var(--brand-soft); color: var(--brand);
       border: 1px solid var(--brand-line);
       font-size: 12.5px; font-weight: 700;
@@ -105,11 +117,11 @@
     }
     .btn-soft:hover { background: var(--brand-line); }
     .btn-soft.neutral {
-      background: var(--bg-hover); color: var(--ink-soft);
-      border-color: var(--border-hair); font-weight: 500;
+      background: var(--bg-surface); color: var(--ink-soft);
+      border-color: var(--border-strong); font-weight: 500;
     }
-    .btn-soft.neutral:hover { border-color: var(--border-strong); color: var(--ink); }
-    .btn-soft.sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 10px; }
+    .btn-soft.neutral:hover { border-color: var(--brand); color: var(--brand); }
+    .btn-soft.sm { height: 32px; padding: 0 11px; font-size: 12px; border-radius: 10px; }
     .btn-soft.full { width: 100%; height: 38px; font-size: 13px; }
 
     /* Small Red Count Badge (Frozen Rule) */
@@ -126,19 +138,19 @@
       font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
       white-space: nowrap;
     }
-    .pill.olive { background: var(--brand-soft); color: var(--brand); }
+    .pill.olive { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line); }
+    .pill.solid { background: var(--brand); color: #fff; }
     .pill.gray { background: var(--bg-hover); color: var(--ink-soft); border: 1px solid var(--border-hair); font-weight: 500; }
     .pill.red { background: var(--danger-soft); color: var(--danger); }
 
     /* Icons */
-    .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
     .ic.s { width: 14px; height: 14px; }
-    .ic.lg { width: 20px; height: 20px; }
 
     /* Platform Monochromatic Olive Badge */
     .plat-ic {
       width: 34px; height: 34px; border-radius: 11px;
-      background: var(--brand-soft); color: var(--brand);
+      background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line);
       display: inline-flex; align-items: center; justify-content: center; flex: none;
     }
     .plat-ic.off {
@@ -146,155 +158,183 @@
     }
     .plat-ic.sm { width: 28px; height: 28px; border-radius: 9px; }
 
+    /* Avatar */
+    .av {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--brand); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; flex: none;
+    }
+    .av.soft { background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line); }
+
+    /* KPI Executive Card */
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      position: relative; overflow: hidden;
+    }
+    .kpi-card.accent {
+      border-color: var(--brand-line);
+      border-top: 3px solid var(--brand);
+    }
+
+    /* Hero MEDVO Impact Card (Rich Olive Brand Surface) */
+    .medvo-hero {
+      background: linear-gradient(145deg, #082015 0%, #113B27 55%, #195538 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: 0 12px 30px rgba(10, 37, 25, 0.22);
+    }
+    [data-theme="dark"] .medvo-hero {
+      background: linear-gradient(145deg, #0D291C 0%, #15422D 55%, #1D5A3D 100%);
+      border-color: rgba(53, 166, 115, 0.28);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+    .mh-stat {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+    .mh-chip {
+      height: 30px; padding: 0 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 500;
+      background: rgba(255, 255, 255, 0.14); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: background .14s ease;
+    }
+    .mh-chip.off {
+      background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.7);
+      border-style: dashed; border-color: rgba(255, 255, 255, 0.25);
+    }
+    .mh-chip.off:hover { background: rgba(255, 255, 255, 0.13); color: #FFFFFF; }
+    .mh-cta {
+      height: 30px; padding: 0 12px; border-radius: 999px;
+      background: #FFFFFF; color: #113B27; font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px; border: 0;
+    }
+
     /* ===== DESKTOP SHELL (NATIVE FULL-WIDTH, ZERO POPUPS) ===== */
     .desk-shell {
       display: flex; width: 100%; height: calc(100vh - 50px); min-height: 680px;
       background: var(--bg-app); overflow: hidden;
     }
     .desk-sb {
-      width: 236px; flex: none; background: var(--bg-surface);
+      width: 242px; flex: none; background: var(--bg-surface);
       border-left: 1px solid var(--border-hair);
       display: flex; flex-direction: column; padding: 16px 12px; gap: 10px;
       overflow-y: auto;
     }
     .desk-sb::-webkit-scrollbar { width: 0; }
-    .sb-brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 8px; border-bottom: 1px solid var(--border-hair); }
-    .sb-logo { width: 28px; height: 28px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+    .sb-brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 10px; border-bottom: 1px solid var(--border-hair); }
+    .sb-logo { width: 32px; height: 32px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
     .sb-sec { font-size: 11px; font-weight: 700; color: var(--ink-faint); padding: 8px 10px 2px; }
     .nav-btn {
-      width: 100%; height: 38px; padding: 0 11px; border-radius: 12px;
+      width: 100%; height: 40px; padding: 0 12px; border-radius: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 13.5px; font-weight: 500; color: var(--ink-soft);
       background: transparent; border: 0; text-align: right; transition: background .14s ease, color .14s ease;
     }
     .nav-btn:hover { background: var(--bg-hover); color: var(--ink); }
-    .nav-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .nav-btn.on { background: var(--brand); color: #FFFFFF; font-weight: 700; box-shadow: 0 4px 12px rgba(17,59,39,.18); }
     .nav-btn .l { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .nav-link { text-decoration: none; }
 
     .desk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative; }
     .desk-top {
-      height: 60px; flex: none; background: var(--bg-surface);
+      height: 64px; flex: none; background: var(--bg-surface);
       border-bottom: 1px solid var(--border-hair);
       padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
     .desk-content { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 36px; }
     .desk-content.no-pad { padding: 0; overflow: hidden; display: flex; }
     .desk-content::-webkit-scrollbar { width: 6px; }
-    .desk-content::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
+    .desk-content::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
 
     /* Desktop Split-Pane (Team & Patients - Zero Popups) */
     .split-list {
       flex: 1; min-width: 0; overflow-y: auto; padding: 18px 22px 28px;
-      display: flex; flex-direction: column; gap: 8px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .split-list::-webkit-scrollbar { width: 6px; }
-    .split-list::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
+    .split-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
     .split-detail {
       width: 440px; flex: none; background: var(--bg-surface);
       border-right: 1px solid var(--border-hair);
       display: flex; flex-direction: column; height: 100%; overflow: hidden;
     }
     .sd-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--border-hair); flex: none; }
-    .sd-body { flex: 1; overflow-y: auto; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+    .sd-body { flex: 1; overflow-y: auto; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 12px; }
     .sd-body::-webkit-scrollbar { width: 5px; }
-    .sd-body::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
+    .sd-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
 
     .qrow {
       width: 100%; background: var(--bg-surface); border: 1.5px solid var(--border-hair);
-      border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      text-align: right; transition: border-color .14s ease, box-shadow .14s ease;
+      border-radius: 16px; padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-align: right; box-shadow: var(--shadow-sm); transition: border-color .14s ease, transform .1s ease;
     }
     .qrow:hover { border-color: var(--brand-line); }
-    .qrow.on { border-color: var(--brand); box-shadow: var(--shadow-sm); }
+    .qrow.on { border-color: var(--brand); background: var(--bg-surface); box-shadow: 0 0 0 2px var(--brand-soft); }
 
-    /* Quiet Supervision Alerts Side Drawer (Desktop) */
+    /* Quiet Supervision Alerts Side Drawer */
     .sup-drawer {
-      position: absolute; top: 60px; left: 0; bottom: 0; width: 390px;
+      position: absolute; top: 64px; left: 0; bottom: 0; width: 400px;
       background: var(--bg-surface); border-right: 1px solid var(--border-strong);
-      box-shadow: 12px 0 36px rgba(10,37,25,.12);
+      box-shadow: 14px 0 40px rgba(10,37,25,.16);
       z-index: 40; display: flex; flex-direction: column;
       animation: slideIn .16s ease-out;
     }
     @keyframes slideIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
 
-    /* Hero MEDVO Impact Strip (Distinct Olive Premium, Zero Clutter) */
-    .medvo-hero {
-      background: linear-gradient(135deg, #0A2519 0%, #113B27 60%, #175035 100%);
-      color: #FFFFFF;
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,.08);
-      box-shadow: 0 10px 28px rgba(10, 37, 25, 0.16);
-    }
-    [data-theme="dark"] .medvo-hero {
-      background: linear-gradient(135deg, #0E2B1E 0%, #15402B 60%, #1B5238 100%);
-      border-color: rgba(53, 166, 115, 0.25);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-    .mh-stat {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .mh-chip {
-      height: 32px; padding: 0 11px; border-radius: 999px;
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 12px; font-weight: 500;
-      background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      transition: background .14s ease;
-    }
-    .mh-chip.off {
-      background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.68);
-      border-style: dashed; border-color: rgba(255, 255, 255, 0.22);
-    }
-    .mh-chip.off:hover { background: rgba(255, 255, 255, 0.11); color: #FFFFFF; }
-
-    /* Progress bar (Monochromatic Olive) */
-    .pbar { width: 100%; height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    /* Progress bar */
+    .pbar { width: 100%; height: 8px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
     .pbar > i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
+    .pbar.thin { height: 6px; }
 
     /* Controls */
     .sel-sm {
-      height: 34px; padding: 0 10px; border-radius: 10px;
-      border: 1px solid var(--border-hair); background: var(--bg-hover);
+      height: 36px; padding: 0 11px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
       color: var(--ink); font-size: 12.5px; font-weight: 500; outline: none; cursor: pointer;
     }
     .sel-sm:focus { border-color: var(--brand); }
-    .seg-bar { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--bg-hover); border: 1px solid var(--border-hair); gap: 2px; }
+    .seg-bar { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-hair); gap: 2px; }
     .seg-btn {
-      height: 28px; padding: 0 11px; border-radius: 8px; border: 0; background: transparent;
+      height: 29px; padding: 0 12px; border-radius: 9px; border: 0; background: transparent;
       color: var(--ink-soft); font-size: 12px; font-weight: 500; transition: 130ms ease;
     }
-    .seg-btn.on { background: var(--bg-surface); color: var(--brand); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .seg-btn.on { background: var(--brand); color: #FFFFFF; font-weight: 700; box-shadow: 0 2px 6px rgba(17,59,39,.18); }
     .inp-sm {
-      height: 36px; border-radius: 11px; background: var(--bg-surface);
-      border: 1px solid var(--border-hair); padding: 0 34px 0 12px;
+      height: 38px; border-radius: 12px; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); padding: 0 36px 0 12px;
       font-size: 13px; color: var(--ink); outline: none; width: 100%;
     }
-    .inp-sm:focus { border-color: var(--brand); }
+    .inp-sm:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 
     /* Timeline */
     .tl-item { position: relative; padding-right: 18px; padding-bottom: 14px; }
     .tl-item::before {
-      content: ''; position: absolute; right: 4px; top: 7px; bottom: -3px; width: 1.5px; background: var(--border-hair);
+      content: ''; position: absolute; right: 4px; top: 8px; bottom: -3px; width: 1.5px; background: var(--border-hair);
     }
     .tl-item:last-child::before { display: none; }
     .tl-dot {
-      position: absolute; right: 0; top: 5px; width: 9px; height: 9px; border-radius: 50%;
-      background: var(--brand); border: 2px solid var(--bg-surface); box-shadow: 0 0 0 1px var(--brand-line);
+      position: absolute; right: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--brand); border: 2px solid var(--bg-surface); box-shadow: 0 0 0 1.5px var(--brand-line);
     }
 
     /* ===== MOBILE FRAME (390px iOS-26 PREMIUM) ===== */
-    .mobile-stage {
-      padding: 16px 12px 28px; display: flex; justify-content: center;
-    }
+    .mobile-stage { padding: 16px 12px 28px; display: flex; justify-content: center; }
     .mobile-frame {
       position: relative; width: 390px; max-width: 390px; height: 844px;
       border-radius: 42px; overflow: hidden;
       background: var(--bg-app);
-      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.18);
+      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.2);
       display: flex; flex-direction: column;
     }
     [data-theme="dark"] .mobile-frame { box-shadow: 0 22px 60px rgba(0,0,0,.55); }
@@ -309,22 +349,22 @@
     .m-scroll::-webkit-scrollbar { width: 0; }
     .m-nav-wrap {
       position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 25;
-      background: rgba(255,255,255,.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(255,255,255,.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border-hair); border-radius: 26px; padding: 6px;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      box-shadow: 0 10px 28px rgba(10,37,25,.12);
+      box-shadow: 0 10px 28px rgba(10,37,25,.14);
     }
-    [data-theme="dark"] .m-nav-wrap { background: rgba(19,28,24,.88); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+    [data-theme="dark"] .m-nav-wrap { background: rgba(18,27,23,.92); box-shadow: 0 12px 30px rgba(0,0,0,.48); }
     .m-tab {
       height: 48px; border-radius: 20px; border: 0; background: transparent;
       color: var(--ink-faint); font-size: 11px; font-weight: 500;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
-    .m-tab.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .m-tab.on { background: var(--brand); color: #FFFFFF; font-weight: 700; }
 
     /* Mobile Bottom Sheet */
     .m-sheet-bg {
-      position: absolute; inset: 0; background: rgba(10,20,16,.46); z-index: 45;
+      position: absolute; inset: 0; background: rgba(10,20,16,.48); z-index: 45;
       display: flex; align-items: flex-end; animation: fade .14s ease-out;
     }
     .m-sheet {
@@ -342,9 +382,9 @@
     /* Toast */
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--brand-deep); color: #fff; padding: 9px 16px; border-radius: 14px;
+      background: var(--brand-deep); color: #fff; padding: 10px 18px; border-radius: 14px;
       font-size: 12.5px; font-weight: 700; z-index: 120;
-      box-shadow: 0 12px 30px rgba(0,0,0,.22); display: none; align-items: center; gap: 8px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.24); display: none; align-items: center; gap: 8px;
     }
     .toast.show { display: inline-flex; }
   
@@ -458,6 +498,7 @@
     [data-theme="dark"] .mobile-frame {
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
     }
+
   </style>
 </head>
 <body>
@@ -479,25 +520,18 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <!-- Role Toggle -->
         <div class="seg-bar">
           <button id="role-owner" onclick="setRole('owner')" class="seg-btn on">صاحب المركز</button>
           <button id="role-manager" onclick="setRole('manager')" class="seg-btn">مدير المركز</button>
         </div>
-
-        <!-- Subscription Plan Toggle -->
         <div class="seg-bar">
-          <button id="plan-wa" onclick="setPlan('wa')" class="seg-btn on">باقة واتساب فقط</button>
-          <button id="plan-all" onclick="setPlan('all')" class="seg-btn">باقة كل المنصات</button>
+          <button id="plan-wa" onclick="setPlan('wa')" class="seg-btn on">واتساب فقط</button>
+          <button id="plan-all" onclick="setPlan('all')" class="seg-btn">كل المنصات</button>
         </div>
-
-        <!-- Device Toggle -->
         <div class="seg-bar">
           <button id="vp-desktop" onclick="setViewport('desktop')" class="seg-btn on">كمبيوتر</button>
           <button id="vp-mobile" onclick="setViewport('mobile')" class="seg-btn">موبايل (390px)</button>
         </div>
-
-        <!-- Theme Toggle -->
         <div class="seg-bar">
           <button id="th-light" onclick="setTheme('light')" class="seg-btn on">فاتح</button>
           <button id="th-dark" onclick="setTheme('dark')" class="seg-btn">غامق</button>
@@ -510,13 +544,13 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ===== OFFICIAL FILLED VECTOR PLATFORM LOGOS (Monochromatic Olive) =====
+    // ===== OFFICIAL FILLED VECTOR PLATFORM LOGOS =====
     const BRAND_SVG = {
-      whatsapp: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>`,
-      facebook: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z"/></svg>`,
-      instagram: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>`,
-      tiktok: `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>`,
-      phone: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`
+      whatsapp: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.23-5.01-4.43-.15-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.17 1.38z"/></svg>`,
+      facebook: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.19 2.24.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>`,
+      tiktok: `<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>`,
+      phone: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`
     };
 
     const IC = {
@@ -534,13 +568,14 @@
       check: `<svg class="ic s" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
       more: `<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>`,
       arrowL: `<svg class="ic s" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>`,
-      send: `<svg class="ic s" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`
+      send: `<svg class="ic s" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+      phone: `<svg class="ic s" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`
     };
 
     // ===== STATE =====
     const state = {
       role: 'owner',        // 'owner' | 'manager'
-      plan: 'wa',           // 'wa' (WhatsApp only) | 'all' (All platforms)
+      plan: 'wa',           // 'wa' | 'all'
       viewport: 'desktop',  // 'desktop' | 'mobile'
       theme: 'light',       // 'light' | 'dark'
       tab: 'dashboard',     // 'dashboard' | 'team' | 'patients' | 'reports'
@@ -553,19 +588,17 @@
       selectedPatId: 'p1',
       reportSub: 'funnel',  // 'funnel' | 'ai' | 'loss' | 'branches'
       alertsOpen: false,
-      mobileSheet: null,    // null | 'alerts' | 'emp' | 'pat' | 'menu' | 'upgrade'
+      mobileSheet: null,
       remindedIds: {}
     };
 
-    // ===== MOCK DATA (PERIOD-AWARE & SUBSCRIPTION-AWARE) =====
     const PERIOD_MULT = { today: 0.18, '7d': 1, month: 3.8 };
     const BRANCH_MULT = { all: 1, maadi: 0.44, manial: 0.34, nasr: 0.22 };
-    const BRANCH_NAMES = { all: 'كل الفروع', maadi: 'فرع المعادي', manial: 'فرع المنيل', nasr: 'فرع مدينة نصر' };
     const PERIOD_NAMES = { today: 'اليوم', '7d': 'آخر 7 أيام', month: 'هذا الشهر' };
 
     const CC_TEAM = [
       {
-        id: 'cc1', name: 'ندى محمود', branch: 'فرع المعادي', assigned: 84, booked: 41, conv: 49, avgResp: '5 د', recovered: 9, overdue: 2,
+        id: 'cc1', name: 'ندى محمود', init: 'ن م', branch: 'فرع المعادي', assigned: 84, booked: 41, conv: 49, avgResp: '5 د', recovered: 9, overdue: 2,
         cases: [
           { id: 'c101', name: 'محمود عبد الرحمن', phone: '01028451920', kind: 'جديد', overdueTxt: 'متأخر 28 د', doctor: 'د. طارق منصور', platform: 'whatsapp' },
           { id: 'c102', name: 'سلمى حسام الدين', phone: '01154328810', kind: 'متابعة', overdueTxt: 'متأخر 45 د', doctor: 'د. سارة علي', platform: 'facebook' },
@@ -573,20 +606,20 @@
         ]
       },
       {
-        id: 'cc2', name: 'كريم عادل', branch: 'فرع المنيل', assigned: 76, booked: 34, conv: 45, avgResp: '7 د', recovered: 7, overdue: 1,
+        id: 'cc2', name: 'كريم عادل', init: 'ك ع', branch: 'فرع المنيل', assigned: 76, booked: 34, conv: 45, avgResp: '7 د', recovered: 7, overdue: 1,
         cases: [
           { id: 'c201', name: 'هبة الله جمال', phone: '01099812340', kind: 'جديد', overdueTxt: 'متأخر 19 د', doctor: 'د. محمد عبد الله', platform: 'whatsapp' },
           { id: 'c202', name: 'طارق فؤاد', phone: '01122003344', kind: 'تأكيد', overdueTxt: 'في الموعد', doctor: 'د. طارق منصور', platform: 'instagram' }
         ]
       },
       {
-        id: 'cc3', name: 'مريم سامح', branch: 'فرع مدينة نصر', assigned: 62, booked: 25, conv: 40, avgResp: '9 د', recovered: 5, overdue: 0,
+        id: 'cc3', name: 'مريم سامح', init: 'م س', branch: 'فرع مدينة نصر', assigned: 62, booked: 25, conv: 40, avgResp: '9 د', recovered: 5, overdue: 0,
         cases: [
           { id: 'c301', name: 'أمل إبراهيم', phone: '01061239988', kind: 'متابعة', overdueTxt: 'في الموعد', doctor: 'د. سارة علي', platform: 'whatsapp' }
         ]
       },
       {
-        id: 'cc4', name: 'يوسف هشام', branch: 'فرع المعادي', assigned: 54, booked: 21, conv: 39, avgResp: '11 د', recovered: 4, overdue: 0,
+        id: 'cc4', name: 'يوسف هشام', init: 'ي ه', branch: 'فرع المعادي', assigned: 54, booked: 21, conv: 39, avgResp: '11 د', recovered: 4, overdue: 0,
         cases: [
           { id: 'c401', name: 'ماجد صبري', phone: '01288114455', kind: 'جديد', overdueTxt: 'في الموعد', doctor: 'د. طارق منصور', platform: 'phone' }
         ]
@@ -595,20 +628,20 @@
 
     const REC_TEAM = [
       {
-        id: 'rc1', name: 'سارة عبد الحميد', branch: 'فرع المعادي', attended: 96, walkin: 14, upsell: 28, pending: 2,
+        id: 'rc1', name: 'سارة عبد الحميد', init: 'س ع', branch: 'فرع المعادي', attended: 96, walkin: 14, upsell: 28, pending: 2,
         cases: [
           { id: 'r101', name: 'خالد محسن', phone: '01015543210', kind: 'حجز معلق', overdueTxt: 'أمس', doctor: 'د. طارق منصور', platform: 'whatsapp' },
           { id: 'r102', name: 'دينا مصطفى', phone: '01143322119', kind: 'حجز معلق', overdueTxt: 'أمس', doctor: 'د. سارة علي', platform: 'whatsapp' }
         ]
       },
       {
-        id: 'rc2', name: 'أحمد جلال', branch: 'فرع المنيل', attended: 78, walkin: 9, upsell: 19, pending: 0,
+        id: 'rc2', name: 'أحمد جلال', init: 'أ ج', branch: 'فرع المنيل', attended: 78, walkin: 9, upsell: 19, pending: 0,
         cases: [
           { id: 'r201', name: 'رامي سعيد محمد', phone: '01122340033', kind: 'حضر اليوم', overdueTxt: 'مكتمل', doctor: 'د. محمد عبد الله', platform: 'whatsapp' }
         ]
       },
       {
-        id: 'rc3', name: 'نورهان طارق', branch: 'فرع مدينة نصر', attended: 52, walkin: 6, upsell: 12, pending: 0,
+        id: 'rc3', name: 'نورهان طارق', init: 'ن ط', branch: 'فرع مدينة نصر', attended: 52, walkin: 6, upsell: 12, pending: 0,
         cases: [
           { id: 'r301', name: 'ياسمين فاروق', phone: '01222340044', kind: 'حضر اليوم', overdueTxt: 'مكتمل', doctor: 'د. طارق منصور', platform: 'facebook' }
         ]
@@ -617,10 +650,10 @@
 
     const SUPERVISION_ALERTS = [
       { id: 'a1', type: 'cc', empId: 'cc1', empName: 'ندى محمود', branch: 'المعادي', title: 'محمود عبد الرحمن · جديد متأخر 28 د', sub: 'لم يتم الاتصال به حتى الآن (تجاوز SLA)' },
-      { id: 'a2', type: 'cc', empId: 'cc1', empName: 'ندى محمود', branch: 'المعادي', title: 'سلمى حسام الدين · متابعة متأخرة 45 د', sub: 'موعد المتابعة المحدد فات بدون تحديث' },
+      { id: 'a2', type: 'cc', empId: 'cc1', empName: 'ندى محمود', branch: 'المعادي', title: 'سلمى حسام الدين · متابعة متأخرة 45 د', sub: 'موعد المتابعة فات بدون تحديث' },
       { id: 'a3', type: 'cc', empId: 'cc2', empName: 'كريم عادل', branch: 'المنيل', title: 'هبة الله جمال · جديد متأخر 19 د', sub: 'رسالة واتساب جديدة بانتظار مكالمة الحجز' },
-      { id: 'a4', type: 'rec', empId: 'rc1', empName: 'سارة عبد الحميد', branch: 'المعادي', title: 'خالد محسن · حجز معلق من أمس', sub: 'لم يتم تسجيل حضوره أو عدم حضوره بعد' },
-      { id: 'a5', type: 'rec', empId: 'rc1', empName: 'سارة عبد الحميد', branch: 'المعادي', title: 'دينا مصطفى · حجز معلق من أمس', sub: 'لم يتم تسجيل حضورها أو عدم حضورها بعد' }
+      { id: 'a4', type: 'rec', empId: 'rc1', empName: 'سارة عبد الحميد', branch: 'المعادي', title: 'خالد محسن · حجز معلق من أمس', sub: 'لم يتم تسجيل حضوره أو غيابه' },
+      { id: 'a5', type: 'rec', empId: 'rc1', empName: 'سارة عبد الحميد', branch: 'المعادي', title: 'دينا مصطفى · حجز معلق من أمس', sub: 'لم يتم تسجيل حضورها أو غيابها' }
     ];
 
     const PATIENTS = [
@@ -687,7 +720,17 @@
       { name: 'فرع مدينة نصر · د. سارة علي', spec: 'جلدية', bookings: 42, attendPct: 74, noshowPct: 26, upsell: 18, rev: 48900 }
     ];
 
-    // ===== HELPERS =====
+    const TREND_DAYS = [
+      { d: 'السبت', b: 18, a: 14 },
+      { d: 'الأحد', b: 22, a: 18 },
+      { d: 'الاثنين', b: 19, a: 16 },
+      { d: 'الثلاثاء', b: 26, a: 21 },
+      { d: 'الأربعاء', b: 24, a: 20 },
+      { d: 'الخميس', b: 28, a: 23 },
+      { d: 'الجمعة', b: 14, a: 11 }
+    ];
+
+    // ===== HELPERS & SVG VISUALS =====
     function num(n) { return Math.round(n).toLocaleString('en-US'); }
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -695,6 +738,40 @@
       el.classList.add('show');
       clearTimeout(window._t);
       window._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function sparkSVG(pts) {
+      const w = 68, h = 26, max = Math.max(...pts), min = Math.min(...pts);
+      const coords = pts.map((v, i) => {
+        const x = (i / (pts.length - 1)) * w;
+        const y = h - 3 - ((v - min) / Math.max(1, max - min)) * (h - 6);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none"><polyline points="${coords}" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    function trendChartSVG() {
+      const mult = BRANCH_MULT[state.branch] * (state.plan === 'all' ? 1.3 : 1);
+      const rows = TREND_DAYS.map(x => ({ d: x.d, b: Math.max(3, Math.round(x.b * mult)), a: Math.max(2, Math.round(x.a * mult)) }));
+      const maxVal = Math.max(...rows.map(r => r.b)) + 4;
+      return `
+        <div class="grid grid-cols-7 gap-3 items-end h-[168px] pt-4">
+          ${rows.map(r => {
+            const bh = Math.round((r.b / maxVal) * 124);
+            const ah = Math.round((r.a / maxVal) * 124);
+            return `
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="text-[11px] font-bold tabular-nums s-soft">${r.a}/${r.b}</div>
+                <div class="flex items-end gap-1 h-[124px]">
+                  <div class="w-4 rounded-t-md" style="height:${bh}px;background:var(--brand-line);" title="حجوزات: ${r.b}"></div>
+                  <div class="w-4 rounded-t-md" style="height:${ah}px;background:var(--brand);" title="حضور فعلي: ${r.a}"></div>
+                </div>
+                <div class="text-[11px] s-faint">${r.d}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
     }
 
     function getMetrics() {
@@ -709,29 +786,26 @@
       const rev = Math.round(attended * 580 + upsell * 420);
       const aiReplies = Math.round(leads * 0.86);
       const autoConf = Math.round(booked * 0.78);
+      const recoveredAuto = Math.max(3, Math.round(booked * 0.16));
       const hoursSaved = Math.max(2, Math.round(aiReplies * 0.09));
-      return { leads, booked, attended, upsell, convPct, attendPct, rev, aiReplies, autoConf, hoursSaved };
+      return { leads, booked, attended, upsell, convPct, attendPct, rev, aiReplies, autoConf, recoveredAuto, hoursSaved };
     }
 
     function getChannels() {
       const m = PERIOD_MULT[state.period] * BRANCH_MULT[state.branch];
       const allOn = state.plan === 'all';
       return [
-        { key: 'whatsapp', name: 'واتساب', connected: true, leads: Math.max(8, Math.round(186 * m)), booked: Math.max(4, Math.round(88 * m)), attended: Math.max(3, Math.round(73 * m)), note: 'رد فوري 24/7 + تأكيد تلقائي' },
-        { key: 'facebook', name: 'فيسبوك', connected: allOn, leads: allOn ? Math.max(4, Math.round(112 * m)) : 0, booked: allOn ? Math.max(2, Math.round(46 * m)) : 0, attended: allOn ? Math.max(2, Math.round(36 * m)) : 0, note: allOn ? 'رسائل + فورم الإعلانات' : 'غير متصل في باقتك الحالية' },
-        { key: 'instagram', name: 'إنستجرام', connected: allOn, leads: allOn ? Math.max(3, Math.round(68 * m)) : 0, booked: allOn ? Math.max(1, Math.round(28 * m)) : 0, attended: allOn ? Math.max(1, Math.round(22 * m)) : 0, note: allOn ? 'رسائل الدايركت والتعليقات' : 'غير متصل في باقتك الحالية' },
-        { key: 'tiktok', name: 'تيك توك', connected: allOn, leads: allOn ? Math.max(2, Math.round(44 * m)) : 0, booked: allOn ? Math.max(1, Math.round(16 * m)) : 0, attended: allOn ? Math.max(1, Math.round(12 * m)) : 0, note: allOn ? 'فورم إعلانات تيك توك' : 'غير متصل في باقتك الحالية' }
+        { key: 'whatsapp', name: 'واتساب', connected: true, leads: Math.max(8, Math.round(186 * m)), booked: Math.max(4, Math.round(88 * m)), attended: Math.max(3, Math.round(73 * m)) },
+        { key: 'facebook', name: 'فيسبوك', connected: allOn, leads: allOn ? Math.max(4, Math.round(112 * m)) : 0, booked: allOn ? Math.max(2, Math.round(46 * m)) : 0, attended: allOn ? Math.max(2, Math.round(36 * m)) : 0 },
+        { key: 'instagram', name: 'إنستجرام', connected: allOn, leads: allOn ? Math.max(3, Math.round(68 * m)) : 0, booked: allOn ? Math.max(1, Math.round(28 * m)) : 0, attended: allOn ? Math.max(1, Math.round(22 * m)) : 0 },
+        { key: 'tiktok', name: 'تيك توك', connected: allOn, leads: allOn ? Math.max(2, Math.round(44 * m)) : 0, booked: allOn ? Math.max(1, Math.round(16 * m)) : 0, attended: allOn ? Math.max(1, Math.round(12 * m)) : 0 }
       ];
     }
 
     function setRole(r) { state.role = r; render(); }
     function setPlan(p) { state.plan = p; render(); }
     function setViewport(v) { state.viewport = v; state.alertsOpen = false; state.mobileSheet = null; render(); }
-    function setTheme(t) {
-      state.theme = t;
-      document.documentElement.setAttribute('data-theme', t);
-      render();
-    }
+    function setTheme(t) { state.theme = t; document.documentElement.setAttribute('data-theme', t); render(); }
     function setTab(t) { state.tab = t; state.alertsOpen = false; state.mobileSheet = null; render(); }
     function setPeriod(p) { state.period = p; render(); }
     function setBranch(b) { state.branch = b; render(); }
@@ -740,46 +814,20 @@
       state.selectedEmpId = tt === 'cc' ? CC_TEAM[0].id : REC_TEAM[0].id;
       render();
     }
-    function selectEmp(id, openSheet) {
-      state.selectedEmpId = id;
-      if (openSheet) state.mobileSheet = 'emp';
-      render();
-    }
-    function selectPat(id, openSheet) {
-      state.selectedPatId = id;
-      if (openSheet) state.mobileSheet = 'pat';
-      render();
-    }
+    function selectEmp(id, openSheet) { state.selectedEmpId = id; if (openSheet) state.mobileSheet = 'emp'; render(); }
+    function selectPat(id, openSheet) { state.selectedPatId = id; if (openSheet) state.mobileSheet = 'pat'; render(); }
     function toggleAlerts() {
-      if (state.viewport === 'mobile') {
-        state.mobileSheet = state.mobileSheet === 'alerts' ? null : 'alerts';
-      } else {
-        state.alertsOpen = !state.alertsOpen;
-      }
+      if (state.viewport === 'mobile') state.mobileSheet = state.mobileSheet === 'alerts' ? null : 'alerts';
+      else state.alertsOpen = !state.alertsOpen;
       render();
     }
-    function remindEmp(id, empName) {
-      state.remindedIds[id] = true;
-      toast(`تم إرسال تذكير فوري إلى ${empName}`);
-      render();
-    }
+    function remindEmp(id, empName) { state.remindedIds[id] = true; toast(`تم إرسال تذكير فوري إلى ${empName}`); render(); }
     function jumpToEmpFromAlert(type, empId) {
-      state.tab = 'team';
-      state.teamType = type;
-      state.selectedEmpId = empId;
-      state.alertsOpen = false;
-      state.mobileSheet = state.viewport === 'mobile' ? 'emp' : null;
-      render();
+      state.tab = 'team'; state.teamType = type; state.selectedEmpId = empId;
+      state.alertsOpen = false; state.mobileSheet = state.viewport === 'mobile' ? 'emp' : null; render();
     }
-    function exportExcel(scope) {
-      toast(`تم تجهيز وتصدير ملف Excel (${scope}) بنجاح`);
-    }
-    function activateAllPreview() {
-      state.plan = 'all';
-      state.mobileSheet = null;
-      toast('تم تفعيل معاينة باقة كل المنصات');
-      render();
-    }
+    function exportExcel(scope) { toast(`تم تصدير ملف Excel (${scope}) بنجاح`); }
+    function activateAllPreview() { state.plan = 'all'; state.mobileSheet = null; toast('تم تفعيل باقة كل المنصات في المعاينة'); render(); }
 
     function syncStudioBar() {
       document.getElementById('role-owner').classList.toggle('on', state.role === 'owner');
@@ -800,87 +848,98 @@
       const isOwner = state.role === 'owner';
 
       const kpiCards = [
-        { lbl: 'الاستفسارات', val: num(k.leads), sub: '+14% عن الفترة السابقة' },
-        { lbl: 'الحجوزات', val: num(k.booked), sub: `نسبة التحويل ${k.convPct}%` },
-        { lbl: 'الحضور الفعلي', val: `${k.attendPct}%`, sub: `${num(k.attended)} من ${num(k.booked)} حجز` },
-        { lbl: 'متوسط سرعة الرد', val: '6 د', sub: 'ضمن الهدف (أقل من 10 د)' },
-        ...(isOwner ? [{ lbl: 'الإيراد المسجّل', val: `${num(k.rev)} ج`, sub: 'كشوفات + خدمات إضافية' }] : [])
+        { lbl: 'الاستفسارات', val: num(k.leads), delta: '+14%', pts: [18,22,20,27,25,31,34], accent: false },
+        { lbl: 'الحجوزات', val: num(k.booked), delta: `تحويل ${k.convPct}%`, pts: [8,10,9,13,12,15,17], accent: false },
+        { lbl: 'الحضور الفعلي', val: `${k.attendPct}%`, delta: `${num(k.attended)} حضر`, pts: [72,75,74,78,80,79,81], accent: true },
+        { lbl: 'سرعة الرد', val: '6 د', delta: 'أسرع 22%', pts: [11,10,9,8,7,7,6], accent: false },
+        ...(isOwner ? [{ lbl: 'الإيراد المسجّل', val: `${num(k.rev)} ج`, delta: '+18%', pts: [30,36,34,42,46,51,58], accent: true }] : [])
       ];
 
       return `
-        <div class="space-y-5 max-w-[1360px]">
-          <!-- KPI Row -->
+        <div class="space-y-5 max-w-[1380px]">
+          <!-- 1. KPI Strip with Sparklines -->
           <div class="grid gap-3.5" style="grid-template-columns:repeat(${kpiCards.length}, minmax(0, 1fr));">
             ${kpiCards.map(c => `
-              <div class="s-card p-4">
-                <div class="text-xs s-faint font-medium">${c.lbl}</div>
-                <div class="text-2xl font-bold s-ink tabular-nums mt-1.5">${c.val}</div>
-                <div class="text-[11.5px] font-medium mt-1.5" style="color:var(--brand);">${c.sub}</div>
+              <div class="kpi-card ${c.accent ? 'accent' : ''}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium s-soft">${c.lbl}</span>
+                  <span class="pill olive">${c.delta}</span>
+                </div>
+                <div class="flex items-end justify-between gap-2">
+                  <div class="text-2xl font-bold s-ink tabular-nums leading-none">${c.val}</div>
+                  ${sparkSVG(c.pts)}
+                </div>
               </div>
             `).join('')}
           </div>
 
-          <!-- MEDVO AI Hero Impact Card (Distinct Olive, System Numbers First, Minimal Copy) -->
-          <div class="medvo-hero p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                ${IC.spark}
-                <h2 class="text-[15.5px] font-bold">إنجاز سيستم MEDVO</h2>
+          <!-- 2. Main Visual Row: Trend Chart (7 cols) + MEDVO AI Hero Card (5 cols) -->
+          <div class="grid grid-cols-12 gap-4">
+            <!-- Bookings vs Actual Attendance Trend Chart -->
+            <div class="col-span-7 s-card p-5 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-[15px] font-bold s-ink">الحجوزات مقابل الحضور الفعلي</h2>
+                  <div class="flex items-center gap-4 text-[11.5px] s-faint mt-1">
+                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand-line);"></i> الحجوزات</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--brand);"></i> الحضور الفعلي</span>
+                  </div>
+                </div>
+                <button onclick="setTab('reports')" class="btn-primary sm">التقارير الكاملة ${IC.arrowL}</button>
               </div>
-              <span class="text-xs px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,.12);color:#EDF5F1;">${PERIOD_NAMES[state.period]}</span>
+              ${trendChartSVG()}
             </div>
 
-            <div class="grid grid-cols-4 gap-3">
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums">${num(k.aiReplies)}</div>
-                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">رد فوري 24/7</div>
+            <!-- MEDVO System Impact Hero Card (Distinct Brand Olive, Numbers First) -->
+            <div class="col-span-5 medvo-hero p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  ${IC.spark}
+                  <h2 class="text-[15px] font-bold">إنجاز سيستم MEDVO</h2>
+                </div>
+                <span class="text-[11px] px-2.5 py-0.5 rounded-full" style="background:rgba(255,255,255,.15);">${PERIOD_NAMES[state.period]}</span>
               </div>
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums">${num(k.autoConf)}</div>
-                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">تأكيد تلقائي</div>
-              </div>
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums">${num(Math.max(3, Math.round(k.booked * 0.16)))}</div>
-                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">استرداد غياب تلقائي</div>
-              </div>
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums">${num(k.hoursSaved)} ساعة</div>
-                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">وقت متوفر للفريق</div>
-              </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:rgba(255,255,255,.12);">
-              <div class="flex flex-wrap items-center gap-2">
-                ${channels.map(ch => ch.connected ? `
-                  <span class="mh-chip">
-                    ${BRAND_SVG[ch.key]}
-                    <b>${ch.name}</b>
-                    <span class="tabular-nums" style="opacity:.85;">${num(ch.booked)} حجز</span>
-                  </span>
-                ` : `
-                  <button onclick="activateAllPreview()" class="mh-chip off">
-                    ${BRAND_SVG[ch.key]}
-                    <span>${ch.name}</span>
-                    <span style="opacity:.75;">· غير متصل</span>
-                  </button>
-                `).join('')}
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="mh-stat">
+                  <div class="text-2xl font-bold tabular-nums">${num(k.aiReplies)}</div>
+                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">رد فوري 24/7</div>
+                </div>
+                <div class="mh-stat">
+                  <div class="text-2xl font-bold tabular-nums">${num(k.autoConf)}</div>
+                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">تأكيد تلقائي</div>
+                </div>
+                <div class="mh-stat">
+                  <div class="text-2xl font-bold tabular-nums">${num(k.recoveredAuto)}</div>
+                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">استرداد غياب</div>
+                </div>
+                <div class="mh-stat">
+                  <div class="text-2xl font-bold tabular-nums">${num(k.hoursSaved)} س</div>
+                  <div class="text-xs mt-0.5" style="color:rgba(255,255,255,.82);">وقت متوفر</div>
+                </div>
               </div>
-              ${unconnected.length ? `<button onclick="activateAllPreview()" class="mh-chip" style="background:#FFFFFF;color:#113B27;font-weight:700;">ربط المنصات</button>` : ''}
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2.5 border-t" style="border-color:rgba(255,255,255,.14);">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${channels.map(ch => ch.connected ? `
+                    <span class="mh-chip">${BRAND_SVG[ch.key]} <b>${ch.name}</b></span>
+                  ` : `
+                    <button onclick="activateAllPreview()" class="mh-chip off">${BRAND_SVG[ch.key]} ${ch.name}</button>
+                  `).join('')}
+                </div>
+                ${unconnected.length ? `<button onclick="activateAllPreview()" class="mh-cta">ربط المنصات</button>` : ''}
+              </div>
             </div>
           </div>
 
-          <!-- Bottom 2-Column Executive Row -->
+          <!-- 3. Bottom Row: Patient Funnel (6 cols) + Top Attendance Sources (6 cols) -->
           <div class="grid grid-cols-12 gap-4">
-            <!-- Mini Patient Funnel -->
             <div class="col-span-6 s-card p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-[14.5px] font-bold s-ink">مسار المريض (القمع التشغيلي)</h3>
-                  <p class="text-xs s-faint">من أول رسالة حتى الحضور والخدمة الإضافية</p>
-                </div>
-                <button onclick="setTab('reports')" class="btn-soft sm neutral">التفاصيل ${IC.arrowL}</button>
+                <h3 class="text-[14.5px] font-bold s-ink">مسار المريض (القمع التشغيلي)</h3>
+                <span class="pill olive">تحويل نهائي ${Math.round((k.attended / k.leads) * 100)}%</span>
               </div>
-              <div class="space-y-3.5">
+              <div class="space-y-3">
                 ${[
                   { lbl: '1. استفسار جديد', val: k.leads, pct: 100 },
                   { lbl: '2. حجز ميعاد', val: k.booked, pct: k.convPct },
@@ -889,23 +948,19 @@
                 ].map(st => `
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between text-xs">
-                      <span class="font-medium s-ink">${st.lbl}</span>
-                      <span class="tabular-nums s-soft"><b class="s-ink">${num(st.val)}</b> (${st.pct}%)</span>
+                      <span class="font-bold s-ink">${st.lbl}</span>
+                      <span class="tabular-nums s-soft"><b class="s-ink">${num(st.val)}</b> · ${st.pct}%</span>
                     </div>
-                    <div class="pbar"><i style="width:${Math.max(6, st.pct)}%;"></i></div>
+                    <div class="pbar"><i style="width:${Math.max(8, st.pct)}%;"></i></div>
                   </div>
                 `).join('')}
               </div>
             </div>
 
-            <!-- Top Sources by Real Attendance -->
-            <div class="col-span-6 s-card p-5 space-y-4">
+            <div class="col-span-6 s-card p-5 space-y-3.5">
               <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-[14.5px] font-bold s-ink">أفضل مصادر الحضور الفعلي</h3>
-                  <p class="text-xs s-faint">مرتّبة بعدد المرضى اللي حضروا فعلاً مش مجرد رسايل</p>
-                </div>
-                <button onclick="exportExcel('ملخص لوحة التحكم')" class="btn-soft sm neutral">${IC.download} Excel</button>
+                <h3 class="text-[14.5px] font-bold s-ink">أفضل مصادر الحضور الفعلي</h3>
+                <button onclick="exportExcel('لوحة التحكم')" class="btn-soft sm">${IC.download} Excel</button>
               </div>
               <div class="divide-y s-border">
                 ${channels.map(ch => `
@@ -920,11 +975,11 @@
                     ${ch.connected ? `
                       <div class="flex items-center gap-4 text-xs tabular-nums">
                         <div class="text-center"><div class="font-bold s-ink">${num(ch.booked)}</div><div class="text-[10.5px] s-faint">حجز</div></div>
-                        <div class="text-center"><div class="font-bold" style="color:var(--brand);">${num(ch.attended)}</div><div class="text-[10.5px] s-faint">حضر فعلياً</div></div>
-                        <span class="pill olive">${Math.round((ch.attended / Math.max(1, ch.booked)) * 100)}% حضور</span>
+                        <div class="text-center"><div class="font-bold" style="color:var(--brand);">${num(ch.attended)}</div><div class="text-[10.5px] s-faint">حضر</div></div>
+                        <span class="pill solid">${Math.round((ch.attended / Math.max(1, ch.booked)) * 100)}%</span>
                       </div>
                     ` : `
-                      <button onclick="activateAllPreview()" class="btn-soft sm">تفعيل</button>
+                      <button onclick="activateAllPreview()" class="btn-primary sm">ربط</button>
                     `}
                   </div>
                 `).join('')}
@@ -942,12 +997,12 @@
 
       return `
         <div class="split-list">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
             <div class="seg-bar">
               <button onclick="setTeamType('cc')" class="seg-btn ${isCC ? 'on' : ''}">الكول سنتر (${CC_TEAM.length})</button>
               <button onclick="setTeamType('rec')" class="seg-btn ${!isCC ? 'on' : ''}">الاستقبال (${REC_TEAM.length})</button>
             </div>
-            <div class="text-xs s-faint">اضغط على أي موظف لعرض حالاته وإرسال تذكير فوري بدون بوب آب</div>
+            <button onclick="exportExcel('أداء الفريق')" class="btn-primary sm">${IC.download} تصدير أداء الفريق</button>
           </div>
 
           ${list.map(emp => {
@@ -955,48 +1010,49 @@
             const alertCnt = isCC ? emp.overdue : emp.pending;
             return `
               <button onclick="selectEmp('${emp.id}', false)" class="qrow ${on ? 'on' : ''}">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-[14.5px] font-bold s-ink">${emp.name}</span>
-                    <span class="pill gray">${emp.branch}</span>
-                    ${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}
-                  </div>
-                  <div class="text-xs s-faint mt-1.5 flex items-center gap-4 tabular-nums">
-                    ${isCC ? `
-                      <span>معيّن: <b class="s-ink">${emp.assigned}</b></span>
-                      <span>محجوز: <b class="s-ink">${emp.booked}</b></span>
-                      <span>سرعة الرد: <b class="s-ink">${emp.avgResp}</b></span>
-                      <span>استرداد غياب: <b class="s-ink">${emp.recovered}</b></span>
-                    ` : `
-                      <span>حضور مسجّل: <b class="s-ink">${emp.attended}</b></span>
-                      <span>حجز مباشر: <b class="s-ink">${emp.walkin}</b></span>
-                      <span>خدمات إضافية: <b class="s-ink">${emp.upsell}</b></span>
-                    `}
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="av ${on ? '' : 'soft'}">${emp.init}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[14.5px] font-bold s-ink">${emp.name}</span>
+                      <span class="pill gray">${emp.branch}</span>
+                      ${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}
+                    </div>
+                    <div class="text-xs s-soft mt-1 flex items-center gap-4 tabular-nums">
+                      ${isCC ? `
+                        <span>معيّن: <b class="s-ink">${emp.assigned}</b></span>
+                        <span>محجوز: <b class="s-ink">${emp.booked}</b></span>
+                        <span>الرد: <b class="s-ink">${emp.avgResp}</b></span>
+                        <span>استرداد: <b class="s-ink">${emp.recovered}</b></span>
+                      ` : `
+                        <span>حضور: <b class="s-ink">${emp.attended}</b></span>
+                        <span>مباشر: <b class="s-ink">${emp.walkin}</b></span>
+                        <span>خدمات: <b class="s-ink">${emp.upsell}</b></span>
+                      `}
+                    </div>
                   </div>
                 </div>
-                <div class="flex flex-col items-end gap-1 shrink-0">
-                  ${isCC ? `
-                    <span class="pill olive">تحويل ${emp.conv}%</span>
-                    <span class="text-[11px] s-faint">${alertCnt > 0 ? `${alertCnt} متأخر عن SLA` : 'ملتزم بالـ SLA'}</span>
-                  ` : `
-                    <span class="pill olive">${emp.upsell} خدمة إضافية</span>
-                    <span class="text-[11px] s-faint">${alertCnt > 0 ? `${alertCnt} حجز معلق` : 'لا يوجد معلق'}</span>
-                  `}
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <span class="pill ${on ? 'solid' : 'olive'}">${isCC ? `تحويل ${emp.conv}%` : `${emp.upsell} خدمة`}</span>
+                  <span class="text-[11px] s-faint">${alertCnt > 0 ? `${alertCnt} يحتاج متابعة` : 'منتظم'}</span>
                 </div>
               </button>
             `;
           }).join('')}
         </div>
 
-        <!-- Fixed Left Live Detail Pane (Zero Popups) -->
+        <!-- Fixed Left Live Detail Pane -->
         <aside class="split-detail">
           <div class="sd-head">
             <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
-                <div class="text-xs s-faint mt-0.5">${isCC ? 'موظف كول سنتر' : 'موظف استقبال'} · ${sel.branch}</div>
+              <div class="flex items-center gap-2.5">
+                <span class="av">${sel.init}</span>
+                <div>
+                  <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
+                  <div class="text-xs s-faint">${isCC ? 'كول سنتر' : 'استقبال'} · ${sel.branch}</div>
+                </div>
               </div>
-              <button onclick="remindEmp('${sel.id}','${sel.name}')" class="btn-soft sm">${IC.send} تذكير الموظف</button>
+              <button onclick="remindEmp('${sel.id}','${sel.name}')" class="btn-primary sm">${IC.send} تذكير الموظف</button>
             </div>
             <div class="grid grid-cols-3 gap-2 mt-3.5">
               ${(isCC ? [
@@ -1017,7 +1073,7 @@
           </div>
 
           <div class="sd-body">
-            <div class="text-xs font-bold s-soft">الحالات النشطة والمتأخرة (${sel.cases.length})</div>
+            <div class="text-xs font-bold s-ink">الحالات النشطة والمتأخرة (${sel.cases.length})</div>
             ${sel.cases.map(cs => `
               <div class="rounded-2xl p-3 border s-border flex items-center justify-between gap-2" style="background:var(--bg-hover);">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1054,27 +1110,21 @@
 
       return `
         <div class="split-list">
-          <div class="flex flex-wrap items-center justify-between gap-2.5 mb-1">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="relative flex-1 min-w-[220px]">
               <span class="absolute right-3 top-1/2 -translate-y-1/2 s-faint">${IC.search}</span>
               <input value="${state.patQuery}" oninput="state.patQuery=this.value;render();" placeholder="ابحث بالاسم أو رقم الموبايل أو الدكتور..." class="inp-sm" />
             </div>
-            <button onclick="exportExcel('دليل المرضى')" class="btn-soft neutral">${IC.download} تصدير Excel</button>
+            <button onclick="exportExcel('دليل المرضى')" class="btn-primary">${IC.download} تصدير Excel</button>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              ${[
-                ['all', 'الكل'],
-                ['attended', 'حضروا'],
-                ['noshow', 'عدم حضور'],
-                ['followup', 'متابعة'],
-                ['closed', 'مقفولين']
-              ].map(([k, l]) => `
-                <button onclick="state.patFilter='${k}';render();" class="btn-soft sm ${state.patFilter === k ? '' : 'neutral'}">${l}</button>
+              ${[['all','الكل'],['attended','حضروا'],['noshow','عدم حضور'],['followup','متابعة'],['closed','مقفولين']].map(([k,l]) => `
+                <button onclick="state.patFilter='${k}';render();" class="${state.patFilter === k ? 'btn-primary sm' : 'btn-soft sm neutral'}">${l}</button>
               `).join('')}
             </div>
-            <span class="text-[11px] s-faint">التوحيد التلقائي للأرقام مفعّل في الخلفية</span>
+            <span class="text-[11px] font-medium" style="color:var(--brand);">الدمج التلقائي للأرقام مفعّل</span>
           </div>
 
           ${list.length ? list.map(p => `
@@ -1086,7 +1136,7 @@
                     <span class="text-[14px] font-bold s-ink truncate">${p.name}</span>
                     <span class="text-xs s-faint ltr">${p.phone}</span>
                   </div>
-                  <div class="text-xs s-faint mt-0.5 truncate">${p.doctor} · ${p.branch}</div>
+                  <div class="text-xs s-soft mt-0.5 truncate">${p.doctor} · ${p.branch}</div>
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
@@ -1097,7 +1147,7 @@
           `).join('') : `<div class="s-card p-8 text-center text-xs s-faint">لا يوجد مريض مطابق للبحث الحالي</div>`}
         </div>
 
-        <!-- Fixed Left Patient Profile & Timeline (Zero Popups) -->
+        <!-- Fixed Left Patient Profile -->
         <aside class="split-detail">
           <div class="sd-head">
             <div class="flex items-start justify-between gap-2">
@@ -1105,16 +1155,21 @@
                 <span class="plat-ic">${BRAND_SVG[sel.platform] || BRAND_SVG.phone}</span>
                 <div>
                   <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
-                  <div class="text-xs s-faint mt-0.5"><span class="ltr">${sel.phone}</span> · ${sel.branch}</div>
+                  <div class="text-xs s-faint"><span class="ltr">${sel.phone}</span> · ${sel.branch}</div>
                 </div>
               </div>
-              <span class="pill ${sel.status === 'noshow' ? 'red' : sel.status === 'attended' ? 'olive' : 'gray'}">${sel.statusLbl}</span>
+              <span class="pill ${sel.status === 'noshow' ? 'red' : sel.status === 'attended' ? 'solid' : 'gray'}">${sel.statusLbl}</span>
             </div>
 
-            <div class="grid ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-3.5">
+            <div class="flex items-center gap-2 mt-3">
+              <button onclick="toast('تم إرسال طلب الاتصال لهاتفك (${sel.phone})')" class="btn-primary sm flex-1">${IC.phone} اتصال</button>
+              <button onclick="toast('تم فتح محادثة واتساب مع ${sel.name}')" class="btn-soft sm flex-1">${BRAND_SVG.whatsapp} واتساب</button>
+            </div>
+
+            <div class="grid ${isOwner ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-3">
               <div class="rounded-xl p-2.5 text-center border s-border" style="background:var(--bg-hover);">
                 <div class="text-sm font-bold s-ink tabular-nums">${sel.visits}</div>
-                <div class="text-[11px] s-faint">عدد الزيارات</div>
+                <div class="text-[11px] s-faint">الزيارات</div>
               </div>
               <div class="rounded-xl p-2.5 text-center border s-border" style="background:var(--bg-hover);">
                 <div class="text-sm font-bold s-ink">${sel.doctor.replace('د. ', '')}</div>
@@ -1129,14 +1184,14 @@
             </div>
 
             ${sel.mergedNote ? `
-              <div class="mt-3 rounded-xl px-3 py-2 text-[11.5px] flex items-center gap-2" style="background:var(--brand-soft);color:var(--brand);">
+              <div class="mt-2.5 rounded-xl px-3 py-1.5 text-[11.5px] font-medium flex items-center gap-2" style="background:var(--brand-soft);color:var(--brand);">
                 ${IC.check} <span>${sel.mergedNote}</span>
               </div>
             ` : ''}
           </div>
 
           <div class="sd-body">
-            <div class="text-xs font-bold s-soft">الخط الزمني الكامل للمريض</div>
+            <div class="text-xs font-bold s-ink">الخط الزمني الكامل للمريض</div>
             <div>
               ${sel.timeline.map(t => `
                 <div class="tl-item">
@@ -1157,19 +1212,14 @@
       const isOwner = state.role === 'owner';
 
       return `
-        <div class="space-y-5 max-w-[1360px]">
+        <div class="space-y-5 max-w-[1380px]">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="seg-bar">
-              ${[
-                ['funnel', 'قمع التحويل'],
-                ['ai', 'تأثير MEDVO والمنصات'],
-                ['loss', 'أسباب الإقفال'],
-                ['branches', 'الفروع والدكاترة']
-              ].map(([id, lbl]) => `
+              ${[['funnel','قمع التحويل'],['ai','تأثير MEDVO والمنصات'],['loss','أسباب الإقفال'],['branches','الفروع والدكاترة']].map(([id,lbl]) => `
                 <button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${lbl}</button>
               `).join('')}
             </div>
-            <button onclick="exportExcel('التقارير التفصيلية')" class="btn-soft">${IC.download} تصدير التقرير Excel</button>
+            <button onclick="exportExcel('التقارير التفصيلية')" class="btn-primary">${IC.download} تصدير التقرير Excel</button>
           </div>
 
           ${state.reportSub === 'funnel' ? `
@@ -1178,15 +1228,17 @@
               <div class="grid grid-cols-4 gap-3.5">
                 ${[
                   { step: '1. الاستفسارات', val: k.leads, pct: '100%', note: 'كل المصادر المتصلة' },
-                  { step: '2. الحجوزات', val: k.booked, pct: `${k.convPct}%`, note: 'نسبة التحويل من الاستفسار' },
+                  { step: '2. الحجوزات', val: k.booked, pct: `${k.convPct}%`, note: 'نسبة التحويل' },
                   { step: '3. الحضور الفعلي', val: k.attended, pct: `${k.attendPct}%`, note: 'من إجمالي الحجوزات' },
-                  { step: '4. خدمات إضافية', val: k.upsell, pct: `${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}%`, note: 'من المرضى الحاضرين' }
-                ].map(x => `
-                  <div class="rounded-2xl p-4 border s-border" style="background:var(--bg-hover);">
-                    <div class="text-xs s-faint">${x.step}</div>
-                    <div class="text-2xl font-bold s-ink tabular-nums mt-1.5">${num(x.val)}</div>
-                    <div class="text-xs font-bold mt-1" style="color:var(--brand);">${x.pct}</div>
-                    <div class="text-[11px] s-faint mt-1">${x.note}</div>
+                  { step: '4. خدمات إضافية', val: k.upsell, pct: `${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}%`, note: 'من الحاضرين' }
+                ].map((x, idx) => `
+                  <div class="kpi-card ${idx >= 2 ? 'accent' : ''}">
+                    <div class="text-xs font-medium s-soft">${x.step}</div>
+                    <div class="text-2xl font-bold s-ink tabular-nums">${num(x.val)}</div>
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="pill solid">${x.pct}</span>
+                      <span class="s-faint text-[11px]">${x.note}</span>
+                    </div>
                   </div>
                 `).join('')}
               </div>
@@ -1196,26 +1248,23 @@
           ${state.reportSub === 'ai' ? `
             <div class="s-card p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-[15px] font-bold s-ink">أداء السيستم التلقائي والمنصات (${state.plan === 'all' ? 'كل المنصات' : 'واتساب فقط'})</h3>
-                ${state.plan === 'wa' ? `<button onclick="activateAllPreview()" class="btn-soft sm">تفعيل باقي المنصات</button>` : ''}
+                <h3 class="text-[15px] font-bold s-ink">أداء السيستم والمنصات (${state.plan === 'all' ? 'كل المنصات' : 'واتساب فقط'})</h3>
+                ${state.plan === 'wa' ? `<button onclick="activateAllPreview()" class="btn-primary sm">ربط باقي المنصات</button>` : ''}
               </div>
               <div class="divide-y s-border">
                 ${channels.map(ch => `
                   <div class="py-3 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
                       <span class="plat-ic ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span>
-                      <div>
-                        <div class="text-[13.5px] font-bold s-ink">${ch.name}</div>
-                        <div class="text-xs s-faint">${ch.note}</div>
-                      </div>
+                      <div class="text-[14px] font-bold s-ink">${ch.name}</div>
                     </div>
                     ${ch.connected ? `
                       <div class="flex items-center gap-6 text-xs tabular-nums">
                         <div><span class="s-faint">استفسارات:</span> <b class="s-ink">${num(ch.leads)}</b></div>
                         <div><span class="s-faint">حجوزات:</span> <b class="s-ink">${num(ch.booked)}</b></div>
-                        <div><span class="s-faint">حضور فعلي:</span> <b style="color:var(--brand);">${num(ch.attended)}</b></div>
+                        <div><span class="s-faint">حضور فعلي:</span> <span class="pill solid">${num(ch.attended)}</span></div>
                       </div>
-                    ` : `<span class="pill gray">غير متصل</span>`}
+                    ` : `<button onclick="activateAllPreview()" class="btn-primary sm">ربط المنصة</button>`}
                   </div>
                 `).join('')}
               </div>
@@ -1224,10 +1273,7 @@
 
           ${state.reportSub === 'loss' ? `
             <div class="s-card p-5 space-y-4">
-              <div>
-                <h3 class="text-[15px] font-bold s-ink">توزيع أسباب الإقفال وعدم التحويل</h3>
-                <p class="text-xs s-faint">الأسباب الموحدة المسجّلة من فريق الكول سنتر</p>
-              </div>
+              <h3 class="text-[15px] font-bold s-ink">توزيع أسباب الإقفال وعدم التحويل</h3>
               <div class="space-y-3.5 max-w-2xl">
                 ${LOSS_REASONS.map(r => `
                   <div class="space-y-1.5">
@@ -1262,7 +1308,7 @@
                       <tr>
                         <td class="py-3 font-bold s-ink">${b.name} <span class="pill gray mr-1">${b.spec}</span></td>
                         <td class="py-3 tabular-nums font-bold">${b.bookings}</td>
-                        <td class="py-3 tabular-nums"><span class="pill olive">${b.attendPct}%</span></td>
+                        <td class="py-3 tabular-nums"><span class="pill solid">${b.attendPct}%</span></td>
                         <td class="py-3 tabular-nums"><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td>
                         <td class="py-3 tabular-nums font-bold">${b.upsell}</td>
                         ${isOwner ? `<td class="py-3 tabular-nums font-bold" style="color:var(--brand);">${num(b.rev)} ج</td>` : ''}
@@ -1280,10 +1326,10 @@
     function renderDesktop() {
       const isOwner = state.role === 'owner';
       const titles = {
-        dashboard: ['لوحة التحكم', 'نظرة تنفيذية سريعة على أداء المركز والسيستم'],
-        team: ['أداء الفريق', 'متابعة الكول سنتر والاستقبال وحالاتهم'],
-        patients: ['المرضى', 'الدليل الموحد والخط الزمني لكل مريض'],
-        reports: ['التقارير', 'تحليل القمع، المنصات، أسباب الإقفال، والفروع']
+        dashboard: ['لوحة التحكم', 'الأداء اليومي وإنجاز السيستم'],
+        team: ['أداء الفريق', 'الكول سنتر والاستقبال'],
+        patients: ['المرضى', 'الدليل الموحد والخط الزمني'],
+        reports: ['التقارير', 'التحليلات والمقارنات']
       };
       const [hTitle, hSub] = titles[state.tab];
       const isSplit = state.tab === 'team' || state.tab === 'patients';
@@ -1296,7 +1342,7 @@
               <div class="flex items-center gap-2.5">
                 <span class="sb-logo">M</span>
                 <div>
-                  <div class="text-[14px] font-bold s-ink leading-tight">عيادات النور</div>
+                  <div class="text-[14.5px] font-bold s-ink leading-tight">عيادات النور</div>
                   <div class="text-[11px] s-faint">${isOwner ? 'صاحب المركز' : 'مدير المركز'}</div>
                 </div>
               </div>
@@ -1331,11 +1377,10 @@
               ` : ''}
             </nav>
 
-            <div class="mt-auto pt-3 border-t s-border space-y-2">
-              <div class="rounded-xl p-3 border s-border" style="background:var(--bg-hover);">
-                <div class="text-[11px] font-bold s-ink">باقة الاشتراك الحالية</div>
-                <div class="text-[11.5px] s-faint mt-0.5">${state.plan === 'all' ? 'كل المنصات (واتساب + سوشيال)' : 'واتساب فقط (AI + تأكيد)'}</div>
-                ${state.plan === 'wa' ? `<button onclick="activateAllPreview()" class="btn-soft sm full mt-2">ربط باقي المنصات</button>` : ''}
+            <div class="mt-auto pt-3 border-t s-border">
+              <div class="rounded-2xl p-3 border s-border" style="background:var(--bg-hover);">
+                <div class="text-[11.5px] font-bold s-ink">${state.plan === 'all' ? 'باقة كل المنصات' : 'باقة واتساب فقط'}</div>
+                ${state.plan === 'wa' ? `<button onclick="activateAllPreview()" class="btn-primary sm full mt-2">ربط باقي المنصات</button>` : `<div class="text-[11px] s-faint mt-0.5">جميع القنوات مفعّلة</div>`}
               </div>
             </div>
           </aside>
@@ -1344,11 +1389,11 @@
           <section class="desk-main">
             <div class="desk-top">
               <div class="flex items-baseline gap-2.5 min-w-0">
-                <h1 class="text-[17px] font-bold s-ink whitespace-nowrap">${hTitle}</h1>
+                <h1 class="text-[18px] font-bold s-ink whitespace-nowrap">${hTitle}</h1>
                 <span class="text-xs s-faint truncate">${hSub}</span>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-2.5 shrink-0">
                 <div class="seg-bar">
                   <button onclick="setPeriod('today')" class="seg-btn ${state.period === 'today' ? 'on' : ''}">اليوم</button>
                   <button onclick="setPeriod('7d')" class="seg-btn ${state.period === '7d' ? 'on' : ''}">7 أيام</button>
@@ -1362,8 +1407,8 @@
                   <option value="nasr" ${state.branch === 'nasr' ? 'selected' : ''}>فرع مدينة نصر</option>
                 </select>
 
-                <!-- Quiet Supervision Alerts Trigger -->
-                <button onclick="toggleAlerts()" class="btn-soft neutral relative" title="تنبيهات الإشراف">
+                <!-- Primary Supervision Trigger -->
+                <button onclick="toggleAlerts()" class="${state.alertsOpen ? 'btn-primary' : 'btn-soft'}">
                   ${IC.bell}
                   <span>إشراف</span>
                   <span class="bd-red">${SUPERVISION_ALERTS.length}</span>
@@ -1378,13 +1423,12 @@
               ${state.tab === 'reports' ? renderDesktopReports() : ''}
             </div>
 
-            <!-- Quiet Supervision Side Drawer (Opens only on click) -->
             ${state.alertsOpen ? `
               <div class="sup-drawer">
                 <div class="p-4 border-b s-border flex items-center justify-between">
                   <div>
-                    <div class="text-[14.5px] font-bold s-ink">تنبيهات الإشراف (${SUPERVISION_ALERTS.length})</div>
-                    <div class="text-[11.5px] s-faint">الشغل المتأخر أو المعلق عند الفريق فقط</div>
+                    <div class="text-[15px] font-bold s-ink">تنبيهات الإشراف (${SUPERVISION_ALERTS.length})</div>
+                    <div class="text-[11.5px] s-faint">الشغل المتأخر والمعلق عند الفريق</div>
                   </div>
                   <button onclick="toggleAlerts()" class="btn-soft sm neutral">${IC.close}</button>
                 </div>
@@ -1392,13 +1436,13 @@
                   ${SUPERVISION_ALERTS.map(a => `
                     <div class="rounded-2xl p-3.5 border s-border space-y-2" style="background:var(--bg-hover);">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="pill ${a.type === 'cc' ? 'olive' : 'gray'}">${a.type === 'cc' ? 'كول سنتر' : 'استقبال'} · ${a.empName}</span>
+                        <span class="pill olive">${a.type === 'cc' ? 'كول سنتر' : 'استقبال'} · ${a.empName}</span>
                         <span class="text-[11px] s-faint">${a.branch}</span>
                       </div>
                       <div class="text-[13px] font-bold s-ink">${a.title}</div>
                       <div class="text-[11.5px] s-faint">${a.sub}</div>
                       <div class="flex items-center gap-2 pt-1">
-                        <button onclick="remindEmp('${a.id}','${a.empName}')" class="btn-soft sm flex-1">${state.remindedIds[a.id] ? 'تم التذكير ✓' : 'تذكير الموظف'}</button>
+                        <button onclick="remindEmp('${a.id}','${a.empName}')" class="btn-primary sm flex-1">${state.remindedIds[a.id] ? 'تم التذكير ✓' : 'تذكير الموظف'}</button>
                         <button onclick="jumpToEmpFromAlert('${a.type}','${a.empId}')" class="btn-soft sm neutral">عرض الموظف</button>
                       </div>
                     </div>
@@ -1411,7 +1455,7 @@
       `;
     }
 
-    // ===== MOBILE RENDERERS (390px NATIVE EXPERIENCE) =====
+    // ===== MOBILE RENDERERS =====
     function renderMobileBody() {
       const k = getMetrics();
       const channels = getChannels();
@@ -1419,14 +1463,13 @@
 
       if (state.tab === 'dashboard') {
         return `
-          <!-- Period & Branch Compact Row -->
           <div class="flex items-center justify-between gap-2">
             <div class="seg-bar">
               <button onclick="setPeriod('today')" class="seg-btn ${state.period === 'today' ? 'on' : ''}">اليوم</button>
               <button onclick="setPeriod('7d')" class="seg-btn ${state.period === '7d' ? 'on' : ''}">7 أيام</button>
               <button onclick="setPeriod('month')" class="seg-btn ${state.period === 'month' ? 'on' : ''}">الشهر</button>
             </div>
-            <select onchange="setBranch(this.value)" class="sel-sm" style="height:32px;font-size:11.5px;">
+            <select onchange="setBranch(this.value)" class="sel-sm" style="height:34px;font-size:11.5px;">
               <option value="all" ${state.branch === 'all' ? 'selected' : ''}>كل الفروع</option>
               <option value="maadi" ${state.branch === 'maadi' ? 'selected' : ''}>المعادي</option>
               <option value="manial" ${state.branch === 'manial' ? 'selected' : ''}>المنيل</option>
@@ -1434,53 +1477,45 @@
             </select>
           </div>
 
-          <!-- 2x2 KPIs -->
           <div class="grid grid-cols-2 gap-2.5">
-            <div class="s-card p-3.5">
-              <div class="text-[11.5px] s-faint">الاستفسارات</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">${num(k.leads)}</div>
-              <div class="text-[11px] mt-1" style="color:var(--brand);">+14% عن السابق</div>
+            <div class="kpi-card">
+              <div class="flex justify-between items-center"><span class="text-[11.5px] s-soft">الاستفسارات</span><span class="pill olive">+14%</span></div>
+              <div class="text-xl font-bold s-ink tabular-nums">${num(k.leads)}</div>
             </div>
-            <div class="s-card p-3.5">
-              <div class="text-[11.5px] s-faint">الحجوزات</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">${num(k.booked)}</div>
-              <div class="text-[11px] mt-1" style="color:var(--brand);">تحويل ${k.convPct}%</div>
+            <div class="kpi-card">
+              <div class="flex justify-between items-center"><span class="text-[11.5px] s-soft">الحجوزات</span><span class="pill olive">${k.convPct}%</span></div>
+              <div class="text-xl font-bold s-ink tabular-nums">${num(k.booked)}</div>
             </div>
-            <div class="s-card p-3.5">
-              <div class="text-[11.5px] s-faint">الحضور الفعلي</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">${k.attendPct}%</div>
-              <div class="text-[11px] s-faint mt-1">${num(k.attended)} مريض حضر</div>
+            <div class="kpi-card accent">
+              <div class="text-[11.5px] s-soft">الحضور الفعلي</div>
+              <div class="text-xl font-bold s-ink tabular-nums">${k.attendPct}%</div>
             </div>
-            <div class="s-card p-3.5">
-              <div class="text-[11.5px] s-faint">${isOwner ? 'الإيراد المسجّل' : 'سرعة الرد'}</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">${isOwner ? `${num(k.rev)} ج` : '6 د'}</div>
-              <div class="text-[11px] mt-1" style="color:var(--brand);">${isOwner ? 'كشوفات وخدمات' : 'ضمن الهدف'}</div>
+            <div class="kpi-card accent">
+              <div class="text-[11.5px] s-soft">${isOwner ? 'الإيراد المسجّل' : 'سرعة الرد'}</div>
+              <div class="text-xl font-bold s-ink tabular-nums">${isOwner ? `${num(k.rev)} ج` : '6 د'}</div>
             </div>
           </div>
 
-          <!-- MEDVO AI Hero Impact Card (Mobile) -->
           <div class="medvo-hero p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-[14px] font-bold">
-                ${IC.spark} إنجاز سيستم MEDVO
-              </div>
-              <span class="text-[11px] px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.14);">${num(k.hoursSaved)} س متوفرة</span>
+              <div class="flex items-center gap-1.5 text-[14px] font-bold">${IC.spark} إنجاز سيستم MEDVO</div>
+              <span class="text-[11px] px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.16);">${num(k.hoursSaved)} س متوفرة</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="mh-stat" style="padding:9px 6px;">
                 <div class="text-lg font-bold tabular-nums">${num(k.aiReplies)}</div>
-                <div class="text-[10.5px]" style="color:rgba(255,255,255,.78);">رد فوري</div>
+                <div class="text-[10.5px]" style="color:rgba(255,255,255,.82);">رد فوري</div>
               </div>
               <div class="mh-stat" style="padding:9px 6px;">
                 <div class="text-lg font-bold tabular-nums">${num(k.autoConf)}</div>
-                <div class="text-[10.5px]" style="color:rgba(255,255,255,.78);">تأكيد تلقائي</div>
+                <div class="text-[10.5px]" style="color:rgba(255,255,255,.82);">تأكيد تلقائي</div>
               </div>
               <div class="mh-stat" style="padding:9px 6px;">
-                <div class="text-lg font-bold tabular-nums">${num(Math.max(3, Math.round(k.booked * 0.16)))}</div>
-                <div class="text-[10.5px]" style="color:rgba(255,255,255,.78);">استرداد غياب</div>
+                <div class="text-lg font-bold tabular-nums">${num(k.recoveredAuto)}</div>
+                <div class="text-[10.5px]" style="color:rgba(255,255,255,.82);">استرداد غياب</div>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t" style="border-color:rgba(255,255,255,.12);">
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t" style="border-color:rgba(255,255,255,.14);">
               ${channels.map(ch => ch.connected ? `
                 <span class="mh-chip" style="height:28px;font-size:11px;padding:0 9px;">${BRAND_SVG[ch.key]} ${ch.name}</span>
               ` : `
@@ -1489,11 +1524,10 @@
             </div>
           </div>
 
-          <!-- Mini Funnel -->
           <div class="s-card p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-[13.5px] font-bold s-ink">مسار المريض</span>
-              <button onclick="setTab('reports')" class="text-xs font-bold" style="color:var(--brand);">التقارير ←</button>
+              <button onclick="setTab('reports')" class="btn-primary sm">التقارير</button>
             </div>
             ${[
               ['استفسار', k.leads, 100],
@@ -1502,8 +1536,8 @@
               ['خدمة إضافية', k.upsell, Math.round((k.upsell / k.leads) * 100)]
             ].map(([l, v, p]) => `
               <div class="space-y-1">
-                <div class="flex justify-between text-xs"><span class="s-ink">${l}</span><span class="s-faint tabular-nums"><b class="s-ink">${num(v)}</b> (${p}%)</span></div>
-                <div class="pbar"><i style="width:${Math.max(6, p)}%;"></i></div>
+                <div class="flex justify-between text-xs"><span class="s-ink font-medium">${l}</span><span class="s-faint tabular-nums"><b class="s-ink">${num(v)}</b> (${p}%)</span></div>
+                <div class="pbar thin"><i style="width:${Math.max(8, p)}%;"></i></div>
               </div>
             `).join('')}
           </div>
@@ -1522,16 +1556,19 @@
             const alertCnt = isCC ? emp.overdue : emp.pending;
             return `
               <button onclick="selectEmp('${emp.id}', true)" class="s-card p-3.5 text-right w-full flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-[13.5px] font-bold s-ink">${emp.name}</span>
-                    ${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}
-                  </div>
-                  <div class="text-[11.5px] s-faint mt-1">
-                    ${isCC ? `${emp.branch} · تحويل ${emp.conv}% · رد ${emp.avgResp}` : `${emp.branch} · حضور ${emp.attended} · خدمات ${emp.upsell}`}
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="av soft">${emp.init}</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[13.5px] font-bold s-ink">${emp.name}</span>
+                      ${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}
+                    </div>
+                    <div class="text-[11.5px] s-faint mt-0.5">
+                      ${isCC ? `${emp.branch} · تحويل ${emp.conv}% · رد ${emp.avgResp}` : `${emp.branch} · حضور ${emp.attended} · خدمات ${emp.upsell}`}
+                    </div>
                   </div>
                 </div>
-                <span class="btn-soft sm neutral">تفاصيل</span>
+                <span class="btn-primary sm">فتح</span>
               </button>
             `;
           }).join('')}
@@ -1547,7 +1584,7 @@
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             ${[['all','الكل'],['attended','حضروا'],['noshow','عدم حضور'],['followup','متابعة'],['closed','مقفولين']].map(([k,l]) => `
-              <button onclick="state.patFilter='${k}';render();" class="btn-soft sm ${state.patFilter === k ? '' : 'neutral'}">${l}</button>
+              <button onclick="state.patFilter='${k}';render();" class="${state.patFilter === k ? 'btn-primary sm' : 'btn-soft sm neutral'}">${l}</button>
             `).join('')}
           </div>
           ${list.map(p => `
@@ -1565,22 +1602,21 @@
         `;
       }
 
-      // Reports mobile
       return `
         <div class="flex items-center justify-between gap-2">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             ${[['funnel','القمع'],['loss','الإقفال'],['branches','الفروع']].map(([id,l]) => `
-              <button onclick="state.reportSub='${id}';render();" class="btn-soft sm ${state.reportSub === id ? '' : 'neutral'}">${l}</button>
+              <button onclick="state.reportSub='${id}';render();" class="${state.reportSub === id ? 'btn-primary sm' : 'btn-soft sm neutral'}">${l}</button>
             `).join('')}
           </div>
-          <button onclick="exportExcel('التقارير')" class="btn-soft sm neutral">${IC.download} Excel</button>
+          <button onclick="exportExcel('التقارير')" class="btn-primary sm">${IC.download} Excel</button>
         </div>
         ${state.reportSub === 'loss' ? `
           <div class="s-card p-4 space-y-3">
             <div class="text-[13.5px] font-bold s-ink">أسباب الإقفال</div>
             ${LOSS_REASONS.map(r => `
               <div class="space-y-1">
-                <div class="flex justify-between text-xs"><span class="s-ink font-medium">${r.label}</span><span class="s-faint">${r.count} (${r.pct}%)</span></div>
+                <div class="flex justify-between text-xs"><span class="s-ink font-bold">${r.label}</span><span class="s-faint">${r.count} (${r.pct}%)</span></div>
                 <div class="pbar"><i style="width:${r.pct}%;"></i></div>
               </div>
             `).join('')}
@@ -1590,7 +1626,7 @@
             <div class="s-card p-4 space-y-2">
               <div class="text-[13px] font-bold s-ink">${b.name}</div>
               <div class="flex items-center justify-between text-xs">
-                <span class="pill olive">حضور ${b.attendPct}%</span>
+                <span class="pill solid">حضور ${b.attendPct}%</span>
                 <span class="s-faint">${b.bookings} حجز · ${b.upsell} خدمة</span>
                 ${isOwner ? `<b style="color:var(--brand);">${num(b.rev)} ج</b>` : ''}
               </div>
@@ -1606,8 +1642,8 @@
               ['4. خدمات إضافية', k.upsell, Math.round((k.upsell / k.leads) * 100)]
             ].map(([l,v,p]) => `
               <div class="space-y-1">
-                <div class="flex justify-between text-xs"><span class="s-ink">${l}</span><span class="s-faint"><b class="s-ink">${num(v)}</b> (${p}%)</span></div>
-                <div class="pbar"><i style="width:${Math.max(6,p)}%;"></i></div>
+                <div class="flex justify-between text-xs"><span class="s-ink font-medium">${l}</span><span class="s-faint"><b class="s-ink">${num(v)}</b> (${p}%)</span></div>
+                <div class="pbar"><i style="width:${Math.max(8,p)}%;"></i></div>
               </div>
             `).join('')}
           </div>
@@ -1630,7 +1666,7 @@
             <div class="rounded-2xl p-3 border s-border space-y-1.5" style="background:var(--bg-hover);">
               <div class="flex items-center justify-between text-[11px]"><span class="pill olive">${a.empName}</span><span class="s-faint">${a.branch}</span></div>
               <div class="text-[12.5px] font-bold s-ink">${a.title}</div>
-              <button onclick="remindEmp('${a.id}','${a.empName}')" class="btn-soft sm full mt-1">${state.remindedIds[a.id] ? 'تم التذكير ✓' : 'تذكير الموظف'}</button>
+              <button onclick="remindEmp('${a.id}','${a.empName}')" class="btn-primary sm full mt-1">${state.remindedIds[a.id] ? 'تم التذكير ✓' : 'تذكير الموظف'}</button>
             </div>
           `).join('')}
         `;
@@ -1643,7 +1679,7 @@
               <div class="text-[15px] font-bold s-ink">${sel.name}</div>
               <div class="text-xs s-faint">${sel.branch}</div>
             </div>
-            <button onclick="remindEmp('${sel.id}','${sel.name}')" class="btn-soft sm">${IC.send} تذكير</button>
+            <button onclick="remindEmp('${sel.id}','${sel.name}')" class="btn-primary sm">${IC.send} تذكير</button>
           </div>
           ${sel.cases.map(cs => `
             <div class="rounded-2xl p-3 border s-border flex items-center justify-between" style="background:var(--bg-hover);">
@@ -1663,9 +1699,9 @@
               <div class="text-[15px] font-bold s-ink">${sel.name}</div>
               <div class="text-xs s-faint"><span class="ltr">${sel.phone}</span> · ${sel.branch}</div>
             </div>
-            <span class="pill olive">${sel.statusLbl}</span>
+            <span class="pill solid">${sel.statusLbl}</span>
           </div>
-          <div class="text-xs font-bold s-soft">الخط الزمني للمريض</div>
+          <div class="text-xs font-bold s-ink">الخط الزمني للمريض</div>
           <div>
             ${sel.timeline.map(t => `
               <div class="tl-item">
@@ -1679,7 +1715,7 @@
       } else if (state.mobileSheet === 'menu') {
         inner = `
           <div class="text-[14.5px] font-bold s-ink">خيارات الإدارة</div>
-          <button onclick="exportExcel('تصدير سريع');state.mobileSheet=null;render();" class="btn-soft full">${IC.download} تصدير البيانات Excel</button>
+          <button onclick="exportExcel('تصدير سريع');state.mobileSheet=null;render();" class="btn-primary full">${IC.download} تصدير البيانات Excel</button>
           <a href="./batch4.html" class="btn-soft neutral full nav-link">${IC.settings} الإعدادات والقنوات (الدفعة 4)</a>
           ${isOwner ? `<a href="./batch5.html" class="btn-soft neutral full nav-link">${IC.wallet} الباقة والمحفظة (الدفعة 5)</a>` : ''}
         `;
@@ -1706,7 +1742,7 @@
                 <div class="text-[11px] s-faint">${state.role === 'owner' ? 'صاحب المركز' : 'مدير المركز'} · عيادات النور</div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="toggleAlerts()" class="btn-soft sm neutral relative">
+                <button onclick="toggleAlerts()" class="btn-soft sm relative">
                   ${IC.bell}
                   <span class="bd-red">${SUPERVISION_ALERTS.length}</span>
                 </button>
@@ -1714,9 +1750,7 @@
               </div>
             </div>
 
-            <div class="m-scroll">
-              ${renderMobileBody()}
-            </div>
+            <div class="m-scroll">${renderMobileBody()}</div>
 
             <nav class="m-nav-wrap">
               <button onclick="setTab('dashboard')" class="m-tab ${state.tab === 'dashboard' ? 'on' : ''}">${IC.dash}<span>الرئيسية</span></button>
