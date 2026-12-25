@@ -468,7 +468,7 @@ const state = {
     {id:'c1', seg:'new', init:'م', name:'محمود عبد الرحمن', phone:'01028451920', displayPhone:'0102 845 1920', landline:false, late:'١٤ د', branch:'المعادي', spec:'العظام', doc:'د. طارق منصور', source:'فورم فيسبوك', aiT:'من الفورم', ai:'بيسأل عن سعر كشف د. طارق، وعايز ميعاد النهارده بالليل.', tries:0, wa:false},
     {id:'c2', seg:'new', init:'ع', name:'عميل واتساب ٤٥٢١', phone:'01119024521', displayPhone:'0111 902 4521', landline:false, late:'', branch:'المنيل', spec:'الجلدية', doc:'د. سارة علي', source:'إعلان واتساب', aiT:'ملخص المساعد الذكي', ai:'سأل عن جلسة تنظيف البشرة وسعر الكشف وطلب حد يكلمه يحدد ميعاد.', tries:1, wa:true},
     {id:'c3', seg:'followup', init:'ن', name:'نادية محمود', phone:'01223344556', displayPhone:'0122 334 4556', landline:false, late:'', branch:'المعادي', spec:'الباطنة', doc:'د. محمد عبد الله', source:'متابعة سابقة', aiT:'ملخص المساعد الذكي', ai:'محتاجة كشف باطنة لوالدتها بعد عمل التحاليل.', prevReason:'طلبت نكلمها النهارده بعد ما تستلم نتيجة التحاليل', tries:1, wa:false},
-    {id:'c4', seg:'followup', init:'س', name:'سمير فوزي', phone:'0225198840', displayPhone:'02 2519 8840', landline:true, late:'', branch:'المنيل', spec:'العظام', doc:'د. هاني فؤاد', source:'مكالمة واردة', aiT:'ملخص المساعد الذكي', ai:'عايز يرتب ميعاد كشف للركبة أول ما يرجع من السفر.', prevReason:'كان مسافر وطلب نكلمه يوم الخميس نحجزله', tries:2, wa:false}
+    {id:'c4', seg:'followup', init:'س', name:'سمير فوزي', phone:'0225198840', displayPhone:'02 2519 8840', landline:true, late:'', branch:'المنيل', spec:'العظام', doc:'د. هاني فؤاد', source:'فورم فيسبوك', aiT:'ملخص المساعد الذكي', ai:'عايز يرتب ميعاد كشف للركبة أول ما يرجع من السفر.', prevReason:'كان مسافر وطلب نكلمه يوم الخميس نحجزله', tries:2, wa:false}
   ],
   confirms: [
     {id:'cf1', time:'٥:٠٠', ampm:'م', name:'سلمى طارق', phone:'01091122334', spec:'العظام', doc:'د. طارق منصور', branch:'المعادي', waStatus:'none', status:'pending', tries:0},
@@ -890,9 +890,9 @@ function renderCcConfirm(){
   const pending = list.filter(x=>x.status==='pending');
   const done = list.filter(x=>x.status!=='pending');
   const waPill = (s)=>{
-    if(s==='confirmed') return `<span class="pill green">${ic('check','xs')} واتساب: أكّد</span>`;
-    if(s==='resched') return `<span class="pill amber">طلب تأجيل</span>`;
-    return `<span class="pill gray">لم يرد واتساب</span>`;
+    if(s==='confirmed') return `<span class="pill green">${ic('check','xs')} أكّد على واتساب</span>`;
+    if(s==='resched') return `<span class="pill amber">طلب تأجيل على واتساب</span>`;
+    return `<span class="pill gray">لم يرد على واتساب</span>`;
   };
   return `${subTopBar('التأكيدات', `مواعيد اليوم (${pending.length} متبقي)`)}
   <div class="scroll">

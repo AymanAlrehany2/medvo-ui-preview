@@ -1519,10 +1519,10 @@
       else if (cur === 's15') {
         const pendingConfirmCnt = confirmList.filter(c => c.status !== 'confirmed' && c.status !== 'cancelled').length;
         const waBadge = (w) => w === 'confirmed'
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--positive-soft);color:var(--positive);">واتساب: أكّد ✓</span>`
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--positive-soft);color:var(--positive);">أكّد على واتساب ✓</span>`
           : w === 'reschedule'
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">طلب تأجيل</span>`
-            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد واتساب</span>`;
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--warn-soft);color:var(--warn);">طلب تأجيل على واتساب</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full s-subtle s-soft">لم يرد على واتساب</span>`;
         box.innerHTML = `
           ${appHeader('تأكيد المواعيد', `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full tabular-nums" style="background:var(--brand-soft);color:var(--brand);">متبقي ${pendingConfirmCnt}</span>`)}
           <div class="space-y-2.5 text-xs">
