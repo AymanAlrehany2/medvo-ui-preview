@@ -301,7 +301,7 @@ body.embed .phone{box-shadow:none!important}
   <div class="pbar-ctrls">
     <div class="pbar-lbl">الصلاحية</div>
     <select id="roleSel" class="pselect">
-      <option value="hybrid">كول سنتر + استقبال (Split Pill)</option>
+      <option value="hybrid">كول سنتر + استقبال (2 + 2)</option>
       <option value="cc">كول سنتر فقط</option>
       <option value="rc">استقبال فقط</option>
       <option value="owner">صاحب المكان / مدير</option>
@@ -396,7 +396,7 @@ const CLOSE_REASONS = ['السعر غير مناسب','المكان بعيد','�
 
 const state = {
   dark: false,
-  navStyle: 'split',       // split (iOS 26 Split Pill) | grid22 (2 CC + 2 RC)
+  navStyle: 'grid22',      // LOCKED: 4 balanced tabs (2 Call Center + 2 Reception) for Hybrid
   orgType: 'clinic_online',// clinic_online | clinic_basic | lab
   role: 'hybrid',          // hybrid | cc | rc | owner
   branchMode: 'multi',     // multi | single
