@@ -183,9 +183,13 @@ svg.i.xs{width:13px;height:13px}
 .ic42{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
 .ic42.wa{background:#E5F4EA;border-color:#E5F4EA;color:#167A43}
 .dark .ic42.wa{background:#163626;border-color:#163626;color:#5AD394}
-.pcard-cta{height:36px;padding:0 14px;border-radius:18px;background:var(--g800);color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
-.pcard-cta.soft{background:var(--g50);color:var(--g800);font-size:12px;font-weight:500;height:32px;padding:0 11px}
+/* ===== UNIFIED MEDVO SOFT-PILL BUTTON SYSTEM (identical across all mobile cards & reception) ===== */
+.pcard-cta, .go{height:32px;padding:0 12px;border-radius:16px;background:var(--g50);color:var(--g800);border:1px solid rgba(17,59,39,.12);font-weight:600;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;flex:none;transition:transform .1s,background .12s}
+.pcard-cta:active, .go:active{transform:scale(.96);background:var(--g100)}
+.dark .pcard-cta, .dark .go{background:var(--g50);color:var(--g600);border-color:rgba(53,166,115,.22)}
+.pcard-cta.soft{background:var(--g50);color:var(--g800)}
 .dark .pcard-cta.soft{color:var(--g600)}
+.go.outline{background:var(--surface2);color:var(--ink2);border:1px solid var(--line);font-size:12px;font-weight:500}
 
 /* focus case card (exact mockup card) */
 .card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
@@ -269,11 +273,9 @@ svg.i.xs{width:13px;height:13px}
 .lmain .pill{margin-top:5px}
 .vsep{width:1px;align-self:stretch;background:var(--line)}
 .acts{display:flex;gap:6px;align-items:center;flex:none}
-.ic44{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
+.ic44{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink2);flex:none}
 .ic44.wa{background:#E5F4EA;border-color:#E5F4EA;color:#167A43}
 .dark .ic44.wa{background:#163626;border-color:#163626;color:#5AD394}
-.go{height:36px;padding:0 13px;border-radius:18px;background:var(--g800);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap}
-.go.outline{background:var(--surface2);color:var(--ink2);border:1px solid var(--line);font-size:12.5px;font-weight:500}
 .lcard.done{box-shadow:none;background:transparent;border:1px dashed var(--line);padding:10px 14px}
 .lcard.done .n{font-size:15.5px;color:var(--ink2)}
 .lcard.late{box-shadow:inset 0 0 0 1.5px var(--red),var(--shadow)}
@@ -947,8 +949,8 @@ function renderReception(){
           <div class="vsep"></div>
           <div class="lmain"><div class="n">${y.name}</div><div class="d">${y.doc} · ${y.branch}</div></div>
           ${y.status==='pending' ? `<div class="acts">
-            <button class="go" style="height:38px;padding:0 12px;font-size:14px" data-act="yest-mark" data-id="${y.id}" data-v="attended">حضر</button>
-            <button class="go outline" style="height:38px;padding:0 11px;font-size:13.5px" data-act="yest-mark" data-id="${y.id}" data-v="noshow">لم يحضر</button>
+            <button class="go" data-act="yest-mark" data-id="${y.id}" data-v="attended">${ic('check','xs')} حضر</button>
+            <button class="go outline" data-act="yest-mark" data-id="${y.id}" data-v="noshow">لم يحضر</button>
           </div>` : `<span class="pill ${y.status==='attended'?'green':'red'}">${y.status==='attended'?'حضر':'لم يحضر'}</span>`}
         </div>`).join('')}
       `).join('')}
@@ -966,7 +968,7 @@ function renderReception(){
         <div class="tcol"><b>${o.time}</b><small>${o.ampm}</small></div>
         <div class="vsep"></div>
         <div class="lmain"><div class="n">${o.name}</div><div class="d">${isLab?o.addr:`${o.doc} · ${o.branch}`}</div></div>
-        ${o.status==='wait' ? `<button class="go" style="height:38px;padding:0 13px;font-size:14px" data-act="online-attend" data-id="${o.id}">${ic(extraRcIcon(),'xs')} ${isLab?'تم السحب':'تأكيد'}</button>` : `<span class="pill green">${ic('check','xs')} تم</span>`}
+        ${o.status==='wait' ? `<button class="go" data-act="online-attend" data-id="${o.id}">${ic(extraRcIcon(),'xs')} ${isLab?'تم السحب':'تأكيد'}</button>` : `<span class="pill green">${ic('check','xs')} تم</span>`}
       </div>`).join('')}
     </div>
     ${renderTabs()}<div class="homeind"></div>`;
@@ -1013,8 +1015,8 @@ function renderReception(){
         ${a.late && state.schedMode==='slots'?`<span class="pill red">${ic('clock','xs')} ${a.late}</span>`:''}
       </div>
       <div class="acts" style="gap:6px">
-        <button class="go" data-act="open-attend" data-id="${a.id}">${ic('check','s')} حضر</button>
-        <button class="ic44" style="width:38px;height:38px" data-act="open-rmenu" data-id="${a.id}" aria-label="خيارات">${ic('more','s')}</button>
+        <button class="go" data-act="open-attend" data-id="${a.id}">${ic('check','xs')} حضر</button>
+        <button class="ic44" data-act="open-rmenu" data-id="${a.id}" aria-label="خيارات">${ic('more','s')}</button>
       </div>
     </div>`;
   };
@@ -1293,12 +1295,12 @@ function renderSheet(){
       ${csMatches.map(c=>`<div class="sitem">
         <div><div class="n">${c.name}</div><div class="m">${c.seg==='followup'?'متابعة كول سنتر':'حالة جديدة'} · <span class="ltr">${c.displayPhone}</span></div></div>
         ${isReceptionView()
-          ? `<button class="go" style="height:36px;padding:0 12px;font-size:13.5px" data-act="walkin-from-case" data-id="${c.id}">+ حجز مباشر</button>`
-          : `<button class="go outline" style="height:36px;padding:0 12px;font-size:13.5px" data-act="jump-case" data-id="${c.id}">فتح الحالة</button>`}
+          ? `<button class="go" data-act="walkin-from-case" data-id="${c.id}">+ حجز مباشر</button>`
+          : `<button class="go" data-act="jump-case" data-id="${c.id}">فتح الحالة</button>`}
       </div>`).join('')}
       ${q && !apMatches.length && !csMatches.length ? `<div class="sitem">
         <div><div class="n">رقم غير مسجل (${q})</div><div class="m">تقدر تسجله حجز مباشر فوراً</div></div>
-        <button class="go" style="height:36px;padding:0 12px;font-size:13.5px" data-act="walkin-new" data-q="${q}">+ حجز مباشر</button>
+        <button class="go" data-act="walkin-new" data-q="${q}">+ حجز مباشر</button>
       </div>`:''}
     </div>`;
   }
