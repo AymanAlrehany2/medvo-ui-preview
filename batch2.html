@@ -1542,7 +1542,7 @@
                     <button onclick="c._called=true;toast('اتصال بـ ${c.phone}')" title="اتصال" class="w-9 h-9 rounded-full s-subtle font-bold s-ink flex items-center justify-center">📞</button>
                     <a href="https://wa.me/2${c.phone.replace(/\D/g,'')}" target="_blank" rel="noopener" title="واتساب" class="w-9 h-9 rounded-full border font-bold flex items-center justify-center" style="background:var(--positive-soft);border-color:var(--positive);color:var(--positive);">💬</a>
                     ${c.status!=='confirmed' && c.status!=='cancelled' && role!=='owner' && role!=='manager' ? `
-                      <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-full s-btn font-bold whitespace-nowrap">أكّد ✓</button>
+                      <button onclick="markConfirmed(${c.id})" class="h-9 px-3.5 rounded-full s-btn font-bold whitespace-nowrap">تأكيد ✓</button>
                       <button onclick="openReschedule(${c.id})" class="h-9 px-3 rounded-full s-subtle font-bold s-ink whitespace-nowrap">تأجيل</button>
                       <button onclick="const it=confirmList.find(x=>x.id===${c.id});if(it){it.tries=(it.tries||0)+1;toast(it.name+': لم يتم الرد ('+it.tries+'/3) — اتبعت رسالة واتساب');render();}" class="h-9 px-3 rounded-full s-subtle font-bold s-soft whitespace-nowrap">لم يتم الرد</button>
                       <button onclick="window._cfCancelId=(window._cfCancelId===${c.id}?null:${c.id});window._cfCancelErr=false;render();" class="h-9 px-3 rounded-full font-bold whitespace-nowrap" style="background:var(--danger-soft);color:var(--danger);">إلغاء</button>
