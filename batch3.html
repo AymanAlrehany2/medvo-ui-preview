@@ -218,6 +218,39 @@
     }
     @keyframes slideIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
 
+    /* Hero MEDVO Impact Strip (Distinct Olive Premium, Zero Clutter) */
+    .medvo-hero {
+      background: linear-gradient(135deg, #0A2519 0%, #113B27 60%, #175035 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 10px 28px rgba(10, 37, 25, 0.16);
+    }
+    [data-theme="dark"] .medvo-hero {
+      background: linear-gradient(135deg, #0E2B1E 0%, #15402B 60%, #1B5238 100%);
+      border-color: rgba(53, 166, 115, 0.25);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .mh-stat {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .mh-chip {
+      height: 32px; padding: 0 11px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 500;
+      background: rgba(255, 255, 255, 0.12); color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: background .14s ease;
+    }
+    .mh-chip.off {
+      background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.68);
+      border-style: dashed; border-color: rgba(255, 255, 255, 0.22);
+    }
+    .mh-chip.off:hover { background: rgba(255, 255, 255, 0.11); color: #FFFFFF; }
+
     /* Progress bar (Monochromatic Olive) */
     .pbar { width: 100%; height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
     .pbar > i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
@@ -425,7 +458,6 @@
     [data-theme="dark"] .mobile-frame {
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
     }
-
   </style>
 </head>
 <body>
@@ -788,68 +820,53 @@
             `).join('')}
           </div>
 
-          <!-- MEDVO AI & Subscription-Aware Platform Impact -->
-          <div class="s-card p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span style="color:var(--brand);">${IC.spark}</span>
-                  <h2 class="text-[15px] font-bold s-ink">تأثير سيستم MEDVO والمنصات المتصلة</h2>
-                  <span class="pill olive">${state.plan === 'all' ? 'باقة كل المنصات' : 'باقة واتساب فقط'}</span>
-                </div>
-                <p class="text-xs s-faint mt-0.5">ما أنجزه السيستم والرد التلقائي بدون تدخل من الفريق خلال ${PERIOD_NAMES[state.period]}</p>
+          <!-- MEDVO AI Hero Impact Card (Distinct Olive, System Numbers First, Minimal Copy) -->
+          <div class="medvo-hero p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                ${IC.spark}
+                <h2 class="text-[15.5px] font-bold">إنجاز سيستم MEDVO</h2>
               </div>
-              <div class="flex items-center gap-6">
-                <div class="text-center">
-                  <div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div>
-                  <div class="text-[11px] s-faint">رد فوري 24/7</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConf)}</div>
-                  <div class="text-[11px] s-faint">تأكيد تلقائي واتساب</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.hoursSaved)} س</div>
-                  <div class="text-[11px] s-faint">وقت تم توفيره</div>
-                </div>
+              <span class="text-xs px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,.12);color:#EDF5F1;">${PERIOD_NAMES[state.period]}</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-3">
+              <div class="mh-stat">
+                <div class="text-2xl font-bold tabular-nums">${num(k.aiReplies)}</div>
+                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">رد فوري 24/7</div>
+              </div>
+              <div class="mh-stat">
+                <div class="text-2xl font-bold tabular-nums">${num(k.autoConf)}</div>
+                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">تأكيد تلقائي</div>
+              </div>
+              <div class="mh-stat">
+                <div class="text-2xl font-bold tabular-nums">${num(Math.max(3, Math.round(k.booked * 0.16)))}</div>
+                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">استرداد غياب تلقائي</div>
+              </div>
+              <div class="mh-stat">
+                <div class="text-2xl font-bold tabular-nums">${num(k.hoursSaved)} ساعة</div>
+                <div class="text-xs mt-1" style="color:rgba(255,255,255,.78);">وقت متوفر للفريق</div>
               </div>
             </div>
 
-            <div class="grid grid-cols-4 gap-3 pt-1">
-              ${channels.map(ch => `
-                <div class="rounded-2xl p-3.5 border s-border flex flex-col justify-between gap-2.5" style="background:${ch.connected ? 'var(--bg-surface)' : 'var(--bg-hover)'};">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                      <span class="plat-ic ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span>
-                      <div>
-                        <div class="text-[13.5px] font-bold s-ink">${ch.name}</div>
-                        <div class="text-[11px] s-faint">${ch.note}</div>
-                      </div>
-                    </div>
-                  </div>
-                  ${ch.connected ? `
-                    <div class="flex items-center justify-between pt-2 border-t s-border text-xs">
-                      <span class="pill olive">متصل</span>
-                      <span class="s-soft tabular-nums"><b class="s-ink">${num(ch.booked)}</b> حجز · <b style="color:var(--brand);">${num(ch.attended)}</b> حضر</span>
-                    </div>
-                  ` : `
-                    <div class="flex items-center justify-between pt-2 border-t s-border text-xs">
-                      <span class="pill gray">غير متصل</span>
-                      <button onclick="activateAllPreview()" class="text-xs font-bold" style="color:var(--brand);">ربط المنصة ←</button>
-                    </div>
-                  `}
-                </div>
-              `).join('')}
-            </div>
-
-            ${unconnected.length ? `
-              <div class="rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background:var(--brand-soft);border:1px solid var(--brand-line);">
-                <div class="text-xs s-ink">
-                  <b>${unconnected.map(u => u.name).join(' و ')}</b> غير متصلين حالياً. اربطهم علشان السيستم يرد على كل الرسايل والإعلانات ويقيس لك الحضور الفعلي من كل منصة.
-                </div>
-                <button onclick="activateAllPreview()" class="btn-soft sm" style="background:var(--bg-surface);">ترقية وربط المنصات</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:rgba(255,255,255,.12);">
+              <div class="flex flex-wrap items-center gap-2">
+                ${channels.map(ch => ch.connected ? `
+                  <span class="mh-chip">
+                    ${BRAND_SVG[ch.key]}
+                    <b>${ch.name}</b>
+                    <span class="tabular-nums" style="opacity:.85;">${num(ch.booked)} حجز</span>
+                  </span>
+                ` : `
+                  <button onclick="activateAllPreview()" class="mh-chip off">
+                    ${BRAND_SVG[ch.key]}
+                    <span>${ch.name}</span>
+                    <span style="opacity:.75;">· غير متصل</span>
+                  </button>
+                `).join('')}
               </div>
-            ` : ''}
+              ${unconnected.length ? `<button onclick="activateAllPreview()" class="mh-chip" style="background:#FFFFFF;color:#113B27;font-weight:700;">ربط المنصات</button>` : ''}
+            </div>
           </div>
 
           <!-- Bottom 2-Column Executive Row -->
@@ -1441,36 +1458,33 @@
             </div>
           </div>
 
-          <!-- MEDVO AI & Channels Card -->
-          <div class="s-card p-4 space-y-3">
+          <!-- MEDVO AI Hero Impact Card (Mobile) -->
+          <div class="medvo-hero p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-[13.5px] font-bold s-ink">
-                <span style="color:var(--brand);">${IC.spark}</span> تأثير MEDVO والمنصات
+              <div class="flex items-center gap-1.5 text-[14px] font-bold">
+                ${IC.spark} إنجاز سيستم MEDVO
               </div>
-              <span class="pill olive">${num(k.hoursSaved)} س وفّرها</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full" style="background:rgba(255,255,255,.14);">${num(k.hoursSaved)} س متوفرة</span>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-center">
-              <div class="rounded-xl p-2.5 border s-border" style="background:var(--bg-hover);">
-                <div class="text-base font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div>
-                <div class="text-[11px] s-faint">رد فوري 24/7</div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="mh-stat" style="padding:9px 6px;">
+                <div class="text-lg font-bold tabular-nums">${num(k.aiReplies)}</div>
+                <div class="text-[10.5px]" style="color:rgba(255,255,255,.78);">رد فوري</div>
               </div>
-              <div class="rounded-xl p-2.5 border s-border" style="background:var(--bg-hover);">
-                <div class="text-base font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConf)}</div>
-                <div class="text-[11px] s-faint">تأكيد تلقائي واتساب</div>
+              <div class="mh-stat" style="padding:9px 6px;">
+                <div class="text-lg font-bold tabular-nums">${num(k.autoConf)}</div>
+                <div class="text-[10.5px]" style="color:rgba(255,255,255,.78);">تأكيد تلقائي</div>
+              </div>
+              <div class="mh-stat" style="padding:9px 6px;">
+                <div class="text-lg font-bold tabular-nums">${num(Math.max(3, Math.round(k.booked * 0.16)))}</div>
+                <div class="text-[10.5px]" style="color:rgba(255,255,255,.78);">استرداد غياب</div>
               </div>
             </div>
-            <div class="divide-y s-border">
-              ${channels.map(ch => `
-                <div class="py-2 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="plat-ic sm ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key]}</span>
-                    <div>
-                      <div class="text-[12.5px] font-bold s-ink">${ch.name}</div>
-                      <div class="text-[10.5px] s-faint">${ch.connected ? `${num(ch.booked)} حجز · ${num(ch.attended)} حضر` : 'غير متصل'}</div>
-                    </div>
-                  </div>
-                  ${ch.connected ? `<span class="pill olive">متصل</span>` : `<button onclick="activateAllPreview()" class="btn-soft sm">ربط</button>`}
-                </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t" style="border-color:rgba(255,255,255,.12);">
+              ${channels.map(ch => ch.connected ? `
+                <span class="mh-chip" style="height:28px;font-size:11px;padding:0 9px;">${BRAND_SVG[ch.key]} ${ch.name}</span>
+              ` : `
+                <button onclick="activateAllPreview()" class="mh-chip off" style="height:28px;font-size:11px;padding:0 9px;">${BRAND_SVG[ch.key]} ${ch.name}</button>
               `).join('')}
             </div>
           </div>
