@@ -828,8 +828,8 @@
         { id: 's16', icon: 'clock', label: 'عدم حضور', badge: noShowList.length, urgent: noShowList.length > 0 },
       ].filter(x => rCfg.nav.includes(x.id));
       const recOps = [
-        { id: 's17', icon: 'cal', label: 'اليوم', badge: waitingCnt, urgent: false },
-        { id: 's22', icon: 'clock', label: 'معلّقة', badge: missedList.length, urgent: missedList.length > 0 },
+        { id: 's17', icon: 'cal', label: 'الحضور', badge: waitingCnt, urgent: false },
+        { id: 's22', icon: 'clock', label: 'حجز معلق', badge: missedList.length, urgent: missedList.length > 0 },
         { id: 's23', icon: 'home', label: 'أونلاين / سحب منزلي', badge: onlineOrders.filter(o=>o.status!=='done').length, urgent: false },
         { id: 's19', icon: 'zap', label: 'حجز مباشر', badge: 0, urgent: false },
       ].filter(x => rCfg.nav.includes(x.id) || (x.id === 's19' && rCfg.nav.includes('s17')));

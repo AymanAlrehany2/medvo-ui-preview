@@ -454,8 +454,8 @@ const state = {
   schedMode: 'slots',      // slots | fcfs
   screen: 'home',          // hybrid/ops: home | new | followup | confirm | noshow | today | pending | extra ; owner: ow_today | ow_team | ow_reports | ow_more
   cfDoneOpen: false,
+  rcDoneOpen: false,       // collapsed by default in الحضور (ملخص اليوم)
   expandedIds: {},         // inline accordion expand/collapse per case card
-  rcFilter: 'wait',        // wait (DEFAULT) | attended | noshow | cancelled
   doneToday: 8,
   calledIds: {},
   callWarnId: null,
@@ -569,8 +569,8 @@ function renderTabs(){
   }
   if(state.role==='rc'){
     return `<nav class="glass-dock">
-      <button class="${state.screen==='today'?'on':''}" data-act="go-screen" data-v="today">${ic('home','s')}<span>اليوم</span>${rcWait?`<span class="gbd2">${rcWait}</span>`:''}</button>
-      <button class="${state.screen==='pending'?'on':''}" data-act="go-screen" data-v="pending">${ic('history','s')}<span>معلّقة</span>${pN?`<span class="gbd2">${pN}</span>`:''}</button>
+      <button class="${state.screen==='today'?'on':''}" data-act="go-screen" data-v="today">${ic('home','s')}<span>الحضور</span>${rcWait?`<span class="gbd2">${rcWait}</span>`:''}</button>
+      <button class="${state.screen==='pending'?'on':''}" data-act="go-screen" data-v="pending">${ic('history','s')}<span>حجز معلق</span>${pN?`<span class="gbd2">${pN}</span>`:''}</button>
       ${extraOn ? `<button class="${state.screen==='extra'?'on':''}" data-act="go-screen" data-v="extra">${ic(extraRcIcon(),'s')}<span>${extraRcLabel()}</span></button>` : ''}
     </nav>`;
   }
@@ -579,7 +579,7 @@ function renderTabs(){
     <button class="${state.screen==='new'?'on':''}" data-act="go-screen" data-v="new">${ic('sparkle','s')}<span>جديد</span>${newN?`<span class="gbd2 ${hasLate?'red':''}">${newN}</span>`:''}</button>
     <button class="${state.screen==='followup'?'on':''}" data-act="go-screen" data-v="followup">${ic('clock','s')}<span>متابعة</span>${fupN?`<span class="gbd2">${fupN}</span>`:''}</button>
     <button class="${state.screen==='confirm'?'on':''}" data-act="go-screen" data-v="confirm">${ic('calcheck','s')}<span>التأكيدات</span>${cN?`<span class="gbd2">${cN}</span>`:''}</button>
-    <button class="${state.screen==='today'?'on':''}" data-act="go-screen" data-v="today">${ic('home','s')}<span>اليوم</span>${rcWait?`<span class="gbd2">${rcWait}</span>`:''}</button>
+    <button class="${state.screen==='today'?'on':''}" data-act="go-screen" data-v="today">${ic('home','s')}<span>الحضور</span>${rcWait?`<span class="gbd2">${rcWait}</span>`:''}</button>
   </nav>`;
 }
 
@@ -639,7 +639,7 @@ function renderHomeHub(){
       </button>
       <button class="ditem" data-act="go-screen" data-v="pending">
         <div class="dicon">${ic('history','s')}${pN?`<span class="dbd">${pN}</span>`:''}</div>
-        <span class="dlbl">معلّقة</span>
+        <span class="dlbl">حجز معلق</span>
       </button>
       ${extraOn ? `
       <button class="ditem" data-act="go-screen" data-v="extra">
@@ -972,7 +972,7 @@ function renderReception(){
   if(sub==='pending'){
     const list = state.yesterday.filter(matchBranch);
     const days = [...new Set(list.map(y=>y.dayLabel))];
-    return `${subTopBar('مواعيد معلّقة', 'لم يُسجّل حضورها بعد', state.role==='hybrid')}
+    return `${subTopBar('حجز معلق', 'مواعيد سابقة لم يُسجّل حضورها', state.role==='hybrid')}
     <div class="scroll">
       ${days.map(dl=>`
         <div class="grp">${dl} <span class="ln"></span></div>
@@ -1008,19 +1008,17 @@ function renderReception(){
   }
 
   const all = visibleAppts();
-  const counts = {
-    wait: all.filter(a=>a.status==='wait').length,
-    attended: all.filter(a=>a.status==='attended').length,
-    noshow: all.filter(a=>a.status==='noshow').length,
-    cancelled: all.filter(a=>a.status==='cancelled').length
-  };
-  const filtered = all.filter(a=>a.status===state.rcFilter);
+  const waiting = all.filter(a=>a.status==='wait');
+  const finished = all.filter(a=>a.status!=='wait');
+  const cAtt = finished.filter(a=>a.status==='attended').length;
+  const cNs = finished.filter(a=>a.status==='noshow').length;
+  const cCan = finished.filter(a=>a.status==='cancelled').length;
 
   const renderCard = (a)=>{
     if(a.status==='attended') return `<div class="rcard done"><div class="tcol"><b>${state.schedMode==='fcfs'?'اليوم':a.time}</b><small>${state.schedMode==='fcfs'?'أسبقية':a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.service||'كشف بس'}</div></div><span class="pill green">${ic('check','xs')} حضر</span></div>`;
     if(a.status==='noshow') return `<div class="rcard done"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · اتبعت للكول سنتر</div></div><span class="pill red">لم يحضر</span></div>`;
     if(a.status==='cancelled') return `<div class="rcard done"><div class="tcol"><b>${a.time}</b><small>${a.ampm}</small></div><div class="l-main"><div class="l-n">${a.name}</div><div class="l-d">${a.doc} · ${a.cancelReason||'ملغي'}</div></div><span class="pill gray">ملغي</span></div>`;
-    return `<div class="rcard ${a.late && state.schedMode==='slots'?'late':''}">
+    return `<div class="rcard">
       <div class="tcol"><b>${state.schedMode==='fcfs'?'أسبقية':a.time}</b><small>${state.schedMode==='fcfs'?'اليوم':a.ampm}</small></div>
       <div class="vsep"></div>
       <div class="l-main">
@@ -1036,11 +1034,11 @@ function renderReception(){
   };
 
   let bodyHtml = '';
-  if(!filtered.length){
-    bodyHtml = `<div class="empty"><div class="eic">${ic('check')}</div><h3>مفيش حالات في القائمة دي</h3><p>اختار أي حالة فوق لعرض باقي المواعيد.</p></div>`;
-  } else if(state.rcFilter==='wait' && state.schedMode==='slots'){
-    const passedList = filtered.filter(a=>a.passed);
-    const upcomingList = filtered.filter(a=>!a.passed);
+  if(!waiting.length){
+    bodyHtml = `<div class="empty"><div class="eic">${ic('check')}</div><h3>مفيش منتظرين دلوقتي</h3><p>تم تسجيل حضور كل مواعيد اليوم.</p></div>`;
+  } else if(state.schedMode==='slots'){
+    const passedList = waiting.filter(a=>a.passed);
+    const upcomingList = waiting.filter(a=>!a.passed);
     if(passedList.length) bodyHtml += `<div class="grp">الساعة ٥ <span class="ln"></span></div>` + passedList.map(renderCard).join('');
     bodyHtml += `<div class="nowline"><em></em>دلوقتي ٥:١٠ م<i></i></div>`;
     const hours = [...new Set(upcomingList.map(a=>a.hour))];
@@ -1048,30 +1046,18 @@ function renderReception(){
       bodyHtml += (i===0 && passedList.length && h==='الساعة ٥' ? '' : `<div class="grp">${h} <span class="ln"></span></div>`) + upcomingList.filter(a=>a.hour===h).map(renderCard).join('');
     });
   } else {
-    bodyHtml = filtered.map(renderCard).join('');
+    bodyHtml = waiting.map(renderCard).join('');
   }
 
-  return `${subTopBar('اليوم', `${counts.wait} منتظرين اليوم`)}
-  <div style="padding:8px 16px 0;flex:none">
-    <div class="dock-strip c4">
-      <button class="ditem ${state.rcFilter==='wait'?'on':''}" data-act="rc-filter" data-v="wait">
-        <div class="dicon ${state.rcFilter==='wait'?'solid':''}">${ic('clock','s')}${counts.wait?`<span class="dbd">${counts.wait}</span>`:''}</div>
-        <span class="dlbl">منتظر</span>
-      </button>
-      <button class="ditem ${state.rcFilter==='attended'?'on':''}" data-act="rc-filter" data-v="attended">
-        <div class="dicon ${state.rcFilter==='attended'?'solid':''}">${ic('check','s')}${counts.attended?`<span class="dbd">${counts.attended}</span>`:''}</div>
-        <span class="dlbl">حضر</span>
-      </button>
-      <button class="ditem ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow">
-        <div class="dicon ${state.rcFilter==='noshow'?'solid':''}">${ic('userx','s')}${counts.noshow?`<span class="dbd">${counts.noshow}</span>`:''}</div>
-        <span class="dlbl">لم يحضر</span>
-      </button>
-      <button class="ditem ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">
-        <div class="dicon ${state.rcFilter==='cancelled'?'solid':''}">${ic('cancel','s')}${counts.cancelled?`<span class="dbd">${counts.cancelled}</span>`:''}</div>
-        <span class="dlbl">ملغي</span>
-      </button>
-    </div>
-  </div>
+  const summaryBits = [cAtt?`حضر ${cAtt}`:'', cNs?`لم يحضر ${cNs}`:'', cCan?`ملغي ${cCan}`:''].filter(Boolean).join(' · ');
+  if(finished.length){
+    bodyHtml += `<button class="grp" style="width:100%;margin-top:18px" data-act="toggle-rc-done"><span>ملخص اليوم (${finished.length})</span><span class="ln"></span><span style="font-weight:400;font-size:11px">${summaryBits}</span>${ic('chevdown','xs')}</button>`;
+    if(state.rcDoneOpen){
+      bodyHtml += finished.map(renderCard).join('');
+    }
+  }
+
+  return `${subTopBar('الحضور', `${waiting.length} منتظر الآن`)}
   <div class="scroll with-fab">${bodyHtml}</div>
   <button class="fab" data-act="open-walkin">${ic('plus','s')} حجز مباشر</button>
   ${renderTabs()}<div class="homeind"></div>`;
@@ -1532,6 +1518,7 @@ document.addEventListener('click', (e)=>{
 
   if(act==='open-nsmenu'){ const ns=state.noshows.find(x=>x.id===id); if(ns){ state.sheet={type:'nsmenu',ns}; render(); } return; }
   if(act==='open-cfmenu'){ const cf=state.confirms.find(x=>x.id===id); if(cf){ state.sheet={type:'cfmenu',cf}; render(); } return; }
+  if(act==='toggle-rc-done'){ state.rcDoneOpen=!state.rcDoneOpen; render(); return; }
   if(act==='toggle-cf-done'){ state.cfDoneOpen=!state.cfDoneOpen; render(); return; }
   if(act==='cf-noanswer'){
     const cf=state.confirms.find(x=>x.id===id); if(!cf) return;
