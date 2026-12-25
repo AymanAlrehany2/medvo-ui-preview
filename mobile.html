@@ -444,7 +444,8 @@ const TIME_SLOTS = [
   {t:'٥:٠٠',p:'م',off:false},{t:'٥:٣٠',p:'م',off:true},{t:'٦:٠٠',p:'م',off:false},{t:'٦:٣٠',p:'م',off:false},
   {t:'٧:٠٠',p:'م',off:false},{t:'٧:٣٠',p:'م',off:true},{t:'٨:٠٠',p:'م',off:false},{t:'٨:٣٠',p:'م',off:false}
 ];
-const CLOSE_REASONS = ['السعر غير مناسب','اتعالج في مكان تاني','رقم غلط','سبب آخر'];
+const CLOSE_REASONS_NEW = ['السعر غير مناسب','اتعالج في مكان تاني','رقم غلط','سبب آخر'];
+const CLOSE_REASONS_CONTACTED = ['السعر غير مناسب','اتعالج في مكان تاني','غير مهتم الآن','سبب آخر'];
 
 const state = {
   dark: false,
@@ -1174,8 +1175,9 @@ function renderSheet(){
   }
 
   else if(s.type==='close'){
+    const clList = s.isNew ? CLOSE_REASONS_NEW : CLOSE_REASONS_CONTACTED;
     content = `<h3>إقفال الحالة · ${s.name}</h3><div class="sh-sub">اختار سبب الإقفال</div>
-    <div class="rgrid g2">${CLOSE_REASONS.map(r=>`<button class="rpill ${s.reason===r?'on':''}" data-act="cl-reason" data-v="${r}">${r}</button>`).join('')}</div>
+    <div class="rgrid g2">${clList.map(r=>`<button class="rpill ${s.reason===r?'on':''}" data-act="cl-reason" data-v="${r}">${r}</button>`).join('')}</div>
     ${s.reason==='سبب آخر' || s.err ? `
       <div class="sec">${s.reason==='سبب آخر'?'اكتب سبب الإقفال (إجباري)':'سبب الإقفال'}</div>
       ${s.reason==='سبب آخر' ? `<input class="inp ${s.err?'err':''}" id="clOther" placeholder="اكتب السبب هنا" value="${s.other||''}">` : ''}
@@ -1525,7 +1527,7 @@ document.addEventListener('click', (e)=>{
   if(act==='open-close'){
     const from=btn.dataset.from;
     const item = from==='noshow' ? state.noshows.find(x=>x.id===id) : state.cases.find(x=>x.id===id);
-    if(item){ state.sheet={type:'close',from,refId:id,name:item.name,reason:'',other:'',optOut:false,err:''}; render(); }
+    if(item){ state.sheet={type:'close',from,isNew:(from==='case' && item.kind==='new'),refId:id,name:item.name,reason:'',other:'',optOut:false,err:''}; render(); }
     return;
   }
   if(act==='cl-reason'){ state.sheet.reason=val; state.sheet.err=''; render(); return; }

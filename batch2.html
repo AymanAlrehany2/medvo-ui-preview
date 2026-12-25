@@ -560,6 +560,13 @@
       { value: 'رقم غلط', label: 'رقم غلط' },
       { value: 'سبب آخر', label: 'سبب آخر' },
     ];
+    const CLOSE_REASONS_CONTACTED = [
+      { value: '', label: 'اختار سبب الإقفال...' },
+      { value: 'السعر غير مناسب', label: 'السعر غير مناسب' },
+      { value: 'اتعالج في مكان تاني', label: 'اتعالج في مكان تاني' },
+      { value: 'غير مهتم الآن', label: 'غير مهتم الآن' },
+      { value: 'سبب آخر', label: 'سبب آخر' },
+    ];
     let callFollowup = '25 ديسمبر 2026';
     let callNote = '';
     let fuNoteError = false;
@@ -1216,7 +1223,7 @@
                           ${closeReasonError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
                         </div>
                         <div class="${isMob ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'} p-1 rounded-2xl transition" style="${closeReasonError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
-                          ${CLOSE_REASONS.filter(r => r.value).map((r, idx, arr) => {
+                          ${(activeCase.isFollowup ? CLOSE_REASONS_CONTACTED : CLOSE_REASONS).filter(r => r.value).map((r, idx, arr) => {
                             const active = closeReason === r.value;
                             const spanFull = isMob && idx === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : '';
                             return `<button type="button" onclick="setCloseReason('${r.value}');render()" class="${spanFull} h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-center transition"
@@ -1614,7 +1621,7 @@
                       ${noShowCloseError ? `<span class="text-[11px] font-bold" style="color:var(--danger);">اختر سبباً أولاً</span>` : ''}
                     </div>
                     <div class="${isMob ? 'grid grid-cols-2 gap-2' : 'flex flex-wrap gap-1.5'} p-1 rounded-2xl transition" style="${noShowCloseError ? 'border:1.5px solid var(--danger);background:var(--danger-soft);' : ''}">
-                      ${CLOSE_REASONS.filter(r => r.value).map((r, idx, arr) => {
+                      ${CLOSE_REASONS_CONTACTED.filter(r => r.value).map((r, idx, arr) => {
                         const active = noShowCloseReason === r.value;
                         const spanFull = isMob && idx === arr.length - 1 && arr.length % 2 === 1 ? 'col-span-2' : '';
                         return `<button type="button" onclick="setNoShowCloseReason('${r.value}')" class="${spanFull} h-10 px-3 rounded-xl border text-xs font-bold flex items-center justify-center transition"
