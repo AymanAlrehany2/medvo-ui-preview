@@ -109,6 +109,8 @@ svg.i.xs{width:13px;height:13px}
 .gbd.red{background:var(--red)}
 .gbd.gold{background:var(--gold)}
 .glbl{font-size:11.5px;font-weight:500;color:var(--ink);text-align:center;line-height:1.2;white-space:nowrap}
+.gitem.on .glbl{color:var(--g800);font-weight:700}
+.dark .gitem.on .glbl{color:var(--g600)}
 
 /* Contextual "Needs Attention Now" slim live strip */
 .att-hdr{font-size:11.5px;font-weight:700;color:var(--ink3);margin:13px 5px 7px;display:flex;align-items:center;justify-content:space-between}
@@ -1040,11 +1042,27 @@ function renderReception(){
   }
 
   return `${subTopBar('اليوم', `${counts.wait} منتظرين اليوم`)}
-  <div class="filters">
-    <button class="fchip ${state.rcFilter==='wait'?'on':''}" data-act="rc-filter" data-v="wait">منتظر <b>${counts.wait}</b></button>
-    <button class="fchip ${state.rcFilter==='attended'?'on':''}" data-act="rc-filter" data-v="attended">حضر <b>${counts.attended}</b></button>
-    <button class="fchip ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow">لم يحضر <b>${counts.noshow}</b></button>
-    <button class="fchip ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">ملغي <b>${counts.cancelled}</b></button>
+  <div style="padding:0 16px;flex:none">
+    <div class="grid-card" style="margin-top:10px;padding:10px 8px 10px">
+      <div class="g4">
+        <button class="gitem ${state.rcFilter==='wait'?'on':''}" data-act="rc-filter" data-v="wait">
+          <div class="gicon ${state.rcFilter==='wait'?'solid':''}">${ic('clock','s')}${counts.wait?`<span class="gbd">${counts.wait}</span>`:''}</div>
+          <span class="glbl">منتظر</span>
+        </button>
+        <button class="gitem ${state.rcFilter==='attended'?'on':''}" data-act="rc-filter" data-v="attended">
+          <div class="gicon ${state.rcFilter==='attended'?'solid':''}">${ic('check','s')}${counts.attended?`<span class="gbd">${counts.attended}</span>`:''}</div>
+          <span class="glbl">حضر</span>
+        </button>
+        <button class="gitem ${state.rcFilter==='noshow'?'on':''}" data-act="rc-filter" data-v="noshow">
+          <div class="gicon ${state.rcFilter==='noshow'?'solid':'gold'}">${ic('userx','s')}${counts.noshow?`<span class="gbd red">${counts.noshow}</span>`:''}</div>
+          <span class="glbl">لم يحضر</span>
+        </button>
+        <button class="gitem ${state.rcFilter==='cancelled'?'on':''}" data-act="rc-filter" data-v="cancelled">
+          <div class="gicon ${state.rcFilter==='cancelled'?'solid':''}">${ic('cancel','s')}${counts.cancelled?`<span class="gbd">${counts.cancelled}</span>`:''}</div>
+          <span class="glbl">ملغي</span>
+        </button>
+      </div>
+    </div>
   </div>
   <div class="scroll no-tabs-fab">${bodyHtml}</div>
   <button class="fab hub-fab" data-act="open-walkin">${ic('plus','s')} حجز مباشر</button>
