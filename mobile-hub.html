@@ -75,29 +75,56 @@ svg.i.xs{width:15px;height:15px}
 .row{display:flex;align-items:center}
 .gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}
 
-/* ===== REFINED COMPACT BENTO HUB (Minimalist Premium 2x2) ===== */
-.hub-sec{font-size:12px;font-weight:800;color:var(--ink3);margin:14px 4px 8px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
-.hub-sec .ln{flex:1;height:1px;background:var(--line)}
-.bento{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.btile{background:var(--surface);border-radius:19px;box-shadow:0 1px 2px rgba(10,44,34,.04),0 6px 18px rgba(10,44,34,.05);padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;text-align:right;position:relative;transition:transform .12s;border:1px solid var(--line)}
-.btile:active{transform:scale(.97)}
-.btile.wide{grid-column:span 2;min-height:66px;flex-direction:row;align-items:center;gap:12px;padding:12px 15px}
-.btile.primary-tile{background:var(--g800);border-color:var(--g800);color:#fff;box-shadow:0 8px 22px rgba(17,59,39,.22)}
-.btile.primary-tile .bic{background:rgba(255,255,255,.15);color:#fff}
-.btile.primary-tile .btitle{color:#fff}
-.btile.urgent{border-color:rgba(196,55,44,.32)}
-.btop{display:flex;align-items:center;justify-content:space-between;width:100%}
-.bic{width:36px;height:36px;border-radius:12px;background:var(--g50);color:var(--g800);display:grid;place-items:center;flex:none}
-.dark .bic{color:var(--g600)}
-.bic.amber{background:var(--amber50);color:var(--amber)}
-.bic.red{background:var(--red50);color:var(--red)}
-.bic.gold{background:var(--gold50);color:var(--gold)}
-.bnum{font-size:24px;font-weight:800;line-height:1;color:var(--ink)}
-.bnum.zero{color:var(--ink3);font-size:19px;font-weight:700}
-.bfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
-.btile.wide .bfoot{margin-top:0;flex:1}
-.btitle{font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
-.bdot{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
+/* ===== LUXURY FINTECH 3-LAYER HOME HUB (Revolut / Wise / Shopify style) ===== */
+.hero-card{margin:12px 16px 0;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(135deg,#0A2519 0%,#113B27 58%,#1B593C 100%);color:#fff;box-shadow:0 14px 32px rgba(10,37,25,.24);position:relative;overflow:hidden}
+.dark .hero-card{background:linear-gradient(135deg,#102D20 0%,#184732 58%,#236B4B 100%);box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.hero-card::before{content:'';position:absolute;top:-40px;left:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(184,145,58,.28) 0%,transparent 70%);pointer-events:none}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hero-lbl{font-size:12.5px;color:rgba(255,255,255,.72);font-weight:600}
+.hero-num{font-size:34px;font-weight:800;line-height:1.1;margin-top:2px;letter-spacing:-.5px}
+.hero-num small{font-size:14px;font-weight:600;color:rgba(255,255,255,.78);margin-right:5px}
+.hero-chip{font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.14);color:#F7F0DF;backdrop-filter:blur(8px);white-space:nowrap}
+.hero-prog{margin-top:14px;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.75);font-weight:600}
+.hero-bar{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}
+.hero-bar i{display:block;height:100%;background:linear-gradient(90deg,#D4AF59,#F7E2A8);border-radius:5px}
+.hero-acts{display:flex;gap:8px;margin-top:14px}
+.hbtn{flex:1;height:40px;border-radius:14px;font-size:13.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+.hbtn:active{transform:scale(.97)}
+.hbtn.solid{background:#fff;color:#113B27}
+.hbtn.glass{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.18)}
+
+/* Compact 4-column Monochromatic Action Grid Card */
+.grid-card{background:var(--surface);border-radius:24px;box-shadow:var(--shadow);padding:14px 12px 15px;margin-top:12px;border:1px solid var(--line)}
+.grid-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 6px 11px;font-size:13px;font-weight:800;color:var(--ink2)}
+.grid-hdr span.cnt{font-size:11.5px;font-weight:700;color:var(--ink3)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gitem{display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 2px;border-radius:16px;transition:background .12s,transform .12s}
+.gitem:active{background:var(--surface2);transform:scale(.95)}
+.gicon{width:50px;height:50px;border-radius:17px;background:var(--g50);color:var(--g800);display:grid;place-items:center;position:relative;border:1px solid rgba(17,59,39,.06)}
+.dark .gicon{color:var(--g600);border-color:rgba(255,255,255,.06)}
+.gicon.gold{background:var(--gold50);color:var(--gold);border-color:rgba(184,145,58,.14)}
+.gicon.solid{background:var(--g800);color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(17,59,39,.22)}
+.gbd{position:absolute;top:-5px;left:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--g800);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surface);line-height:1}
+.gbd.red{background:var(--red)}
+.gbd.gold{background:var(--gold)}
+.glbl{font-size:12px;font-weight:700;color:var(--ink);text-align:center;line-height:1.2;white-space:nowrap}
+
+/* Contextual "Needs Attention Now" live strip */
+.att-hdr{font-size:12.5px;font-weight:800;color:var(--ink3);margin:16px 6px 8px;display:flex;align-items:center;justify-content:space-between}
+.att-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.att-row{width:100%;display:flex;align-items:center;gap:11px;padding:12px 14px;text-align:right;transition:background .12s}
+.att-row+.att-row{border-top:1px solid var(--line)}
+.att-row:active{background:var(--surface2)}
+.att-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none}
+.att-dot.gold{background:var(--gold)}
+.att-main{flex:1;min-width:0}
+.att-n{font-size:14.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-d{font-size:12.5px;color:var(--ink2);font-weight:500;margin-top:1px}
+.att-tag{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:12px;background:var(--red50);color:var(--red);flex:none}
+.att-tag.green{background:var(--g50);color:var(--g800)}
+.dark .att-tag.green{color:var(--g600)}
+
 .fab.hub-fab{bottom:26px}
 .scroll.no-tabs{padding-bottom:36px}
 .scroll.no-tabs-fab{padding-bottom:96px}
@@ -541,76 +568,133 @@ function branchSub(){
 function renderTabs(){ return ''; }
 
 function renderHomeHub(){
-  const newN = visibleCases('new').length;
-  const fupN = visibleCases('followup').length;
-  const wN = newN + fupN;
+  const newList = visibleCases('new');
+  const fupList = visibleCases('followup');
+  const newN = newList.length;
+  const fupN = fupList.length;
   const hasLate = state.cases.some(c=>matchBranch(c) && c.late);
   const cN = state.confirms.filter(x=>matchBranch(x) && x.status==='pending').length;
   const nN = state.noshows.filter(matchBranch).length;
-  const rcWait = visibleAppts().filter(a=>a.status==='wait').length;
+  const ccTotal = newN + fupN + cN + nN;
+
+  const waitList = visibleAppts().filter(a=>a.status==='wait');
+  const rcWait = waitList.length;
   const pN = state.yesterday.filter(x=>matchBranch(x) && x.status==='pending').length;
   const extraOn = hasExtraRcTab();
   const extraN = state.online.filter(x=>matchBranch(x) && x.status==='wait').length;
-  const totalDay = state.doneToday + wN;
-  const pct = totalDay ? Math.round((state.doneToday/totalDay)*100) : 100;
+  const rcTotal = rcWait + pN + (extraOn ? extraN : 0);
+
   const showCc = state.role==='hybrid' || state.role==='cc';
   const showRc = state.role==='hybrid' || state.role==='rc';
+  const remAll = (showCc ? ccTotal : 0) + (showRc ? rcWait : 0);
+  const totalShift = state.doneToday + remAll;
+  const pct = totalShift ? Math.round((state.doneToday/totalShift)*100) : 100;
+
+  const urgentLead = newList.find(c=>c.late) || newList[0];
+  const lateAppt = waitList.find(a=>a.late) || waitList[0];
 
   return `${statusBar()}
   <div class="hdr">
     <div>
-      <h1>MEDVO</h1>
-      <div class="sub">${branchSub()}</div>
+      <h1 style="font-size:25px">صباح الخير، سارة</h1>
+      <div class="sub">${branchSub()} · الخميس ٢٤ ديسمبر</div>
     </div>
     <div class="row gap8">
       <button class="icbtn" data-act="open-search" aria-label="بحث">${ic('search','s')}</button>
       <button class="icbtn" data-act="notif" aria-label="إشعارات">${ic('bell','s')}<span class="dot"></span></button>
     </div>
   </div>
-  ${showCc ? `<div class="prog"><span>إنجاز اليوم: ${state.doneToday} من ${totalDay}</span><span class="bar"><i style="width:${pct}%"></i></span></div>` : ''}
-  <div class="scroll no-tabs">
+
+  <div class="scroll no-tabs" style="padding-top:4px">
+    <!-- Layer 1: Luxury Emerald-Gold Anchor Hero Card -->
+    <div class="hero-card" style="margin:8px 0 0">
+      <div class="hero-top">
+        <div>
+          <div class="hero-lbl">المتبقي في شيفت النهارده</div>
+          <div class="hero-num">${remAll}<small>${showCc&&showRc?'حالة وموعد':showCc?'حالة متبقية':'منتظر الآن'}</small></div>
+        </div>
+        <span class="hero-chip">${pct}% منجز</span>
+      </div>
+      <div class="hero-prog">
+        <span class="hero-bar"><i style="width:${pct}%"></i></span>
+        <span>${state.doneToday} / ${totalShift}</span>
+      </div>
+      <div class="hero-acts">
+        ${showCc && urgentLead ? `<button class="hbtn solid" data-act="jump-case" data-id="${urgentLead.id}">${ic('phone','xs')} ابدأ أول حالة</button>` : ''}
+        ${showRc ? `<button class="hbtn ${showCc&&urgentLead?'glass':'solid'}" data-act="open-walkin">${ic('plus','xs')} حجز مباشر</button>` : ''}
+      </div>
+    </div>
+
+    <!-- Layer 2: Compact 4-in-a-row Monochromatic Action Cards -->
     ${showCc ? `
-      <div class="hub-sec">الكول سنتر <span class="ln"></span></div>
-      <div class="bento">
-        <button class="btile ${hasLate?'urgent':''}" data-act="go-screen" data-v="new">
-          <div class="btop"><div class="bic">${ic('sparkle','s')}</div><span class="bnum ${newN?'':'zero'}">${newN}</span></div>
-          <div class="bfoot"><span class="btitle">جديد</span>${hasLate?'<span class="bdot" title="حالة متأخرة"></span>':''}</div>
+    <div class="grid-card">
+      <div class="grid-hdr"><span>الكول سنتر</span><span class="cnt">${ccTotal} مفتوح</span></div>
+      <div class="g4">
+        <button class="gitem" data-act="go-screen" data-v="new">
+          <div class="gicon">${ic('sparkle','s')}${newN?`<span class="gbd ${hasLate?'red':''}">${newN}</span>`:''}</div>
+          <span class="glbl">جديد</span>
         </button>
-        <button class="btile" data-act="go-screen" data-v="followup">
-          <div class="btop"><div class="bic gold">${ic('clock','s')}</div><span class="bnum ${fupN?'':'zero'}">${fupN}</span></div>
-          <div class="bfoot"><span class="btitle">متابعة</span></div>
+        <button class="gitem" data-act="go-screen" data-v="followup">
+          <div class="gicon gold">${ic('clock','s')}${fupN?`<span class="gbd gold">${fupN}</span>`:''}</div>
+          <span class="glbl">متابعة</span>
         </button>
-        <button class="btile" data-act="go-screen" data-v="confirm">
-          <div class="btop"><div class="bic amber">${ic('calcheck','s')}</div><span class="bnum ${cN?'':'zero'}">${cN}</span></div>
-          <div class="bfoot"><span class="btitle">التأكيدات</span></div>
+        <button class="gitem" data-act="go-screen" data-v="confirm">
+          <div class="gicon">${ic('calcheck','s')}${cN?`<span class="gbd">${cN}</span>`:''}</div>
+          <span class="glbl">التأكيدات</span>
         </button>
-        <button class="btile" data-act="go-screen" data-v="noshow">
-          <div class="btop"><div class="bic red">${ic('userx','s')}</div><span class="bnum ${nN?'':'zero'}">${nN}</span></div>
-          <div class="bfoot"><span class="btitle">عدم حضور</span></div>
+        <button class="gitem" data-act="go-screen" data-v="noshow">
+          <div class="gicon">${ic('userx','s')}${nN?`<span class="gbd red">${nN}</span>`:''}</div>
+          <span class="glbl">عدم حضور</span>
         </button>
       </div>
-    ` : ''}
+    </div>` : ''}
 
     ${showRc ? `
-      <div class="hub-sec">الاستقبال <span class="ln"></span></div>
-      <div class="bento">
-        <button class="btile" data-act="go-screen" data-v="today">
-          <div class="btop"><div class="bic">${ic('home','s')}</div><span class="bnum ${rcWait?'':'zero'}">${rcWait}</span></div>
-          <div class="bfoot"><span class="btitle">اليوم</span></div>
+    <div class="grid-card">
+      <div class="grid-hdr"><span>الاستقبال</span><span class="cnt">${rcWait} منتظر الآن</span></div>
+      <div class="${extraOn?'g4':'g3'}">
+        <button class="gitem" data-act="go-screen" data-v="today">
+          <div class="gicon">${ic('home','s')}${rcWait?`<span class="gbd">${rcWait}</span>`:''}</div>
+          <span class="glbl">اليوم</span>
         </button>
-        <button class="btile" data-act="go-screen" data-v="pending">
-          <div class="btop"><div class="bic amber">${ic('history','s')}</div><span class="bnum ${pN?'':'zero'}">${pN}</span></div>
-          <div class="bfoot"><span class="btitle">معلّقة</span></div>
+        <button class="gitem" data-act="go-screen" data-v="pending">
+          <div class="gicon gold">${ic('history','s')}${pN?`<span class="gbd gold">${pN}</span>`:''}</div>
+          <span class="glbl">معلّقة</span>
         </button>
         ${extraOn ? `
-        <button class="btile" data-act="go-screen" data-v="extra">
-          <div class="btop"><div class="bic gold">${ic(extraRcIcon(),'s')}</div><span class="bnum ${extraN?'':'zero'}">${extraN}</span></div>
-          <div class="bfoot"><span class="btitle">${extraRcLabel()}</span></div>
+        <button class="gitem" data-act="go-screen" data-v="extra">
+          <div class="gicon">${ic(extraRcIcon(),'s')}${extraN?`<span class="gbd">${extraN}</span>`:''}</div>
+          <span class="glbl">${extraRcLabel()}</span>
         </button>` : ''}
-        <button class="btile primary-tile ${extraOn?'':'wide'}" data-act="open-walkin">
-          <div class="btop"><div class="bic">${ic('plus','s')}</div></div>
-          <div class="bfoot"><span class="btitle">حجز مباشر</span></div>
+        <button class="gitem" data-act="open-walkin">
+          <div class="gicon solid">${ic('plus','s')}</div>
+          <span class="glbl">حجز مباشر</span>
         </button>
+      </div>
+    </div>` : ''}
+
+    <!-- Layer 3: Contextual "Needs Attention Now" Live Strip -->
+    ${(showCc && urgentLead) || (showRc && lateAppt) ? `
+      <div class="att-hdr"><span>يحتاج انتباهك الآن</span></div>
+      <div class="att-card">
+        ${showCc && urgentLead ? `
+        <button class="att-row" data-act="jump-case" data-id="${urgentLead.id}">
+          <span class="att-dot"></span>
+          <div class="att-main">
+            <div class="att-n">${urgentLead.name}</div>
+            <div class="att-d">جديد · ${urgentLead.spec} · ${urgentLead.source}</div>
+          </div>
+          <span class="att-tag">${urgentLead.late ? `متأخر ${urgentLead.late}` : 'اتصال'}</span>
+        </button>` : ''}
+        ${showRc && lateAppt ? `
+        <button class="att-row" data-act="open-attend" data-id="${lateAppt.id}">
+          <span class="att-dot gold"></span>
+          <div class="att-main">
+            <div class="att-n">${lateAppt.name}</div>
+            <div class="att-d">الاستقبال · ${lateAppt.time} ${lateAppt.ampm} · ${lateAppt.doc}</div>
+          </div>
+          <span class="att-tag green">حضر ✓</span>
+        </button>` : ''}
       </div>
     ` : ''}
   </div>
