@@ -105,7 +105,10 @@ input{font-family:inherit}
 .qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .qname{font-size:14.5px;font-weight:700;color:var(--ink)}
 .qsub{font-size:12px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qprev{font-size:12px;color:var(--ink2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qprev{font-size:12px;color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qph{font-size:12px;color:var(--ink3);font-weight:500}
+.qside{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;flex:none;text-align:left;min-width:130px}
+.qside .qm{font-size:11.5px;color:var(--ink3);white-space:nowrap}
 .qend{display:flex;align-items:center;gap:6px;flex:none}
 
 /* 3. Left Live Action Workspace (ZERO POPUPS) */
@@ -636,9 +639,12 @@ function renderListPane(sel){
       <button class="qrow ${sel?.id===c.id?'on':''}" data-act="select" data-id="${c.id}">
         ${srcBadge(c.source)}
         <div class="qmain">
-          <div class="qtop"><span class="qname">${c.name}</span>${c.late?`<span class="pill red">متأخر ${c.late}</span>`:''}${c.tries>0?`<span class="pill amber">محاولة ${c.tries}/٣</span>`:''}</div>
-          <div class="qsub"><span class="ltr">${c.displayPhone}</span> · ${c.spec} · ${c.doc} · ${c.branch}</div>
+          <div class="qtop"><span class="qname">${c.name}</span><span class="qph ltr">${c.displayPhone}</span></div>
           <div class="qprev">${c.prevReason || c.ai}</div>
+        </div>
+        <div class="qside">
+          ${c.late?`<span class="pill red">متأخر ${c.late}</span>`:c.tries>0?`<span class="pill amber">محاولة ${c.tries}/٣</span>`:`<span class="pill gray">${scr==='new'?'جديد':'متابعة'}</span>`}
+          <span class="qm">${c.doc} · ${c.branch}</span>
         </div>
       </button>`).join('')}</div>`;
   }
@@ -651,8 +657,12 @@ function renderListPane(sel){
         <button class="qrow ${sel?.id===x.id?'on':''}" data-act="select" data-id="${x.id}">
           ${isFcfs()?'':`<div class="pbadge"><b>${x.time}</b><small>${x.ampm}</small></div>`}
           <div class="qmain">
-            <div class="qtop"><span class="qname">${x.name}</span>${waBadge(x.waStatus)}</div>
-            <div class="qsub"><span class="ltr">${fmtPh(x.phone)}</span> · ${x.spec} · ${x.doc} · ${x.branch}</div>
+            <div class="qtop"><span class="qname">${x.name}</span></div>
+            <div class="qsub"><span class="ltr">${fmtPh(x.phone)}</span> · ${x.spec}</div>
+          </div>
+          <div class="qside">
+            ${waBadge(x.waStatus)}
+            <span class="qm">${x.doc} · ${x.branch}</span>
           </div>
         </button>`).join('') : `<div class="empty"><h3>تم تأكيد كل المواعيد</h3><p>مفيش تأكيدات متبقية اليوم.</p></div>`}
       ${done.length?`<button class="grp" data-act="toggle-cf-done"><span>تم التعامل معهم (${done.length})</span><span class="ln"></span>${ic('chevdown','xs')}</button>`:''}
@@ -670,9 +680,12 @@ function renderListPane(sel){
       <button class="qrow ${sel?.id===x.id?'on':''}" data-act="select" data-id="${x.id}">
         ${srcBadge(x.source)}
         <div class="qmain">
-          <div class="qtop"><span class="qname">${x.name}</span><span class="pill red">عدم حضور</span></div>
-          <div class="qsub"><span class="ltr">${x.displayPhone}</span> · ${x.spec} · ${x.doc} · ${x.branch}</div>
+          <div class="qtop"><span class="qname">${x.name}</span><span class="qph ltr">${x.displayPhone}</span></div>
           <div class="qprev">موعد الغياب: ${x.missedAt}</div>
+        </div>
+        <div class="qside">
+          <span class="pill red">عدم حضور</span>
+          <span class="qm">${x.doc} · ${x.branch}</span>
         </div>
       </button>`).join('')}</div>`;
   }
@@ -686,8 +699,12 @@ function renderListPane(sel){
     const card = a => `<button class="qrow ${sel?.id===a.id?'on':''}" data-act="select" data-id="${a.id}">
       ${isFcfs()?'':`<div class="pbadge"><b>${a.time}</b><small>${a.ampm}</small></div>`}
       <div class="qmain">
-        <div class="qtop"><span class="qname">${a.name}</span>${a.late&&!isFcfs()?`<span class="pill red">${a.late}</span>`:''}</div>
-        <div class="qsub"><span class="ltr">${fmtPh(a.phone)}</span> · ${a.spec} · ${a.doc} · ${a.branch}</div>
+        <div class="qtop"><span class="qname">${a.name}</span></div>
+        <div class="qsub"><span class="ltr">${fmtPh(a.phone)}</span> · ${a.spec}</div>
+      </div>
+      <div class="qside">
+        ${a.late&&!isFcfs()?`<span class="pill red">${a.late}</span>`:`<span class="pill green">منتظر</span>`}
+        <span class="qm">${a.doc} · ${a.branch}</span>
       </div>
     </button>`;
     let html = '';
