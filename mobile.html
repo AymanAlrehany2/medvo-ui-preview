@@ -1272,32 +1272,31 @@ function renderSheet(){
     const nsMatches = q ? state.noshows.filter(x=>x.name.includes(q)||x.phone.includes(q)) : [];
     const ydMatches = q ? state.yesterday.filter(y=>y.name.includes(q)||y.phone.includes(q)) : [];
     const totalFound = apMatches.length + csMatches.length + cfMatches.length + nsMatches.length + ydMatches.length;
-    content = `<h3>بحث سريع</h3><div class="sh-sub">ابحث بالاسم أو رقم الموبايل واضغط على أي نتيجة للانتقال إليها</div>
+    const apStatus = (a)=> a.status==='attended' ? {t:'حضر',c:'green'} : a.status==='noshow' ? {t:'لم يحضر',c:'red'} : a.status==='cancelled' ? {t:'ملغي',c:'gray'} : {t:'محجوز اليوم',c:'green'};
+    content = `<h3>بحث سريع</h3><div class="sh-sub">اضغط على أي نتيجة للانتقال إلى حالتها مباشرة</div>
     <div style="margin-top:10px"><input class="inp" id="gSearch" placeholder="اكتب اسم المريض أو الرقم..." value="${s.q||''}"></div>
     <div class="sres">
-      ${apMatches.map(a=>`<div class="sitem" ${hasRc?`data-act="jump-search" data-v="today" data-id="${a.id}" style="cursor:pointer"`:''}>
+      ${apMatches.map(a=>{ const st=apStatus(a); return `<div class="sitem" data-act="${hasRc?'jump-search':'search-noaccess'}" data-v="${hasRc?'today':`الحالة في الاستقبال (${st.t})`}" data-id="${a.id}" style="cursor:pointer">
         <div><div class="n">${a.name}</div><div class="m">الحضور · ${a.time} ${a.ampm} · ${a.doc}</div></div>
-        ${hasRc ? `<button class="btn-soft" data-act="jump-search" data-v="today" data-id="${a.id}">عرض</button>` : `<span class="pill green">محجوز اليوم</span>`}
+        <span class="pill ${st.c}">${st.t}</span>
+      </div>`; }).join('')}
+      ${csMatches.map(c=>`<div class="sitem" data-act="${hasCc?'jump-case':state.role==='rc'?'walkin-from-case':'search-noaccess'}" data-v="حالة في الكول سنتر" data-id="${c.id}" style="cursor:pointer">
+        <div><div class="n">${c.name}</div><div class="m">${c.spec} · <span class="ltr">${c.displayPhone}</span></div></div>
+        <span class="pill ${c.seg==='followup'?'amber':'green'}">${c.seg==='followup'?'متابعة':'جديد'}</span>
       </div>`).join('')}
-      ${csMatches.map(c=>`<div class="sitem" ${hasCc?`data-act="jump-case" data-id="${c.id}" style="cursor:pointer"`:''}>
-        <div><div class="n">${c.name}</div><div class="m">${c.seg==='followup'?'متابعة':'جديد'} · <span class="ltr">${c.displayPhone}</span></div></div>
-        ${state.role==='owner' ? `<span class="pill gray">${c.seg==='followup'?'متابعة':'جديد'}</span>` : hasCc
-          ? `<button class="btn-soft" data-act="jump-case" data-id="${c.id}">عرض</button>`
-          : `<button class="btn-soft" data-act="walkin-from-case" data-id="${c.id}">+ حجز مباشر</button>`}
-      </div>`).join('')}
-      ${cfMatches.map(x=>`<div class="sitem" ${hasCc?`data-act="jump-search" data-v="confirm" data-id="${x.id}" style="cursor:pointer"`:''}>
+      ${cfMatches.map(x=>`<div class="sitem" data-act="${hasCc?'jump-search':'search-noaccess'}" data-v="${hasCc?'confirm':'الحالة في تأكيدات الكول سنتر'}" data-id="${x.id}" style="cursor:pointer">
         <div><div class="n">${x.name}</div><div class="m">التأكيدات · ${x.time} ${x.ampm} · ${x.doc}</div></div>
-        ${hasCc ? `<button class="btn-soft" data-act="jump-search" data-v="confirm" data-id="${x.id}">عرض</button>` : `<span class="pill gray">تأكيدات</span>`}
+        <span class="pill green">تأكيدات</span>
       </div>`).join('')}
-      ${nsMatches.map(x=>`<div class="sitem" ${hasCc?`data-act="jump-search" data-v="noshow" data-id="${x.id}" style="cursor:pointer"`:''}>
+      ${nsMatches.map(x=>`<div class="sitem" data-act="${hasCc?'jump-search':'search-noaccess'}" data-v="${hasCc?'noshow':'الحالة في عدم حضور الكول سنتر'}" data-id="${x.id}" style="cursor:pointer">
         <div><div class="n">${x.name}</div><div class="m">عدم حضور · ${x.missedAt}</div></div>
-        ${hasCc ? `<button class="btn-soft" data-act="jump-search" data-v="noshow" data-id="${x.id}">عرض</button>` : `<span class="pill gray">عدم حضور</span>`}
+        <span class="pill red">عدم حضور</span>
       </div>`).join('')}
-      ${ydMatches.map(y=>`<div class="sitem" ${hasRc?`data-act="jump-search" data-v="pending" data-id="${y.id}" style="cursor:pointer"`:''}>
+      ${ydMatches.map(y=>`<div class="sitem" data-act="${hasRc?'jump-search':'search-noaccess'}" data-v="${hasRc?'pending':'الحالة في الحجز المعلق بالاستقبال'}" data-id="${y.id}" style="cursor:pointer">
         <div><div class="n">${y.name}</div><div class="m">حجز معلق · ${y.dayLabel} · ${y.time} ${y.ampm}</div></div>
-        ${hasRc ? `<button class="btn-soft" data-act="jump-search" data-v="pending" data-id="${y.id}">عرض</button>` : `<span class="pill gray">حجز معلق</span>`}
+        <span class="pill amber">حجز معلق</span>
       </div>`).join('')}
-      ${q && !totalFound && state.role!=='owner' ? `<div class="sitem"><div><div class="n">رقم غير مسجل (${q})</div><div class="m">سجّله حجز مباشر فوراً</div></div><button class="btn-soft" data-act="walkin-new" data-q="${q}">+ حجز مباشر</button></div>`:''}
+      ${q && !totalFound && state.role!=='owner' ? `<div class="sitem" data-act="walkin-new" data-q="${q}" style="cursor:pointer"><div><div class="n">رقم غير مسجل (${q})</div><div class="m">اضغط لتسجيل حجز مباشر فوراً</div></div><span class="pill green">+ حجز مباشر</span></div>`:''}
     </div>`;
   }
 
@@ -1452,6 +1451,9 @@ document.addEventListener('click', (e)=>{
     setTimeout(()=>{ const el=document.querySelector(`[data-cid="${id}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },60);
     setTimeout(()=>{ if(state.highlightId===id){ state.highlightId=null; render(); } },2000);
     return;
+  }
+  if(act==='search-noaccess'){
+    state.sheet=null; showToast(val || 'الحالة خارج صلاحياتك الحالية'); return;
   }
   if(act==='open-branch'){ state.sheet={type:'branch'}; render(); return; }
   if(act==='pick-branch'){ state.branch=val; state.sheet=null; render(); return; }
