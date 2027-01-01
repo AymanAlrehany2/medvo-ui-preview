@@ -412,7 +412,6 @@
     [data-theme="dark"] .mobile-frame {
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
     }
-
   </style>
 </head>
 <body>
@@ -1532,9 +1531,14 @@
       const tabs = getReportTabs();
       return `
         <div class="space-y-4 max-w-[1380px]">
-          ${renderUnifiedReportFilterBar(false)}
-          <div class="seg-bar flex-wrap">
-            ${tabs.map(([id, lbl]) => `<button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${lbl}</button>`).join('')}
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="seg-bar flex-wrap">
+              ${tabs.map(([id, lbl]) => `<button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${lbl}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="exportData('Excel','التقرير الحالي')" class="btn-primary sm">${IC.download} Excel</button>
+              <button onclick="exportData('PDF','التقرير الحالي')" class="btn-soft sm neutral">${IC.file} PDF</button>
+            </div>
           </div>
           ${renderReportsBody(false)}
         </div>
@@ -1769,11 +1773,10 @@
         `;
       }
 
-      // Reports Mobile (Uniform 2-Column Equal-Size Report Tiles + Unified Filter Bar)
+      // Reports Mobile (Uniform 2-Column Equal-Size Report Tiles)
       const tabs = getReportTabs();
       return `
         ${renderMobileDateBranchBar(true)}
-        ${renderUnifiedReportFilterBar(true)}
         <div class="rep-grid-m">
           ${tabs.map(([id, lbl]) => `<button onclick="state.reportSub='${id}';render();" class="rep-tile-m ${state.reportSub === id ? 'on' : ''}">${lbl}</button>`).join('')}
         </div>
