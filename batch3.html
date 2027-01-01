@@ -457,7 +457,6 @@
     [data-theme="dark"] .mobile-frame {
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55) !important;
     }
-
   </style>
 </head>
 <body>
@@ -1294,15 +1293,15 @@
       `;
     }
 
-    // ===== DESKTOP & MOBILE: 4. COMPREHENSIVE RICH REPORTS SUITE (7 Full Modules) =====
+    // ===== DESKTOP & MOBILE: 4. COMPREHENSIVE RICH REPORTS SUITE (7 Clear Modules) =====
     const REPORT_TABS = [
-      ['funnel', 'القمع والتحويل'],
-      ['sources', 'المصادر والإعلانات'],
+      ['funnel', 'ملخص الأداء'],
+      ['sources', 'مصادر المرضى'],
       ['attendance', 'الحضور والغياب'],
-      ['team', 'أداء الفريق و SLA'],
-      ['branches', 'الفروع والأطباء والخدمات'],
-      ['loss', 'أسباب الإقفال'],
-      ['automation', 'أداء MEDVO التلقائي']
+      ['team', 'أداء الموظفين'],
+      ['branches', 'الفروع والأطباء'],
+      ['loss', 'أسباب عدم الحجز'],
+      ['automation', 'الرد والتأكيد التلقائي']
     ];
 
     function renderReportsBody(isMobile) {
@@ -1327,10 +1326,10 @@
             `).join('')}
           </div>
           <div class="s-card p-5 space-y-3.5">
-            <h3 class="text-[14.5px] font-bold s-ink">تفصيل القمع ونقاط التسرب</h3>
+            <h3 class="text-[14.5px] font-bold s-ink">رحلة المريض من أول رسالة حتى الزيارة</h3>
             ${[
               { lbl: '1. إجمالي الاستفسارات', val: k.leads, pct: 100, drop: 'كل القنوات' },
-              { lbl: '2. تم حجز ميعاد', val: k.booked, pct: k.convPct, drop: `تسرب ${100 - k.convPct}% قبل الحجز` },
+              { lbl: '2. تم حجز ميعاد', val: k.booked, pct: k.convPct, drop: `${k.convPct}% حجزوا` },
               { lbl: '3. تأكيد الميعاد قبل الزيارة', val: k.autoConfReplied, pct: Math.round((k.autoConfReplied / k.leads) * 100), drop: `تأكيد ${k.autoConfPct}% من الحجوزات` },
               { lbl: '4. الحضور الفعلي بالمركز', val: k.attended, pct: Math.round((k.attended / k.leads) * 100), drop: `غياب ${k.noshowPct}%` },
               { lbl: '5. إضافة خدمة مع الكشف', val: k.upsell, pct: Math.round((k.upsell / k.leads) * 100), drop: `${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}% من الحاضرين` }
@@ -1399,9 +1398,9 @@
       if (state.reportSub === 'team') {
         return `
           <div class="s-card p-5 space-y-3 overflow-x-auto">
-            <h3 class="text-[14.5px] font-bold s-ink">تقرير أداء الفريق والالتزام بالـ SLA</h3>
+            <h3 class="text-[14.5px] font-bold s-ink">تقرير أداء الموظفين وسرعة الاستجابة</h3>
             <table class="s-table">
-              <thead><tr><th>الموظف</th><th>الصلاحية</th><th>الفرع</th><th>التحويل %</th><th>سرعة الرد</th><th>الالتزام SLA</th><th>حضور مسجّل</th><th>خدمات</th></tr></thead>
+              <thead><tr><th>الموظف</th><th>الصلاحية</th><th>الفرع</th><th>التحويل %</th><th>سرعة الرد</th><th>الالتزام بالوقت</th><th>حضور مسجّل</th><th>خدمات</th></tr></thead>
               <tbody>
                 ${TEAM.map(e => `
                   <tr>
@@ -1463,7 +1462,7 @@
       if (state.reportSub === 'loss') {
         return `
           <div class="s-card p-5 space-y-4">
-            <h3 class="text-[14.5px] font-bold s-ink">تحليل أسباب الإقفال وعدم التحويل</h3>
+            <h3 class="text-[14.5px] font-bold s-ink">أسباب عدم الحجز وإقفال الحالات</h3>
             <div class="space-y-3.5 max-w-2xl">
               ${LOSS_REASONS.map(r => `
                 <div class="space-y-1.5">
