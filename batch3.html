@@ -70,7 +70,6 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .ltr { direction: ltr; unicode-bidi: bidi-override; display: inline-block; }
 
-    /* Studio Preview Header */
     .studio-hdr { position: sticky; top: 0; z-index: 50; background: var(--bg-surface); border-bottom: 1px solid var(--border-hair); }
     .s-card { background: var(--bg-surface); border: 1px solid var(--border-hair); box-shadow: var(--shadow-sm); border-radius: 16px; }
     .s-subtle { background: var(--bg-subtle); }
@@ -81,7 +80,6 @@
     .s-btn { background: var(--brand); color: #fff; border-radius: 10px; font-weight: 700; transition: 140ms ease; }
     .s-btn:hover { background: var(--brand-hover); }
 
-    /* Unified v2.0 Buttons */
     .btn-primary {
       height: 34px; padding: 0 14px; border-radius: 11px;
       background: var(--brand); color: #FFFFFF; border: 1px solid var(--brand);
@@ -95,8 +93,7 @@
 
     .btn-soft {
       height: 34px; padding: 0 12px; border-radius: 11px;
-      background: var(--brand-soft); color: var(--brand);
-      border: 1px solid var(--brand-line);
+      background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line);
       font-size: 12.5px; font-weight: 700;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       white-space: nowrap; transition: background .14s ease;
@@ -106,7 +103,7 @@
     .btn-soft.neutral:hover { background: var(--bg-hover); color: var(--ink); border-color: var(--border-strong); }
     .btn-soft.sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 10px; }
     .btn-soft.full { width: 100%; height: 38px; font-size: 13px; }
-    .btn-soft:disabled { opacity: .45; pointer-events: none; }
+    .btn-soft:disabled, .btn-primary:disabled { opacity: .4; pointer-events: none; }
 
     .bd-red {
       min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px;
@@ -136,44 +133,40 @@
       font-size: 12.5px; font-weight: 700; flex: none;
     }
 
-    /* Profile Pill Button on Mobile (Clear Brand Colors + Text "حسابي") */
     .acc-btn {
       height: 34px; padding: 0 12px 0 10px; border-radius: 999px;
-      background: var(--brand-soft); color: var(--brand);
-      border: 1.5px solid var(--brand-line);
-      font-size: 12px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 6px; flex: none;
+      background: var(--brand-soft); color: var(--brand); border: 1.5px solid var(--brand-line);
+      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; flex: none;
     }
-    .acc-btn .dot-ic {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: var(--brand); color: #fff;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
+    .acc-btn .dot-ic { width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 
     .sw { width: 40px; height: 22px; border-radius: 11px; background: var(--border-strong); position: relative; flex: none; transition: background .15s; border: 0; }
     .sw::after { content: ''; position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s; }
     .sw.on { background: var(--brand); }
     .sw.on::after { transform: translateX(-18px); }
 
-    /* Equal-Height Grid Utility */
     .eq-grid { display: grid; align-items: stretch; }
     .eq-grid > * { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
 
-    /* Unified Metrics Strip */
-    .metric-strip {
-      background: var(--bg-surface); border: 1px solid var(--border-hair);
-      border-radius: 16px; box-shadow: var(--shadow-sm); display: grid; overflow: hidden;
+    /* Uniform Mobile Report Selector Grid (Every Button Exact Same Height & Width) */
+    .rep-grid-m { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .rep-tile-m {
+      height: 40px; padding: 0 10px; border-radius: 12px;
+      border: 1px solid var(--border-hair); background: var(--bg-surface);
+      color: var(--ink-soft); font-size: 12px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      transition: all .14s ease;
     }
+    .rep-tile-m.on { background: var(--brand); color: #FFFFFF; border-color: var(--brand); font-weight: 700; }
+
+    .metric-strip { background: var(--bg-surface); border: 1px solid var(--border-hair); border-radius: 16px; box-shadow: var(--shadow-sm); display: grid; overflow: hidden; }
     .m-cell {
-      padding: 15px 18px; text-align: right; background: transparent; border: 0;
-      border-left: 1px solid var(--border-hair);
-      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-      transition: background .14s ease;
+      padding: 15px 18px; text-align: right; background: transparent; border: 0; border-left: 1px solid var(--border-hair);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px; transition: background .14s ease;
     }
     .m-cell:last-child { border-left: 0; }
     .m-cell:hover { background: var(--bg-hover); }
 
-    /* Compact Data Table */
     .s-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: right; }
     .s-table th { font-size: 11px; font-weight: 500; color: var(--ink-faint); padding: 8px 10px; border-bottom: 1px solid var(--border-hair); white-space: nowrap; }
     .s-table td { padding: 10px 10px; border-bottom: 1px solid var(--border-hair); color: var(--ink); vertical-align: middle; }
@@ -182,37 +175,30 @@
 
     .mh-stat { background: var(--bg-hover); border: 1px solid var(--border-hair); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; justify-content: space-between; }
     .mh-chip {
-      height: 28px; padding: 0 9px; border-radius: 999px;
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11.5px; font-weight: 500;
-      background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line);
+      height: 28px; padding: 0 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 500; background: var(--brand-soft); color: var(--brand); border: 1px solid var(--brand-line);
     }
     .mh-chip.off { background: var(--bg-hover); color: var(--ink-faint); border-style: dashed; border-color: var(--border-strong); }
     .mh-chip.off:hover { border-color: var(--brand); color: var(--brand); }
 
-    /* Custom Brand Date Calendar Popover */
+    /* Multi-Month / Multi-Year Brand Calendar */
     .cal-wrap { position: relative; }
     .cal-pop {
-      position: absolute; top: calc(100% + 8px); left: 0; width: 290px; z-index: 60;
+      position: absolute; top: calc(100% + 8px); left: 0; width: 304px; z-index: 60;
       background: var(--bg-surface); border: 1px solid var(--border-strong);
       border-radius: 16px; padding: 14px; box-shadow: 0 14px 36px rgba(10,37,25,.16);
       display: flex; flex-direction: column; gap: 10px;
     }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
-    .cal-day {
-      height: 30px; border-radius: 8px; border: 0; background: transparent;
-      font-size: 12px; color: var(--ink); font-weight: 500;
-    }
-    .cal-day:hover { background: var(--bg-hover); }
+    .cal-day { height: 30px; border-radius: 8px; border: 0; background: transparent; font-size: 12px; color: var(--ink); font-weight: 500; }
+    .cal-day:hover:not(:disabled) { background: var(--bg-hover); }
     .cal-day.in { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
     .cal-day.edge { background: var(--brand); color: #FFFFFF; font-weight: 700; }
+    .cal-day:disabled { opacity: .28; cursor: not-allowed; text-decoration: line-through; }
 
-    /* ===== DESKTOP SHELL ===== */
+    /* Desktop Shell */
     .desk-shell { display: flex; width: 100%; height: calc(100vh - 50px); min-height: 680px; background: var(--bg-app); overflow: hidden; }
-    .desk-sb {
-      width: 236px; flex: none; background: var(--bg-surface); border-left: 1px solid var(--border-hair);
-      display: flex; flex-direction: column; padding: 16px 12px; gap: 10px; overflow-y: auto;
-    }
+    .desk-sb { width: 236px; flex: none; background: var(--bg-surface); border-left: 1px solid var(--border-hair); display: flex; flex-direction: column; padding: 16px 12px; gap: 10px; overflow-y: auto; }
     .desk-sb::-webkit-scrollbar { width: 0; }
     .sb-brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 10px; border-bottom: 1px solid var(--border-hair); }
     .sb-logo { width: 28px; height: 28px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; }
@@ -220,8 +206,7 @@
     .nav-btn {
       width: 100%; height: 38px; padding: 0 10px; border-radius: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 13.5px; font-weight: 500; color: var(--ink-soft);
-      background: transparent; border: 0; text-align: right; transition: background .14s ease;
+      font-size: 13.5px; font-weight: 500; color: var(--ink-soft); background: transparent; border: 0; text-align: right; transition: background .14s ease;
     }
     .nav-btn:hover { background: var(--bg-hover); color: var(--ink); }
     .nav-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
@@ -229,10 +214,7 @@
     .nav-link { text-decoration: none; }
 
     .desk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative; }
-    .desk-top {
-      height: 60px; flex: none; background: var(--bg-surface); border-bottom: 1px solid var(--border-hair);
-      padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    }
+    .desk-top { height: 60px; flex: none; background: var(--bg-surface); border-bottom: 1px solid var(--border-hair); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .desk-content { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 32px; }
     .desk-content.no-pad { padding: 0; overflow: hidden; display: flex; }
     .desk-content::-webkit-scrollbar { width: 6px; }
@@ -241,10 +223,7 @@
     .split-list { flex: 1; min-width: 0; overflow-y: auto; padding: 18px 22px 28px; display: flex; flex-direction: column; gap: 10px; }
     .split-list::-webkit-scrollbar { width: 6px; }
     .split-list::-webkit-scrollbar-thumb { background: var(--border-hair); border-radius: 4px; }
-    .split-detail {
-      width: 420px; flex: none; background: var(--bg-surface); border-right: 1px solid var(--border-hair);
-      display: flex; flex-direction: column; height: 100%; overflow: hidden;
-    }
+    .split-detail { width: 420px; flex: none; background: var(--bg-surface); border-right: 1px solid var(--border-hair); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
     .sd-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--border-hair); flex: none; }
     .sd-body { flex: 1; overflow-y: auto; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 12px; }
     .sd-body::-webkit-scrollbar { width: 5px; }
@@ -263,24 +242,12 @@
     .emp-stat b { display: block; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.15; }
     .emp-stat span { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
 
-    .pbar { width: 100%; height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
-    .pbar > i { display: block; height: 100%; border-radius: 999px; background: var(--brand); }
-
-    .sel-sm {
-      height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border-hair);
-      background: var(--bg-hover); color: var(--ink); font-size: 12.5px; font-weight: 500; outline: none; cursor: pointer;
-    }
+    .sel-sm { height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border-hair); background: var(--bg-hover); color: var(--ink); font-size: 12.5px; font-weight: 500; outline: none; cursor: pointer; }
     .sel-sm:focus { border-color: var(--brand); }
     .seg-bar { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--bg-hover); border: 1px solid var(--border-hair); gap: 2px; }
-    .seg-btn {
-      height: 27px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent;
-      color: var(--ink-soft); font-size: 12px; font-weight: 500; transition: 130ms ease; white-space: nowrap;
-    }
+    .seg-btn { height: 27px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: var(--ink-soft); font-size: 12px; font-weight: 500; transition: 130ms ease; white-space: nowrap; }
     .seg-btn.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
-    .inp-sm {
-      height: 36px; border-radius: 11px; background: var(--bg-surface); border: 1px solid var(--border-hair);
-      padding: 0 34px 0 12px; font-size: 13px; color: var(--ink); outline: none; width: 100%;
-    }
+    .inp-sm { height: 36px; border-radius: 11px; background: var(--bg-surface); border: 1px solid var(--border-hair); padding: 0 34px 0 12px; font-size: 13px; color: var(--ink); outline: none; width: 100%; }
     .inp-sm:focus { border-color: var(--brand); }
 
     .tl-item { position: relative; padding-right: 18px; padding-bottom: 13px; }
@@ -289,13 +256,12 @@
     .tl-dot { position: absolute; right: 0; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); border: 2px solid var(--bg-surface); box-shadow: 0 0 0 1px var(--brand-line); }
     .tl-dot.red { background: var(--danger); box-shadow: 0 0 0 1px var(--danger-soft); }
 
-    /* ===== MOBILE FRAME (390px — FIXED FLEX-SHRINK BUG) ===== */
+    /* Mobile Frame */
     .mobile-stage { padding: 16px 12px 28px; display: flex; justify-content: center; }
     .mobile-frame {
       position: relative; width: 390px; max-width: 390px; height: 844px;
       border-radius: 42px; overflow: hidden; background: var(--bg-app);
-      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.18);
-      display: flex; flex-direction: column;
+      box-shadow: 0 18px 50px rgba(10, 44, 34, 0.18); display: flex; flex-direction: column;
     }
     [data-theme="dark"] .mobile-frame { box-shadow: 0 22px 60px rgba(0,0,0,.55); }
     .m-top { padding: 26px 16px 10px; background: var(--bg-app); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; }
@@ -310,11 +276,7 @@
       box-shadow: 0 10px 28px rgba(10,37,25,.12);
     }
     [data-theme="dark"] .m-nav-wrap { background: rgba(19,28,24,.92); box-shadow: 0 12px 30px rgba(0,0,0,.45); }
-    .m-tab {
-      height: 48px; border-radius: 20px; border: 0; background: transparent;
-      color: var(--ink-faint); font-size: 11px; font-weight: 500;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    }
+    .m-tab { height: 48px; border-radius: 20px; border: 0; background: transparent; color: var(--ink-faint); font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     .m-tab.on { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
 
     .m-subpage { position: absolute; inset: 0; z-index: 35; background: var(--bg-app); display: flex; flex-direction: column; animation: fade .14s ease-out; }
@@ -322,6 +284,11 @@
     .m-sub-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
     .m-sub-body > * { flex-shrink: 0; }
     .m-sub-body::-webkit-scrollbar { width: 0; }
+
+    /* Light Overlay Sheet for Mobile Custom Calendar (Does NOT Take Full Screen) */
+    .m-sheet-bg { position: absolute; inset: 0; background: rgba(10,20,16,.44); z-index: 45; display: flex; align-items: flex-end; animation: fade .14s ease-out; }
+    .m-sheet { width: 100%; background: var(--bg-surface); border-radius: 26px 26px 0 0; padding: 10px 16px 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 30px rgba(0,0,0,.18); }
+    .m-grab { width: 38px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 2px; }
 
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
@@ -452,7 +419,7 @@
 
   <!-- STUDIO PREVIEW BAR -->
   <header class="studio-hdr">
-    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="px-4 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="text-xs font-bold s-soft">معاينة التصميم</span>
         <nav class="flex items-center gap-1 text-xs overflow-x-auto no-scrollbar">
@@ -466,7 +433,11 @@
         </nav>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <div class="seg-bar">
+          <button id="org-center" onclick="setOrgMode('center')" class="seg-btn on">مركز بفروع</button>
+          <button id="org-single" onclick="setOrgMode('single')" class="seg-btn">عيادة واحدة</button>
+        </div>
         <div class="seg-bar">
           <button id="role-owner" onclick="setRole('owner')" class="seg-btn on">صاحب المركز</button>
           <button id="role-manager" onclick="setRole('manager')" class="seg-btn">مدير المركز</button>
@@ -498,7 +469,8 @@
       tiktok: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>`,
       google: `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.05 1.05-2.36 1.67-4.66 1.67-3.86 0-6.99-3.14-6.99-7s3.13-7 6.99-7c2.03 0 3.55.8 4.65 1.85l2.31-2.31C18.92 3.63 16.22 2.5 12.48 2.5 6.75 2.5 2 7.25 2 13s4.75 10.5 10.48 10.5c3.08 0 5.4-1.02 7.22-2.92 1.88-1.88 2.47-4.53 2.47-6.68 0-.65-.05-1.27-.15-1.82h-9.54z"/></svg>`,
       phone: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
-      walkin: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+      walkin: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>`,
+      referral: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
     };
 
     const IC = {
@@ -520,99 +492,116 @@
       phone: `<svg class="ic s" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`
     };
 
+    // System Start Date (First Real DB Activity) & Today Cap
+    const SYS_START = new Date(2025, 5, 1);   // 1 June 2025 (first real DB record)
+    const TODAY = new Date(2027, 0, 1);       // 1 January 2027 (today — no future dates allowed)
+    const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
     const state = {
+      orgMode: 'center',     // 'center' (multi-branch/docs/staff) | 'single' (1 clinic, 1 doc, 1 staff)
       role: 'owner',
       plan: 'wa',
       viewport: 'desktop',
       theme: 'light',
       tab: 'dashboard',
       period: '7d',          // 'today' | '7d' | 'month' | 'custom'
-      customFrom: 5,
-      customTo: 18,
+      calYear: 2026,
+      calMonth: 11,          // December 2026 (0-indexed)
+      customStart: '2026-12-10',
+      customEnd: '2027-01-01',
       calOpen: false,
-      branch: 'all',         // 'all' | 'maadi' | 'manial' | 'nasr'
+      branch: 'all',
+      repDoctor: 'all',
+      repSource: 'all',
+      repStaff: 'all',
       dashTableMode: 'sources',
       selectedEmpId: 'e1',
       patQuery: '',
       patPage: 1,
       patPerPage: 6,
       selectedPatId: 'p1',
-      reportSub: 'funnel',   // 'funnel' | 'automation' | 'sources' | 'attendance' | 'team' | 'branches' | 'loss'
-      mobileSub: null        // null | 'profile' | 'emp' | 'pat' | 'cal'
+      reportSub: 'funnel',
+      mobileSub: null,       // null | 'profile' | 'emp' | 'pat'
+      mobileCalOpen: false   // Light bottom sheet overlay, NOT full screen
     };
 
     const BRANCH_LABELS = { all: 'كل الفروع', maadi: 'فرع المعادي', manial: 'فرع المنيل', nasr: 'فرع مدينة نصر' };
     const BRANCH_MULT = { all: 1, maadi: 0.44, manial: 0.34, nasr: 0.22 };
+    const SOURCE_MULT = { all: 1, whatsapp: 0.42, google: 0.16, phone: 0.14, walkin: 0.1, referral: 0.08, facebook: 0.24, instagram: 0.15, tiktok: 0.1 };
+    const DOC_MULT = { all: 1, d1: 0.42, d2: 0.34, d3: 0.24 };
+
+    function fmtISO(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+    function parseISO(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+    function fmtArDate(s) { const dt = parseISO(s); return `${dt.getDate()} ${AR_MONTHS[dt.getMonth()]} ${dt.getFullYear()}`; }
 
     function getPeriodMult() {
       if (state.period === 'today') return 0.18;
       if (state.period === '7d') return 1;
       if (state.period === 'month') return 3.8;
-      const days = Math.max(1, Math.abs(state.customTo - state.customFrom) + 1);
+      const d1 = parseISO(state.customStart), d2 = parseISO(state.customEnd);
+      const days = Math.max(1, Math.round(Math.abs(d2 - d1) / 86400000) + 1);
       return +(days / 7).toFixed(2);
     }
     function getPeriodLabel() {
       if (state.period === 'today') return 'اليوم';
       if (state.period === '7d') return 'آخر 7 أيام';
       if (state.period === 'month') return 'هذا الشهر';
-      const a = Math.min(state.customFrom, state.customTo);
-      const b = Math.max(state.customFrom, state.customTo);
-      return `${a} إلى ${b} يناير`;
+      return `${fmtArDate(state.customStart)} - ${fmtArDate(state.customEnd)}`;
     }
 
-    // ===== UNIFIED TEAM DATA =====
+    // ===== TEAM DATA (Supports Multi-Branch & All-Branches Employees!) =====
     const TEAM = [
       {
-        id: 'e1', name: 'ندى محمود', init: 'ن م', roleType: 'both', roleLbl: 'كول سنتر + استقبال', branchKey: 'maadi', branch: 'فرع المعادي', active: true,
-        assigned: 84, booked: 41, conv: 49, avgResp: '5 د', slaPct: 94, overdue: 2, recovered: 8,
+        id: 'e1', name: 'ندى محمود', init: 'ن م', roleType: 'both', roleLbl: 'كول سنتر + استقبال',
+        branches: ['maadi', 'manial', 'nasr'], branchTxt: 'كل الفروع', active: true,
+        assigned: 84, booked: 41, conv: 49, avgResp: '5 د', slaPct: 94, overdue: 2,
         attended: 62, walkin: 9, upsell: 19, pending: 1,
         cases: [
           { name: 'محمود عبد الرحمن', phone: '01028451920', kind: 'جديد · كول سنتر', tag: 'متأخر 28 د', bad: true, doctor: 'د. طارق منصور', platform: 'whatsapp' },
-          { name: 'خالد محسن', phone: '01015543210', kind: 'حجز معلق · استقبال', tag: 'أمس', bad: true, doctor: 'د. طارق منصور', platform: 'whatsapp' },
-          { name: 'سلمى حسام الدين', phone: '01154328810', kind: 'متابعة · كول سنتر', tag: 'في الموعد', bad: false, doctor: 'د. سارة علي', platform: 'facebook' }
+          { name: 'خالد محسن', phone: '01015543210', kind: 'حجز معلق · استقبال', tag: 'أمس', bad: true, doctor: 'د. طارق منصور', platform: 'whatsapp' }
         ]
       },
       {
-        id: 'e2', name: 'كريم عادل', init: 'ك ع', roleType: 'cc', roleLbl: 'كول سنتر', branchKey: 'manial', branch: 'فرع المنيل', active: true,
-        assigned: 76, booked: 34, conv: 45, avgResp: '7 د', slaPct: 91, overdue: 1, recovered: 6,
+        id: 'e2', name: 'كريم عادل', init: 'ك ع', roleType: 'cc', roleLbl: 'كول سنتر',
+        branches: ['maadi', 'manial'], branchTxt: 'المعادي، المنيل', active: true,
+        assigned: 76, booked: 34, conv: 45, avgResp: '7 د', slaPct: 91, overdue: 1,
         attended: 0, walkin: 0, upsell: 0, pending: 0,
         cases: [
-          { name: 'هبة الله جمال', phone: '01099812340', kind: 'جديد · كول سنتر', tag: 'متأخر 19 د', bad: true, doctor: 'د. محمد عبد الله', platform: 'whatsapp' },
-          { name: 'طارق فؤاد', phone: '01122003344', kind: 'تأكيد حجز', tag: 'في الموعد', bad: false, doctor: 'د. طارق منصور', platform: 'instagram' }
+          { name: 'هبة الله جمال', phone: '01099812340', kind: 'جديد · كول سنتر', tag: 'متأخر 19 د', bad: true, doctor: 'د. محمد عبد الله', platform: 'whatsapp' }
         ]
       },
       {
-        id: 'e3', name: 'سارة عبد الحميد', init: 'س ع', roleType: 'rec', roleLbl: 'استقبال', branchKey: 'maadi', branch: 'فرع المعادي', active: true,
-        assigned: 0, booked: 0, conv: 0, avgResp: '-', slaPct: 98, overdue: 0, recovered: 0,
+        id: 'e3', name: 'سارة عبد الحميد', init: 'س ع', roleType: 'rec', roleLbl: 'استقبال',
+        branches: ['maadi'], branchTxt: 'فرع المعادي', active: true,
+        assigned: 0, booked: 0, conv: 0, avgResp: '-', slaPct: 98, overdue: 0,
         attended: 96, walkin: 14, upsell: 28, pending: 2,
         cases: [
-          { name: 'دينا مصطفى', phone: '01143322119', kind: 'حجز معلق · استقبال', tag: 'أمس', bad: true, doctor: 'د. سارة علي', platform: 'whatsapp' },
-          { name: 'ياسمين فاروق', phone: '01222340044', kind: 'منتظر اليوم · استقبال', tag: 'اليوم', bad: false, doctor: 'د. طارق منصور', platform: 'whatsapp' }
+          { name: 'دينا مصطفى', phone: '01143322119', kind: 'حجز معلق · استقبال', tag: 'أمس', bad: true, doctor: 'د. سارة علي', platform: 'whatsapp' }
         ]
       },
       {
-        id: 'e4', name: 'مريم سامح', init: 'م س', roleType: 'both', roleLbl: 'كول سنتر + استقبال', branchKey: 'nasr', branch: 'فرع مدينة نصر', active: true,
-        assigned: 62, booked: 25, conv: 40, avgResp: '9 د', slaPct: 89, overdue: 0, recovered: 4,
+        id: 'e4', name: 'مريم سامح', init: 'م س', roleType: 'both', roleLbl: 'كول سنتر + استقبال',
+        branches: ['nasr'], branchTxt: 'فرع مدينة نصر', active: true,
+        assigned: 62, booked: 25, conv: 40, avgResp: '9 د', slaPct: 89, overdue: 0,
         attended: 48, walkin: 7, upsell: 14, pending: 0,
-        cases: [
-          { name: 'أمل إبراهيم', phone: '01061239988', kind: 'متابعة · كول سنتر', tag: 'في الموعد', bad: false, doctor: 'د. سارة علي', platform: 'whatsapp' }
-        ]
+        cases: []
       },
       {
-        id: 'e5', name: 'أحمد جلال', init: 'أ ج', roleType: 'rec', roleLbl: 'استقبال', branchKey: 'manial', branch: 'فرع المنيل', active: true,
-        assigned: 0, booked: 0, conv: 0, avgResp: '-', slaPct: 100, overdue: 0, recovered: 0,
+        id: 'e5', name: 'أحمد جلال', init: 'أ ج', roleType: 'rec', roleLbl: 'استقبال',
+        branches: ['manial'], branchTxt: 'فرع المنيل', active: true,
+        assigned: 0, booked: 0, conv: 0, avgResp: '-', slaPct: 100, overdue: 0,
         attended: 78, walkin: 9, upsell: 19, pending: 0,
         cases: []
       },
       {
-        id: 'e6', name: 'يوسف هشام', init: 'ي ه', roleType: 'cc', roleLbl: 'كول سنتر', branchKey: 'maadi', branch: 'فرع المعادي', active: false,
-        assigned: 38, booked: 14, conv: 37, avgResp: '12 د', slaPct: 82, overdue: 0, recovered: 2,
+        id: 'e6', name: 'يوسف هشام', init: 'ي ه', roleType: 'cc', roleLbl: 'كول سنتر',
+        branches: ['maadi'], branchTxt: 'فرع المعادي', active: false,
+        assigned: 38, booked: 14, conv: 37, avgResp: '12 د', slaPct: 82, overdue: 0,
         attended: 0, walkin: 0, upsell: 0, pending: 0,
         cases: []
       }
     ];
 
-    // ===== PATIENTS DATABASE (Multi-Branch Support: Each patient tracks ALL visited branches) =====
     const PATIENTS = [
       { id: 'p1', name: 'ياسمين فاروق', phone: '01222340044', branches: ['maadi', 'manial'], branchTxt: 'المعادي، المنيل', platform: 'whatsapp', visits: 3, totalPaid: 1450, lastVisit: 'اليوم',
         history: [
@@ -625,35 +614,26 @@
           { type: 'حضور', title: 'حضور كشف عظام', meta: 'د. طارق منصور · المعادي · اليوم', bad: false },
           { type: 'حضور', title: 'حضور كشف باطنة', meta: 'د. محمد عبد الله · المنيل · قبل شهرين', bad: false }
         ] },
-      { id: 'p3', name: 'رامي سعيد محمد', phone: '01122340033', branches: ['manial'], branchTxt: 'فرع المنيل', platform: 'whatsapp', visits: 4, totalPaid: 1950, lastVisit: 'أمس',
+      { id: 'p3', name: 'رامي سعيد محمد', phone: '01122340033', branches: ['manial'], branchTxt: 'فرع المنيل', platform: 'referral', visits: 4, totalPaid: 1950, lastVisit: 'أمس',
         history: [
           { type: 'حضور', title: 'حضور كشف باطنة + رسم قلب (200 ج)', meta: 'د. محمد عبد الله · المنيل · أمس', bad: false },
-          { type: 'عدم حضور', title: 'عدم حضور لموعد متابعة', meta: 'د. محمد عبد الله · المنيل · قبل أسبوعين', bad: true },
-          { type: 'حضور', title: 'حضور كشف باطنة', meta: 'د. محمد عبد الله · المنيل · قبل شهر', bad: false }
+          { type: 'عدم حضور', title: 'عدم حضور لموعد متابعة', meta: 'د. محمد عبد الله · المنيل · قبل أسبوعين', bad: true }
         ] },
       { id: 'p4', name: 'عمرو شريف', phone: '01227761104', branches: ['manial'], branchTxt: 'فرع المنيل', platform: 'instagram', visits: 1, totalPaid: 400, lastVisit: 'أمس',
-        history: [
-          { type: 'عدم حضور', title: 'عدم حضور لموعد باطنة', meta: 'د. محمد عبد الله · المنيل · أمس', bad: true },
-          { type: 'حجز', title: 'حجز كشف باطنة', meta: 'د. محمد عبد الله · المنيل · قبل 3 أيام', bad: false }
-        ] },
+        history: [{ type: 'عدم حضور', title: 'عدم حضور لموعد باطنة', meta: 'د. محمد عبد الله · المنيل · أمس', bad: true }] },
       { id: 'p5', name: 'منى خالد محمود', phone: '01094455123', branches: ['nasr'], branchTxt: 'فرع مدينة نصر', platform: 'whatsapp', visits: 2, totalPaid: 1100, lastVisit: 'قبل يومين',
-        history: [
-          { type: 'حضور', title: 'حضور كشف جلدية + جلسة ليزر (700 ج)', meta: 'د. سارة علي · مدينة نصر · قبل يومين', bad: false }
-        ] },
+        history: [{ type: 'حضور', title: 'حضور كشف جلدية + جلسة ليزر (700 ج)', meta: 'د. سارة علي · مدينة نصر · قبل يومين', bad: false }] },
       { id: 'p6', name: 'خالد محسن إبراهيم', phone: '01015543210', branches: ['maadi'], branchTxt: 'فرع المعادي', platform: 'phone', visits: 1, totalPaid: 450, lastVisit: 'قبل 3 أيام',
         history: [{ type: 'حضور', title: 'حضور كشف عظام', meta: 'د. طارق منصور · المعادي · قبل 3 أيام', bad: false }] },
       { id: 'p7', name: 'دينا مصطفى كامل', phone: '01143322119', branches: ['maadi', 'manial'], branchTxt: 'المعادي، المنيل', platform: 'whatsapp', visits: 3, totalPaid: 1350, lastVisit: 'قبل 4 أيام',
-        history: [
-          { type: 'حضور', title: 'حضور + سونار مفصل (350 ج)', meta: 'د. طارق منصور · المعادي · قبل 4 أيام', bad: false },
-          { type: 'حضور', title: 'حضور كشف باطنة', meta: 'د. محمد عبد الله · المنيل · الشهر الماضي', bad: false }
-        ] },
+        history: [{ type: 'حضور', title: 'حضور + سونار مفصل (350 ج)', meta: 'د. طارق منصور · المعادي · قبل 4 أيام', bad: false }] },
       { id: 'p8', name: 'وليد أشرف حسن', phone: '01066554433', branches: ['nasr'], branchTxt: 'فرع مدينة نصر', platform: 'tiktok', visits: 0, totalPaid: 0, lastVisit: 'قبل 5 أيام',
         history: [{ type: 'حجز', title: 'حجز كشف جلدية', meta: 'د. سارة علي · مدينة نصر · قبل 5 أيام', bad: false }] },
       { id: 'p9', name: 'سلمى حسام الدين', phone: '01154328810', branches: ['maadi'], branchTxt: 'فرع المعادي', platform: 'facebook', visits: 2, totalPaid: 950, lastVisit: 'قبل أسبوع',
         history: [{ type: 'حضور', title: 'حضور كشف جلدية + جلسة تقشير (600 ج)', meta: 'د. سارة علي · المعادي · قبل أسبوع', bad: false }] },
       { id: 'p10', name: 'طارق فؤاد عبد الله', phone: '01122003344', branches: ['maadi', 'nasr'], branchTxt: 'المعادي، مدينة نصر', platform: 'walkin', visits: 5, totalPaid: 2400, lastVisit: 'قبل أسبوع',
-        history: [{ type: 'حضور', title: 'حضور متابعة عظام + جبيرة طبية (450 ج)', meta: 'د. طارق منصور · المعادي · قبل أسبوع', bad: false }] },
-      { id: 'p11', name: 'هبة الله جمال', phone: '01099812340', branches: ['manial'], branchTxt: 'فرع المنيل', platform: 'whatsapp', visits: 1, totalPaid: 400, lastVisit: 'قبل 8 أيام',
+        history: [{ type: 'حضور', title: 'حضور مباشر (Walk-in) + جبيرة طبية (450 ج)', meta: 'د. طارق منصور · المعادي · قبل أسبوع', bad: false }] },
+      { id: 'p11', name: 'هبة الله جمال', phone: '01099812340', branches: ['manial'], branchTxt: 'فرع المنيل', platform: 'referral', visits: 1, totalPaid: 400, lastVisit: 'قبل 8 أيام',
         history: [{ type: 'حضور', title: 'حضور كشف باطنة', meta: 'د. محمد عبد الله · المنيل · قبل 8 أيام', bad: false }] },
       { id: 'p12', name: 'ماجد صبري عوض', phone: '01288114455', branches: ['maadi'], branchTxt: 'فرع المعادي', platform: 'google', visits: 2, totalPaid: 850, lastVisit: 'قبل 10 أيام',
         history: [{ type: 'حضور', title: 'حضور كشف عظام', meta: 'د. طارق منصور · المعادي · قبل 10 أيام', bad: false }] },
@@ -672,16 +652,16 @@
     ];
 
     const LOSS_REASONS = [
-      { label: 'السعر غير مناسب', count: 38, pct: 44, topSrc: 'فيسبوك' },
-      { label: 'اتعالج في مكان تاني', count: 24, pct: 28, topSrc: 'واتساب' },
-      { label: 'غير مهتم الآن', count: 16, pct: 19, topSrc: 'إنستجرام' },
-      { label: 'رقم غلط', count: 8, pct: 9, topSrc: 'فورم إعلانات' }
+      { label: 'السعر غير مناسب', count: 38, pct: 44 },
+      { label: 'اتعالج في مكان تاني', count: 24, pct: 28 },
+      { label: 'غير مهتم الآن', count: 16, pct: 19 },
+      { label: 'رقم غلط', count: 8, pct: 9 }
     ];
 
     const OTHER_CLOSE_NOTES = [
-      { note: 'بيسأل عن تأمين طبي غير متعاقدين معاه', count: 7, src: 'واتساب' },
-      { note: 'المواعيد المسائية مش مناسبة للشغل', count: 5, src: 'جوجل' },
-      { note: 'محتاج تخصص غير متوفر بالفرع', count: 4, src: 'تليفون مباشر' }
+      { note: 'بيسأل عن تأمين طبي غير متعاقدين معاه', count: 7 },
+      { note: 'المواعيد المسائية مش مناسبة للشغل', count: 5 },
+      { note: 'محتاج تخصص غير متوفر بالفرع', count: 4 }
     ];
 
     const BRANCHES_ONLY = [
@@ -691,16 +671,16 @@
     ];
 
     const DOCTORS_ONLY = [
-      { name: 'د. طارق منصور', spec: 'عظام', branches: 'المعادي، مدينة نصر', bookings: 74, attendPct: 85, noshowPct: 15, repeat: 28, upsell: 24, rev: 64200 },
-      { name: 'د. محمد عبد الله', spec: 'باطنة', branches: 'المنيل، المعادي', bookings: 62, attendPct: 79, noshowPct: 21, repeat: 21, upsell: 17, rev: 47800 },
-      { name: 'د. سارة علي', spec: 'جلدية', branches: 'مدينة نصر، المعادي', bookings: 48, attendPct: 74, noshowPct: 26, repeat: 19, upsell: 18, rev: 48500 }
+      { id: 'd1', name: 'د. طارق منصور', spec: 'عظام', branches: 'المعادي، مدينة نصر', bookings: 74, attendPct: 85, noshowPct: 15, repeat: 28, upsell: 24, rev: 64200 },
+      { id: 'd2', name: 'د. محمد عبد الله', spec: 'باطنة', branches: 'المنيل، المعادي', bookings: 62, attendPct: 79, noshowPct: 21, repeat: 21, upsell: 17, rev: 47800 },
+      { id: 'd3', name: 'د. سارة علي', spec: 'جلدية', branches: 'مدينة نصر، المعادي', bookings: 48, attendPct: 74, noshowPct: 26, repeat: 19, upsell: 18, rev: 48500 }
     ];
 
     const BRANCH_DOCS = [
-      { name: 'فرع المعادي · د. طارق منصور', spec: 'عظام', bookings: 52, attendPct: 86, noshowPct: 14, upsell: 18, rev: 46400 },
-      { name: 'فرع المنيل · د. محمد عبد الله', spec: 'باطنة', bookings: 48, attendPct: 80, noshowPct: 20, upsell: 14, rev: 37200 },
-      { name: 'فرع مدينة نصر · د. سارة علي', spec: 'جلدية', bookings: 34, attendPct: 74, noshowPct: 26, upsell: 14, rev: 35900 },
-      { name: 'فرع مدينة نصر · د. طارق منصور', spec: 'عظام', bookings: 22, attendPct: 82, noshowPct: 18, upsell: 6, rev: 17800 }
+      { name: 'فرع المعادي · د. طارق منصور', bookings: 52, attendPct: 86, noshowPct: 14, upsell: 18, rev: 46400 },
+      { name: 'فرع المنيل · د. محمد عبد الله', bookings: 48, attendPct: 80, noshowPct: 20, upsell: 14, rev: 37200 },
+      { name: 'فرع مدينة نصر · د. سارة علي', bookings: 34, attendPct: 74, noshowPct: 26, upsell: 14, rev: 35900 },
+      { name: 'فرع مدينة نصر · د. طارق منصور', bookings: 22, attendPct: 82, noshowPct: 18, upsell: 6, rev: 17800 }
     ];
 
     const TOP_SERVICES = [
@@ -711,13 +691,8 @@
     ];
 
     const DAY_BREAKDOWN = [
-      { d: 'السبت', b: 28, a: 23, pct: 82 },
-      { d: 'الأحد', b: 31, a: 26, pct: 84 },
-      { d: 'الاثنين', b: 25, a: 21, pct: 84 },
-      { d: 'الثلاثاء', b: 34, a: 28, pct: 82 },
-      { d: 'الأربعاء', b: 29, a: 24, pct: 83 },
-      { d: 'الخميس', b: 36, a: 27, pct: 75 },
-      { d: 'الجمعة', b: 18, a: 14, pct: 78 }
+      { d: 'السبت', b: 28, pct: 82 }, { d: 'الأحد', b: 31, pct: 84 }, { d: 'الاثنين', b: 25, pct: 84 },
+      { d: 'الثلاثاء', b: 34, pct: 82 }, { d: 'الأربعاء', b: 29, pct: 83 }, { d: 'الخميس', b: 36, pct: 75 }, { d: 'الجمعة', b: 18, pct: 78 }
     ];
 
     function num(n) { return Math.round(n).toLocaleString('en-US'); }
@@ -739,28 +714,35 @@
       return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none"><polyline points="${coords}" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     }
 
-    function getMetrics() {
-      const m = getPeriodMult() * BRANCH_MULT[state.branch];
-      const planBoost = state.plan === 'all' ? 1.38 : 1;
-      const leads = Math.max(10, Math.round(310 * m * planBoost));
-      const booked = Math.max(5, Math.round(leads * 0.44));
-      const attended = Math.max(4, Math.round(booked * 0.81));
-      const noshow = Math.max(1, booked - attended);
-      const canceled = Math.max(1, Math.round(booked * 0.06));
-      const resched = Math.max(1, Math.round(booked * 0.08));
-      const upsell = Math.max(2, Math.round(attended * 0.34));
+    function isSingleClinic() { return state.orgMode === 'single'; }
+
+    function getMetrics(applyReportFilters) {
+      const singleMult = isSingleClinic() ? 0.36 : 1;
+      const bMult = isSingleClinic() ? 1 : BRANCH_MULT[state.branch];
+      const dMult = applyReportFilters && !isSingleClinic() ? DOC_MULT[state.repDoctor] : 1;
+      const sMult = applyReportFilters ? (SOURCE_MULT[state.repSource] || 1) : 1;
+      const eMult = applyReportFilters && !isSingleClinic() && state.repStaff !== 'all' ? 0.32 : 1;
+      const m = getPeriodMult() * singleMult * bMult * dMult * sMult * eMult;
+      const planBoost = state.plan === 'all' ? 1.35 : 1;
+      const leads = Math.max(4, Math.round(310 * m * planBoost));
+      const booked = Math.max(2, Math.round(leads * 0.44));
+      const attended = Math.max(1, Math.round(booked * 0.81));
+      const noshow = Math.max(0, booked - attended);
+      const canceled = Math.max(0, Math.round(booked * 0.06));
+      const resched = Math.max(0, Math.round(booked * 0.08));
+      const upsell = Math.max(1, Math.round(attended * 0.34));
       const repeatPct = 38;
-      const convPct = Math.round((booked / leads) * 100);
-      const attendPct = Math.round((attended / booked) * 100);
+      const convPct = Math.round((booked / Math.max(1, leads)) * 100);
+      const attendPct = Math.round((attended / Math.max(1, booked)) * 100);
       const noshowPct = 100 - attendPct;
       const rev = Math.round(attended * 580 + upsell * 420);
       const aiReplies = Math.round(leads * 0.84);
       const autoConfSent = Math.round(booked * 0.92);
       const autoConfReplied = Math.round(autoConfSent * 0.78);
-      const autoConfResched = Math.max(1, Math.round(autoConfSent * 0.11));
-      const autoConfNoReply = Math.max(1, autoConfSent - autoConfReplied - autoConfResched);
+      const autoConfResched = Math.max(0, Math.round(autoConfSent * 0.11));
+      const autoConfNoReply = Math.max(0, autoConfSent - autoConfReplied - autoConfResched);
       const autoConfPct = Math.round((autoConfReplied / Math.max(1, autoConfSent)) * 100);
-      const autoFollowups = Math.max(4, Math.round(leads * 0.24));
+      const autoFollowups = Math.max(2, Math.round(leads * 0.24));
       const autoRouted = Math.round(leads * 0.91);
       return {
         leads, booked, attended, noshow, canceled, resched, upsell, repeatPct, convPct, attendPct, noshowPct,
@@ -768,65 +750,125 @@
       };
     }
 
+    // SEPARATED Walk-in AND Patient Referral Sources + Google
     function getChannels() {
-      const m = getPeriodMult() * BRANCH_MULT[state.branch];
+      const m = getPeriodMult() * (isSingleClinic() ? 0.36 : BRANCH_MULT[state.branch]);
       const allOn = state.plan === 'all';
       const active = [
-        { key: 'whatsapp', name: 'واتساب', mode: 'تلقائي', connected: true, leads: Math.max(6, Math.round(186 * m)), booked: Math.max(3, Math.round(88 * m)), attended: Math.max(2, Math.round(74 * m)), upsell: Math.max(1, Math.round(25 * m)), rev: Math.round(74 * m * 590) },
-        { key: 'google', name: 'جوجل (خرائط / بحث)', mode: 'يدوي + إعلانات', connected: true, leads: Math.max(3, Math.round(64 * m)), booked: Math.max(2, Math.round(38 * m)), attended: Math.max(2, Math.round(33 * m)), upsell: Math.max(1, Math.round(11 * m)), rev: Math.round(33 * m * 600) },
-        { key: 'phone', name: 'تليفون مباشر', mode: 'يدوي', connected: true, leads: Math.max(3, Math.round(52 * m)), booked: Math.max(2, Math.round(31 * m)), attended: Math.max(2, Math.round(26 * m)), upsell: Math.max(1, Math.round(9 * m)), rev: Math.round(26 * m * 560) },
-        { key: 'walkin', name: 'زيارة / ترشيح', mode: 'يدوي', connected: true, leads: Math.max(2, Math.round(28 * m)), booked: Math.max(2, Math.round(22 * m)), attended: Math.max(2, Math.round(20 * m)), upsell: Math.max(1, Math.round(7 * m)), rev: Math.round(20 * m * 610) }
+        { key: 'whatsapp', name: 'واتساب', mode: 'تلقائي', connected: true, leads: Math.max(4, Math.round(186 * m)), booked: Math.max(2, Math.round(88 * m)), attended: Math.max(2, Math.round(74 * m)), upsell: Math.max(1, Math.round(25 * m)), rev: Math.round(74 * m * 590) },
+        { key: 'google', name: 'جوجل (خرائط / بحث)', mode: 'يدوي + إعلانات', connected: true, leads: Math.max(2, Math.round(64 * m)), booked: Math.max(1, Math.round(38 * m)), attended: Math.max(1, Math.round(33 * m)), upsell: Math.max(1, Math.round(11 * m)), rev: Math.round(33 * m * 600) },
+        { key: 'phone', name: 'تليفون مباشر', mode: 'يدوي', connected: true, leads: Math.max(2, Math.round(52 * m)), booked: Math.max(1, Math.round(31 * m)), attended: Math.max(1, Math.round(26 * m)), upsell: Math.max(1, Math.round(9 * m)), rev: Math.round(26 * m * 560) },
+        { key: 'walkin', name: 'حجز مباشر (Walk-in)', mode: 'يدوي', connected: true, leads: Math.max(2, Math.round(22 * m)), booked: Math.max(1, Math.round(19 * m)), attended: Math.max(1, Math.round(18 * m)), upsell: Math.max(1, Math.round(6 * m)), rev: Math.round(18 * m * 610) },
+        { key: 'referral', name: 'ترشيح مريض', mode: 'يدوي', connected: true, leads: Math.max(2, Math.round(18 * m)), booked: Math.max(1, Math.round(16 * m)), attended: Math.max(1, Math.round(15 * m)), upsell: Math.max(1, Math.round(5 * m)), rev: Math.round(15 * m * 620) }
       ];
       const social = [
-        { key: 'facebook', name: 'فيسبوك', mode: 'إعلانات + رسائل', connected: allOn, leads: allOn ? Math.max(3, Math.round(112 * m)) : 0, booked: allOn ? Math.max(2, Math.round(48 * m)) : 0, attended: allOn ? Math.max(2, Math.round(37 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(11 * m)) : 0, rev: allOn ? Math.round(37 * m * 560) : 0 },
+        { key: 'facebook', name: 'فيسبوك', mode: 'إعلانات + رسائل', connected: allOn, leads: allOn ? Math.max(2, Math.round(112 * m)) : 0, booked: allOn ? Math.max(1, Math.round(48 * m)) : 0, attended: allOn ? Math.max(1, Math.round(37 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(11 * m)) : 0, rev: allOn ? Math.round(37 * m * 560) : 0 },
         { key: 'instagram', name: 'إنستجرام', mode: 'رسائل + تعليقات', connected: allOn, leads: allOn ? Math.max(2, Math.round(68 * m)) : 0, booked: allOn ? Math.max(1, Math.round(29 * m)) : 0, attended: allOn ? Math.max(1, Math.round(23 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(8 * m)) : 0, rev: allOn ? Math.round(23 * m * 610) : 0 },
-        { key: 'tiktok', name: 'تيك توك', mode: 'إعلانات', connected: allOn, leads: allOn ? Math.max(2, Math.round(44 * m)) : 0, booked: allOn ? Math.max(1, Math.round(16 * m)) : 0, attended: allOn ? Math.max(1, Math.round(12 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(4 * m)) : 0, rev: allOn ? Math.round(12 * m * 540) : 0 }
+        { key: 'tiktok', name: 'تيك توك', mode: 'إعلانات', connected: allOn, leads: allOn ? Math.max(1, Math.round(44 * m)) : 0, booked: allOn ? Math.max(1, Math.round(16 * m)) : 0, attended: allOn ? Math.max(1, Math.round(12 * m)) : 0, upsell: allOn ? Math.max(1, Math.round(4 * m)) : 0, rev: allOn ? Math.round(12 * m * 540) : 0 }
       ];
       return [...active, ...social].sort((a, b) => (b.connected - a.connected) || (b.attended - a.attended));
     }
 
     function getScaledTeam() {
       const m = getPeriodMult();
-      return TEAM
-        .filter(e => state.branch === 'all' || e.branchKey === state.branch)
-        .map(e => ({
-          ...e,
-          sAssigned: e.assigned ? Math.max(2, Math.round(e.assigned * m)) : 0,
-          sBooked: e.booked ? Math.max(1, Math.round(e.booked * m)) : 0,
-          sAttended: e.attended ? Math.max(1, Math.round(e.attended * m)) : 0,
-          sWalkin: e.walkin ? Math.max(1, Math.round(e.walkin * m)) : 0,
-          sUpsell: e.upsell ? Math.max(1, Math.round(e.upsell * m)) : 0,
-          sRecovered: e.recovered ? Math.max(1, Math.round(e.recovered * m)) : 0
-        }));
+      const base = isSingleClinic() ? [TEAM[0]] : TEAM.filter(e => state.branch === 'all' || e.branches.includes(state.branch));
+      return base.map(e => ({
+        ...e,
+        branchShow: isSingleClinic() ? 'العيادة الرئيسية' : e.branchTxt,
+        sAssigned: e.assigned ? Math.max(2, Math.round(e.assigned * m)) : 0,
+        sBooked: e.booked ? Math.max(1, Math.round(e.booked * m)) : 0,
+        sAttended: e.attended ? Math.max(1, Math.round(e.attended * m)) : 0,
+        sWalkin: e.walkin ? Math.max(1, Math.round(e.walkin * m)) : 0,
+        sUpsell: e.upsell ? Math.max(1, Math.round(e.upsell * m)) : 0
+      }));
     }
 
-    function totalAlertsCount() { return TEAM.reduce((s, e) => s + (e.overdue || 0) + (e.pending || 0), 0); }
+    function getReportTabs() {
+      if (isSingleClinic()) {
+        return [
+          ['funnel', 'ملخص الأداء'],
+          ['automation', 'الرد والتأكيد التلقائي'],
+          ['sources', 'مصادر المرضى'],
+          ['attendance', 'الحضور والغياب'],
+          ['services', 'الخدمات الإضافية'],
+          ['loss', 'أسباب عدم الحجز']
+        ];
+      }
+      return [
+        ['funnel', 'ملخص الأداء'],
+        ['automation', 'الرد والتأكيد التلقائي'],
+        ['sources', 'مصادر المرضى'],
+        ['attendance', 'الحضور والغياب'],
+        ['team', 'أداء الموظفين'],
+        ['branches', 'الفروع والأطباء'],
+        ['loss', 'أسباب عدم الحجز']
+      ];
+    }
 
-    function drill(tab, sub) { state.tab = tab; if (sub) state.reportSub = sub; state.mobileSub = null; state.calOpen = false; render(); resetMobileScroll(); }
-    function setRole(r) { state.role = r; render(); }
-    function setPlan(p) { state.plan = p; render(); }
-    function setViewport(v) { state.viewport = v; state.mobileSub = null; state.calOpen = false; render(); resetMobileScroll(); }
-    function setTheme(t) { state.theme = t; document.documentElement.setAttribute('data-theme', t); render(); }
-    function setTab(t) { state.tab = t; state.mobileSub = null; state.calOpen = false; render(); resetMobileScroll(); }
-    function setPeriod(p) {
-      state.period = p;
-      state.calOpen = (p === 'custom');
-      if (p === 'custom' && state.viewport === 'mobile') state.mobileSub = 'cal';
+    function totalAlertsCount() {
+      const base = isSingleClinic() ? [TEAM[0]] : TEAM;
+      return base.reduce((s, e) => s + (e.overdue || 0) + (e.pending || 0), 0);
+    }
+
+    function setOrgMode(mode) {
+      state.orgMode = mode;
+      state.branch = 'all';
+      state.repDoctor = 'all';
+      state.repStaff = 'all';
+      const tabs = getReportTabs();
+      if (!tabs.some(([id]) => id === state.reportSub)) state.reportSub = 'funnel';
       render();
     }
-    function pickCalDay(d) {
-      if (state.customFrom !== state.customTo) {
-        state.customFrom = d;
-        state.customTo = d;
+    function drill(tab, sub) {
+      state.tab = tab;
+      if (sub) {
+        const tabs = getReportTabs();
+        state.reportSub = tabs.some(([id]) => id === sub) ? sub : 'funnel';
+      }
+      state.mobileSub = null; state.calOpen = false; state.mobileCalOpen = false;
+      render(); resetMobileScroll();
+    }
+    function setRole(r) { state.role = r; render(); }
+    function setPlan(p) { state.plan = p; render(); }
+    function setViewport(v) { state.viewport = v; state.mobileSub = null; state.calOpen = false; state.mobileCalOpen = false; render(); resetMobileScroll(); }
+    function setTheme(t) { state.theme = t; document.documentElement.setAttribute('data-theme', t); render(); }
+    function setTab(t) { state.tab = t; state.mobileSub = null; state.calOpen = false; state.mobileCalOpen = false; render(); resetMobileScroll(); }
+    function setPeriod(p) {
+      state.period = p;
+      if (p === 'custom') {
+        if (state.viewport === 'mobile') state.mobileCalOpen = true;
+        else state.calOpen = true;
       } else {
-        state.customTo = d;
+        state.calOpen = false; state.mobileCalOpen = false;
+      }
+      render();
+    }
+    function shiftCalMonth(delta) {
+      let y = state.calYear, m = state.calMonth + delta;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      const candidateStart = new Date(y, m, 1);
+      const minMonth = new Date(SYS_START.getFullYear(), SYS_START.getMonth(), 1);
+      const maxMonth = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+      if (candidateStart < minMonth || candidateStart > maxMonth) return;
+      state.calYear = y; state.calMonth = m;
+      render();
+    }
+    function pickCalISO(iso) {
+      if (state.customStart !== state.customEnd) {
+        state.customStart = iso;
+        state.customEnd = iso;
+      } else if (iso < state.customStart) {
+        state.customEnd = state.customStart;
+        state.customStart = iso;
+      } else {
+        state.customEnd = iso;
       }
       state.period = 'custom';
       render();
     }
     function applyCustomDate() {
-      state.calOpen = false;
-      if (state.mobileSub === 'cal') state.mobileSub = null;
+      state.calOpen = false; state.mobileCalOpen = false;
       toast(`تم تطبيق الفترة: ${getPeriodLabel()}`);
       render();
     }
@@ -845,21 +887,17 @@
     function exportData(fmt, scope) { toast(`تم تصدير ${scope} بصيغة ${fmt} بنجاح`); }
     function activateAllPreview() { state.plan = 'all'; toast('تم تفعيل معاينة باقة كل المنصات'); render(); }
 
-    // FIX PATIENT SEARCH FOCUS BUG: update list without destroying the search <input>
     function handlePatSearch(val) {
-      state.patQuery = val;
-      state.patPage = 1;
+      state.patQuery = val; state.patPage = 1;
       const box = document.getElementById('pat-results-zone');
-      if (box) {
-        box.innerHTML = state.viewport === 'desktop' ? renderDesktopPatListInner() : renderMobilePatListInner();
-      }
+      if (box) box.innerHTML = state.viewport === 'desktop' ? renderDesktopPatListInner() : renderMobilePatListInner();
     }
 
-    function resetMobileScroll() {
-      setTimeout(() => { const sc = document.getElementById('m-scroll-box'); if (sc) sc.scrollTop = 0; }, 0);
-    }
+    function resetMobileScroll() { setTimeout(() => { const sc = document.getElementById('m-scroll-box'); if (sc) sc.scrollTop = 0; }, 0); }
 
     function syncStudioBar() {
+      document.getElementById('org-center').classList.toggle('on', state.orgMode === 'center');
+      document.getElementById('org-single').classList.toggle('on', state.orgMode === 'single');
       document.getElementById('role-owner').classList.toggle('on', state.role === 'owner');
       document.getElementById('role-manager').classList.toggle('on', state.role === 'manager');
       document.getElementById('plan-wa').classList.toggle('on', state.plan === 'wa');
@@ -870,41 +908,55 @@
       document.getElementById('th-dark').classList.toggle('on', state.theme === 'dark');
     }
 
+    // Multi-Month / Multi-Year Calendar (Bounded: System Start -> Today Only)
     function renderBrandCalendarInner() {
-      const a = Math.min(state.customFrom, state.customTo);
-      const b = Math.max(state.customFrom, state.customTo);
+      const y = state.calYear, m = state.calMonth;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const canPrev = new Date(y, m, 1) > new Date(SYS_START.getFullYear(), SYS_START.getMonth(), 1);
+      const canNext = new Date(y, m, 1) < new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+      const sISO = state.customStart <= state.customEnd ? state.customStart : state.customEnd;
+      const eISO = state.customStart <= state.customEnd ? state.customEnd : state.customStart;
+
       return `
-        <div class="flex items-center justify-between text-xs font-bold s-ink">
-          <span>يناير 2027</span>
-          <span class="pill olive">${a} إلى ${b} يناير</span>
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="shiftCalMonth(-1)" ${!canPrev ? 'disabled' : ''} class="btn-soft sm neutral">${IC.arrowR}</button>
+          <div class="text-xs font-bold s-ink">${AR_MONTHS[m]} ${y}</div>
+          <button onclick="shiftCalMonth(1)" ${!canNext ? 'disabled' : ''} class="btn-soft sm neutral">${IC.arrowL}</button>
         </div>
-        <div class="cal-grid text-[10.5px] s-faint">
-          <span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span>
-        </div>
+        <div class="text-[11px] s-faint text-center">متاح من ${fmtArDate(fmtISO(SYS_START.getFullYear(), SYS_START.getMonth(), SYS_START.getDate()))} حتى اليوم فقط</div>
+        <div class="cal-grid text-[10.5px] s-faint"><span>س</span><span>ح</span><span>ن</span><span>ث</span><span>ر</span><span>خ</span><span>ج</span></div>
         <div class="cal-grid tabular-nums">
-          ${Array.from({ length: 31 }, (_, i) => i + 1).map(d => {
-            const cls = (d === a || d === b) ? 'edge' : (d > a && d < b) ? 'in' : '';
-            return `<button onclick="pickCalDay(${d})" class="cal-day ${cls}">${d}</button>`;
+          ${Array.from({ length: daysInMonth }, (_, i) => i + 1).map(d => {
+            const dt = new Date(y, m, d);
+            const iso = fmtISO(y, m, d);
+            const disabled = dt > TODAY || dt < SYS_START;
+            const cls = (iso === sISO || iso === eISO) ? 'edge' : (iso > sISO && iso < eISO) ? 'in' : '';
+            return `<button onclick="pickCalISO('${iso}')" ${disabled ? 'disabled' : ''} class="cal-day ${cls}">${d}</button>`;
           }).join('')}
         </div>
-        <button onclick="applyCustomDate()" class="btn-primary sm full">تطبيق الفترة المختارة</button>
+        <div class="flex items-center justify-between text-[11px] px-1">
+          <span class="s-faint">الفترة:</span>
+          <span class="font-bold" style="color:var(--brand);">${fmtArDate(sISO)} ← ${fmtArDate(eISO)}</span>
+        </div>
+        <button onclick="applyCustomDate()" class="btn-primary sm full">تطبيق الفترة</button>
       `;
     }
 
     // ===== DESKTOP: 1. DASHBOARD =====
     function renderDesktopDashboard() {
-      const k = getMetrics();
+      const k = getMetrics(false);
       const channels = getChannels();
       const digitalChannels = channels.filter(c => ['whatsapp','facebook','instagram','tiktok'].includes(c.key));
       const unconnected = digitalChannels.filter(c => !c.connected);
       const isOwner = state.role === 'owner';
+      const single = isSingleClinic();
 
       const stripCells = [
         { lbl: 'الاستفسارات', val: num(k.leads), sub: '+14% عن الفترة السابقة', pts: [18,22,20,27,25,31,34], act: `drill('reports','funnel')` },
         { lbl: 'الحجوزات', val: num(k.booked), sub: `نسبة التحويل ${k.convPct}%`, pts: [8,10,9,13,12,15,17], act: `drill('reports','funnel')` },
         { lbl: 'الحضور الفعلي', val: num(k.attended), sub: `${k.attendPct}% حضور · ${k.noshowPct}% غياب`, pts: [72,75,74,78,80,79,81], act: `drill('reports','attendance')` },
-        { lbl: 'متوسط سرعة الرد', val: '6 د', sub: 'أسرع 22% عن الأسبوع الماضي', pts: [11,10,9,8,7,7,6], act: `drill('reports','team')` },
-        ...(isOwner ? [{ lbl: 'الإيراد المسجّل', val: `${num(k.rev)} ج`, sub: 'كشوفات + خدمات إضافية', pts: [30,36,34,42,46,51,58], act: `drill('reports','branches')` }] : [])
+        { lbl: 'متوسط سرعة الرد', val: '6 د', sub: 'أسرع 22% عن الأسبوع الماضي', pts: [11,10,9,8,7,7,6], act: `drill('reports','${single ? 'funnel' : 'team'}')` },
+        ...(isOwner ? [{ lbl: 'الإيراد المسجّل', val: `${num(k.rev)} ج`, sub: 'كشوفات + خدمات إضافية', pts: [30,36,34,42,46,51,58], act: `drill('reports','${single ? 'services' : 'branches'}')` }] : [])
       ];
 
       return `
@@ -912,19 +964,12 @@
           <div class="metric-strip" style="grid-template-columns:repeat(${stripCells.length}, minmax(0, 1fr));">
             ${stripCells.map(c => `
               <button onclick="${c.act}" class="m-cell">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-medium s-soft">${c.lbl}</span>
-                  ${sparkSVG(c.pts)}
-                </div>
-                <div>
-                  <div class="text-2xl font-bold s-ink tabular-nums leading-tight">${c.val}</div>
-                  <div class="text-[11.5px] s-faint mt-1">${c.sub}</div>
-                </div>
+                <div class="flex items-center justify-between gap-2"><span class="text-xs font-medium s-soft">${c.lbl}</span>${sparkSVG(c.pts)}</div>
+                <div><div class="text-2xl font-bold s-ink tabular-nums leading-tight">${c.val}</div><div class="text-[11.5px] s-faint mt-1">${c.sub}</div></div>
               </button>
             `).join('')}
           </div>
 
-          <!-- MEDVO Automatic Performance -->
           <div class="s-card p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -936,44 +981,29 @@
             </div>
 
             <div class="eq-grid grid-cols-4 gap-3">
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div>
-                <div><div class="text-xs font-bold s-ink mt-1">ردود فورية (AI)</div><div class="text-[11px] s-faint">ردّ تلقائي 24/7</div></div>
-              </div>
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConfSent)}</div>
-                <div><div class="text-xs font-bold s-ink mt-1">تأكيدات واتساب تلقائية</div><div class="text-[11px] s-faint">ردّ عليها <b class="s-ink">${num(k.autoConfReplied)}</b> (${k.autoConfPct}%)</div></div>
-              </div>
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoFollowups)}</div>
-                <div><div class="text-xs font-bold s-ink mt-1">متابعة وتذكير تلقائي</div><div class="text-[11px] s-faint">قبل الميعاد وبعد 3 محاولات</div></div>
-              </div>
-              <div class="mh-stat">
-                <div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoRouted)}</div>
-                <div><div class="text-xs font-bold s-ink mt-1">توزيع تلقائي</div><div class="text-[11px] s-faint">فرز وتوجيه للفريق</div></div>
-              </div>
+              <div class="mh-stat"><div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div><div><div class="text-xs font-bold s-ink mt-1">ردود فورية (AI)</div><div class="text-[11px] s-faint">ردّ تلقائي 24/7</div></div></div>
+              <div class="mh-stat"><div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConfSent)}</div><div><div class="text-xs font-bold s-ink mt-1">تأكيدات واتساب تلقائية</div><div class="text-[11px] s-faint">ردّ عليها <b class="s-ink">${num(k.autoConfReplied)}</b> (${k.autoConfPct}%)</div></div></div>
+              <div class="mh-stat"><div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoFollowups)}</div><div><div class="text-xs font-bold s-ink mt-1">متابعة وتذكير تلقائي</div><div class="text-[11px] s-faint">قبل الميعاد وبعد 3 محاولات</div></div></div>
+              <div class="mh-stat"><div class="text-2xl font-bold tabular-nums" style="color:var(--brand);">${num(k.autoRouted)}</div><div><div class="text-xs font-bold s-ink mt-1">توزيع تلقائي</div><div class="text-[11px] s-faint">فرز وتوجيه للفريق</div></div></div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t s-border">
               <div class="flex flex-wrap items-center gap-1.5">
-                ${digitalChannels.map(ch => ch.connected ? `
-                  <span class="mh-chip">${BRAND_SVG[ch.key]} <b>${ch.name}</b></span>
-                ` : `
-                  <button onclick="activateAllPreview()" class="mh-chip off">${BRAND_SVG[ch.key]} ${ch.name}</button>
-                `).join('')}
+                ${digitalChannels.map(ch => ch.connected ? `<span class="mh-chip">${BRAND_SVG[ch.key]} <b>${ch.name}</b></span>` : `<button onclick="activateAllPreview()" class="mh-chip off">${BRAND_SVG[ch.key]} ${ch.name}</button>`).join('')}
               </div>
               ${unconnected.length ? `<button onclick="activateAllPreview()" class="btn-primary sm">ربط المنصات</button>` : ''}
             </div>
           </div>
 
-          <!-- All Sources (Incl. Google & Manual) + Branches Comparison -->
           <div class="s-card p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-3">
-                <div class="seg-bar">
-                  <button onclick="state.dashTableMode='sources';render();" class="seg-btn ${state.dashTableMode === 'sources' ? 'on' : ''}">مقارنة كل مصادر المرضى</button>
-                  <button onclick="state.dashTableMode='branches';render();" class="seg-btn ${state.dashTableMode === 'branches' ? 'on' : ''}">مقارنة الفروع</button>
-                </div>
+                ${single ? `<h3 class="text-[14.5px] font-bold s-ink">مقارنة كل مصادر المرضى</h3>` : `
+                  <div class="seg-bar">
+                    <button onclick="state.dashTableMode='sources';render();" class="seg-btn ${state.dashTableMode === 'sources' ? 'on' : ''}">مقارنة كل مصادر المرضى</button>
+                    <button onclick="state.dashTableMode='branches';render();" class="seg-btn ${state.dashTableMode === 'branches' ? 'on' : ''}">مقارنة الفروع</button>
+                  </div>
+                `}
                 <span class="text-xs s-faint">مرتّبة بالأعلى حضوراً وتحويلاً</span>
               </div>
               <div class="flex items-center gap-2">
@@ -982,11 +1012,9 @@
               </div>
             </div>
 
-            ${state.dashTableMode === 'sources' ? `
+            ${(single || state.dashTableMode === 'sources') ? `
               <table class="s-table">
-                <thead>
-                  <tr><th>المصدر / المدخل</th><th>النوع</th><th>الاستفسارات</th><th>الحجوزات (التحويل)</th><th>الحضور الفعلي</th>${isOwner ? `<th>الإيراد المسجّل</th>` : ''}</tr>
-                </thead>
+                <thead><tr><th>المصدر / المدخل</th><th>النوع</th><th>الاستفسارات</th><th>الحجوزات (التحويل)</th><th>الحضور الفعلي</th>${isOwner ? `<th>الإيراد المسجّل</th>` : ''}</tr></thead>
                 <tbody>
                   ${channels.map(ch => {
                     const cPct = Math.round((ch.booked / Math.max(1, ch.leads)) * 100);
@@ -1000,12 +1028,7 @@
                           <td class="tabular-nums"><b class="s-ink">${num(ch.booked)}</b> <span class="text-[11px] s-faint">(${cPct}%)</span></td>
                           <td class="tabular-nums"><span class="pill olive">${num(ch.attended)} · ${aPct}%</span></td>
                           ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(ch.rev)} ج</td>` : ''}
-                        ` : `
-                          <td colspan="${isOwner ? 4 : 3}" class="text-left">
-                            <span class="text-xs s-faint ml-2">تظهر مقارنتها فور ربط القناة</span>
-                            <button onclick="activateAllPreview()" class="btn-soft sm">ربط</button>
-                          </td>
-                        `}
+                        ` : `<td colspan="${isOwner ? 4 : 3}" class="text-left"><span class="text-xs s-faint ml-2">تظهر مقارنتها فور ربط القناة</span><button onclick="activateAllPreview()" class="btn-soft sm">ربط</button></td>`}
                       </tr>
                     `;
                   }).join('')}
@@ -1013,9 +1036,7 @@
               </table>
             ` : `
               <table class="s-table">
-                <thead>
-                  <tr><th>الفرع</th><th>الحجوزات</th><th>الحضور الفعلي</th><th>الغياب</th><th>حجز مباشر</th><th>خدمات إضافية</th>${isOwner ? `<th>الإيراد المسجّل</th>` : ''}</tr>
-                </thead>
+                <thead><tr><th>الفرع</th><th>الحجوزات</th><th>الحضور الفعلي</th><th>الغياب</th><th>حجز مباشر</th><th>خدمات إضافية</th>${isOwner ? `<th>الإيراد المسجّل</th>` : ''}</tr></thead>
                 <tbody>
                   ${BRANCHES_ONLY.map(b => `
                     <tr>
@@ -1036,11 +1057,10 @@
       `;
     }
 
-    // ===== DESKTOP: 2. TEAM PERFORMANCE (LIVE PERIOD + BRANCH FILTER) =====
+    // ===== DESKTOP: 2. TEAM PERFORMANCE =====
     function renderDesktopTeam() {
       const list = getScaledTeam();
       const sel = list.find(e => e.id === state.selectedEmpId) || list[0];
-
       if (!sel) return `<div class="p-8 text-center text-xs s-faint">لا يوجد موظفون في هذا الفرع</div>`;
 
       return `
@@ -1070,23 +1090,13 @@
                     </div>
                     <div class="flex items-center gap-1.5 mt-1">
                       <span class="pill olive">${emp.roleLbl}</span>
-                      <span class="text-xs s-soft">${emp.branch}</span>
+                      <span class="text-xs s-soft">${emp.branchShow}</span>
                     </div>
                   </div>
                 </div>
-
                 <div class="emp-stats tabular-nums">
-                  ${hasCC ? `
-                    <div class="emp-stat"><b>${emp.sAssigned}</b><span>معيّن</span></div>
-                    <div class="emp-stat"><b>${emp.sBooked}</b><span>حجز</span></div>
-                    <div class="emp-stat"><b style="color:var(--brand);">${emp.conv}%</b><span>التحويل</span></div>
-                    <div class="emp-stat"><b>${emp.avgResp}</b><span>الرد</span></div>
-                  ` : ''}
-                  ${hasRec ? `
-                    <div class="emp-stat"><b style="color:var(--brand);">${emp.sAttended}</b><span>حضور</span></div>
-                    <div class="emp-stat"><b>${emp.sUpsell}</b><span>خدمات</span></div>
-                    ${!hasCC ? `<div class="emp-stat"><b>${emp.sWalkin}</b><span>مباشر</span></div>` : ''}
-                  ` : ''}
+                  ${hasCC ? `<div class="emp-stat"><b>${emp.sAssigned}</b><span>معيّن</span></div><div class="emp-stat"><b>${emp.sBooked}</b><span>حجز</span></div><div class="emp-stat"><b style="color:var(--brand);">${emp.conv}%</b><span>التحويل</span></div><div class="emp-stat"><b>${emp.avgResp}</b><span>الرد</span></div>` : ''}
+                  ${hasRec ? `<div class="emp-stat"><b style="color:var(--brand);">${emp.sAttended}</b><span>حضور</span></div><div class="emp-stat"><b>${emp.sUpsell}</b><span>خدمات</span></div>${!hasCC ? `<div class="emp-stat"><b>${emp.sWalkin}</b><span>مباشر</span></div>` : ''}` : ''}
                 </div>
               </button>
             `;
@@ -1100,17 +1110,13 @@
                 <span class="av">${sel.init}</span>
                 <div>
                   <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
-                  <div class="flex items-center gap-1.5 mt-0.5"><span class="pill olive">${sel.roleLbl}</span><span class="text-xs s-faint">${sel.branch}</span></div>
+                  <div class="flex items-center gap-1.5 mt-0.5"><span class="pill olive">${sel.roleLbl}</span><span class="text-xs s-faint">${sel.branchShow}</span></div>
                 </div>
               </div>
               <span class="pill ${sel.active ? 'olive' : 'red'}">${sel.active ? 'نشط' : 'متوقف'}</span>
             </div>
-
             <div class="rounded-xl px-3.5 py-2.5 border s-border flex items-center justify-between" style="background:var(--bg-hover);">
-              <div>
-                <div class="text-xs font-bold s-ink">حالة حساب الموظف</div>
-                <div class="text-[11px] s-faint">${sel.active ? 'يستقبل حالات جديدة ويعمل حالياً' : 'متوقف مؤقتاً عن استقبال حالات جديدة'}</div>
-              </div>
+              <div><div class="text-xs font-bold s-ink">حالة حساب الموظف</div><div class="text-[11px] s-faint">${sel.active ? 'يستقبل حالات جديدة ويعمل حالياً' : 'متوقف مؤقتاً'}</div></div>
               <button onclick="toggleEmpActive('${sel.id}')" class="sw ${sel.active ? 'on' : ''}"></button>
             </div>
           </div>
@@ -1126,7 +1132,6 @@
                 </div>
               </div>
             ` : ''}
-
             ${(sel.roleType === 'rec' || sel.roleType === 'both') ? `
               <div class="space-y-2">
                 <div class="text-xs font-bold s-ink">ملخص الاستقبال (${getPeriodLabel()})</div>
@@ -1137,22 +1142,15 @@
                 </div>
               </div>
             ` : ''}
-
             <div class="space-y-2 pt-1">
               <div class="text-xs font-bold s-ink">حالات قيد المتابعة الآن (${sel.cases.length})</div>
               ${sel.cases.length ? sel.cases.map(cs => `
                 <div class="rounded-2xl p-3 border s-border flex items-center justify-between gap-2" style="background:var(--bg-hover);">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span class="plat-ic sm">${BRAND_SVG[cs.platform] || BRAND_SVG.phone}</span>
-                    <div class="min-w-0">
-                      <div class="text-[13px] font-bold s-ink truncate">${cs.name}</div>
-                      <div class="text-[11.5px] s-faint truncate"><span class="ltr">${cs.phone}</span> · ${cs.doctor}</div>
-                    </div>
+                    <div class="min-w-0"><div class="text-[13px] font-bold s-ink truncate">${cs.name}</div><div class="text-[11.5px] s-faint truncate"><span class="ltr">${cs.phone}</span> · ${cs.doctor}</div></div>
                   </div>
-                  <div class="flex flex-col items-end gap-1 shrink-0">
-                    <span class="pill ${cs.bad ? 'red' : 'olive'}">${cs.tag}</span>
-                    <span class="text-[10.5px] s-faint">${cs.kind}</span>
-                  </div>
+                  <div class="flex flex-col items-end gap-1 shrink-0"><span class="pill ${cs.bad ? 'red' : 'olive'}">${cs.tag}</span><span class="text-[10.5px] s-faint">${cs.kind}</span></div>
                 </div>
               `).join('') : `<div class="text-xs s-faint py-4 text-center">لا توجد حالات مفتوحة حالياً</div>`}
             </div>
@@ -1161,11 +1159,11 @@
       `;
     }
 
-    // ===== DESKTOP & MOBILE: 3. PATIENTS DATABASE (Multi-Branch Filter + Fixed Live Search + Pagination) =====
+    // ===== 3. PATIENTS DATABASE =====
     function getPatPageData() {
       const q = state.patQuery.trim();
       const filtered = PATIENTS.filter(p => {
-        if (state.branch !== 'all' && !p.branches.includes(state.branch)) return false;
+        if (!isSingleClinic() && state.branch !== 'all' && !p.branches.includes(state.branch)) return false;
         if (!q) return true;
         return p.name.includes(q) || p.phone.includes(q) || p.branchTxt.includes(q);
       });
@@ -1173,18 +1171,18 @@
       const totalPages = Math.max(1, Math.ceil(total / state.patPerPage));
       if (state.patPage > totalPages) state.patPage = totalPages;
       const start = (state.patPage - 1) * state.patPerPage;
-      const items = filtered.slice(start, start + state.patPerPage);
-      return { items, total, totalPages, start };
+      return { items: filtered.slice(start, start + state.patPerPage), total, totalPages, start };
     }
 
     function renderDesktopPatListInner() {
       const { items, total, totalPages, start } = getPatPageData();
       const sel = PATIENTS.find(p => p.id === state.selectedPatId) || items[0] || PATIENTS[0];
       const isOwner = state.role === 'owner';
+      const single = isSingleClinic();
 
       return `
         <div class="flex items-center justify-between text-xs s-faint">
-          <span>إجمالي المرضى: <b class="s-ink tabular-nums">${total}</b> مريض${state.branch !== 'all' ? ` (زاروا ${BRANCH_LABELS[state.branch]})` : ''}</span>
+          <span>إجمالي المرضى: <b class="s-ink tabular-nums">${total}</b> مريض${!single && state.branch !== 'all' ? ` (زاروا ${BRANCH_LABELS[state.branch]})` : ''}</span>
           <div class="flex items-center gap-2">
             <span>عرض:</span>
             <select onchange="setPatPerPage(this.value)" class="sel-sm" style="height:28px;font-size:11.5px;">
@@ -1194,17 +1192,13 @@
             </select>
           </div>
         </div>
-
         ${items.length ? items.map(p => `
           <button onclick="selectPat('${p.id}', false)" class="qrow ${p.id === sel.id ? 'on' : ''}">
             <div class="flex items-center gap-3 min-w-0">
               <span class="plat-ic">${BRAND_SVG[p.platform] || BRAND_SVG.phone}</span>
               <div class="min-w-0">
-                <div class="flex items-center gap-2.5">
-                  <span class="text-[14px] font-bold s-ink truncate">${p.name}</span>
-                  <span class="text-xs s-soft ltr tabular-nums">${p.phone}</span>
-                </div>
-                <div class="text-xs s-faint mt-0.5">${p.branchTxt} · آخر زيارة: ${p.lastVisit}</div>
+                <div class="flex items-center gap-2.5"><span class="text-[14px] font-bold s-ink truncate">${p.name}</span><span class="text-xs s-soft ltr tabular-nums">${p.phone}</span></div>
+                <div class="text-xs s-faint mt-0.5">${single ? `آخر زيارة: ${p.lastVisit}` : `${p.branchTxt} · آخر زيارة: ${p.lastVisit}`}</div>
               </div>
             </div>
             <div class="flex items-center gap-4 shrink-0 tabular-nums">
@@ -1213,14 +1207,11 @@
             </div>
           </button>
         `).join('') : `<div class="s-card p-8 text-center text-xs s-faint">لا يوجد مريض مطابق للبحث الحالي</div>`}
-
         <div class="flex items-center justify-between pt-2 mt-auto border-t s-border text-xs">
           <span class="s-faint tabular-nums">عرض ${total ? start + 1 : 0} إلى ${Math.min(start + state.patPerPage, total)} من ${total}</span>
           <div class="flex items-center gap-1.5">
             <button onclick="setPatPage(${state.patPage - 1})" ${state.patPage <= 1 ? 'disabled' : ''} class="btn-soft sm neutral">السابق</button>
-            ${Array.from({ length: totalPages }, (_, i) => i + 1).map(pg => `
-              <button onclick="setPatPage(${pg})" class="${pg === state.patPage ? 'btn-primary sm' : 'btn-soft sm neutral'} tabular-nums">${pg}</button>
-            `).join('')}
+            ${Array.from({ length: totalPages }, (_, i) => i + 1).map(pg => `<button onclick="setPatPage(${pg})" class="${pg === state.patPage ? 'btn-primary sm' : 'btn-soft sm neutral'} tabular-nums">${pg}</button>`).join('')}
             <button onclick="setPatPage(${state.patPage + 1})" ${state.patPage >= totalPages ? 'disabled' : ''} class="btn-soft sm neutral">التالي</button>
           </div>
         </div>
@@ -1237,50 +1228,38 @@
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div class="relative flex-1 min-w-[220px]">
               <span class="absolute right-3 top-1/2 -translate-y-1/2 s-faint">${IC.search}</span>
-              <input id="pat-search-inp" value="${state.patQuery}" oninput="handlePatSearch(this.value)" placeholder="ابحث في قاعدة بيانات المرضى بالاسم أو رقم الموبايل..." class="inp-sm" />
+              <input id="pat-search-inp" value="${state.patQuery}" oninput="handlePatSearch(this.value)" placeholder="ابحث بالاسم أو رقم الموبايل..." class="inp-sm" />
             </div>
             <div class="flex items-center gap-2">
               <button onclick="exportData('Excel','قاعدة بيانات المرضى')" class="btn-primary sm">${IC.download} Excel</button>
               <button onclick="exportData('PDF','قاعدة بيانات المرضى')" class="btn-soft sm neutral">${IC.file} PDF</button>
             </div>
           </div>
-
-          <div id="pat-results-zone" class="flex flex-col gap-2.5 flex-1">
-            ${renderDesktopPatListInner()}
-          </div>
+          <div id="pat-results-zone" class="flex flex-col gap-2.5 flex-1">${renderDesktopPatListInner()}</div>
         </div>
 
         <aside class="split-detail">
           <div class="sd-head">
             <div class="flex items-center gap-3">
               <span class="plat-ic">${BRAND_SVG[sel.platform] || BRAND_SVG.phone}</span>
-              <div>
-                <h2 class="text-[16px] font-bold s-ink">${sel.name}</h2>
-                <div class="text-xs s-soft mt-0.5"><span class="ltr tabular-nums">${sel.phone}</span> · ${sel.branchTxt}</div>
-              </div>
+              <div><h2 class="text-[16px] font-bold s-ink">${sel.name}</h2><div class="text-xs s-soft mt-0.5"><span class="ltr tabular-nums">${sel.phone}</span>${isSingleClinic() ? '' : ` · ${sel.branchTxt}`}</div></div>
             </div>
-
             <div class="flex items-center gap-2 mt-3">
               <button onclick="toast('تم إرسال طلب الاتصال لهاتفك (${sel.phone})')" class="btn-primary sm flex-1">${IC.phone} اتصال</button>
               <button onclick="toast('تم فتح محادثة واتساب مع ${sel.name}')" class="btn-soft sm flex-1">${BRAND_SVG.whatsapp} واتساب</button>
             </div>
-
             <div class="eq-grid ${isOwner ? 'grid-cols-2' : 'grid-cols-1'} gap-2 mt-3">
               <div class="mh-stat text-center"><div class="text-base font-bold s-ink tabular-nums">${sel.visits}</div><div class="text-[11px] s-faint">إجمالي الزيارات</div></div>
               ${isOwner ? `<div class="mh-stat text-center"><div class="text-base font-bold tabular-nums" style="color:var(--brand);">${num(sel.totalPaid)} ج</div><div class="text-[11px] s-faint">إجمالي المسجّل</div></div>` : ''}
             </div>
           </div>
-
           <div class="sd-body">
             <div class="text-xs font-bold s-ink">سجل الحجوزات والزيارات</div>
             <div>
               ${sel.history.map(h => `
                 <div class="tl-item">
                   <span class="tl-dot ${h.bad ? 'red' : ''}"></span>
-                  <div class="flex items-center gap-2">
-                    <span class="pill ${h.bad ? 'red' : h.type === 'حضور' ? 'olive' : 'gray'}">${h.type}</span>
-                    <span class="text-[13px] font-bold s-ink">${h.title}</span>
-                  </div>
+                  <div class="flex items-center gap-2"><span class="pill ${h.bad ? 'red' : h.type === 'حضور' ? 'olive' : 'gray'}">${h.type}</span><span class="text-[13px] font-bold s-ink">${h.title}</span></div>
                   <div class="text-[11.5px] s-faint mt-1">${h.meta}</div>
                 </div>
               `).join('')}
@@ -1290,23 +1269,56 @@
       `;
     }
 
-    // ===== 4. COMPREHENSIVE REPORTS SUITE (7 Clear Modules, Automation Right After Overview) =====
-    const REPORT_TABS = [
-      ['funnel', 'ملخص الأداء'],
-      ['automation', 'الرد والتأكيد التلقائي'],
-      ['sources', 'مصادر المرضى'],
-      ['attendance', 'الحضور والغياب'],
-      ['team', 'أداء الموظفين'],
-      ['branches', 'الفروع والأطباء'],
-      ['loss', 'أسباب عدم الحجز']
-    ];
+    // ===== 4. UNIFIED REPORT FILTER BAR + ADAPTIVE REPORTS SUITE =====
+    function renderUnifiedReportFilterBar(isMobile) {
+      const single = isSingleClinic();
+      return `
+        <div class="s-card p-3 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold s-soft ml-1">فلاتر التقرير:</span>
+          <select onchange="state.repSource=this.value;render();" class="sel-sm" style="height:32px;font-size:12px;">
+            <option value="all" ${state.repSource === 'all' ? 'selected' : ''}>كل المصادر</option>
+            <option value="whatsapp" ${state.repSource === 'whatsapp' ? 'selected' : ''}>واتساب</option>
+            <option value="google" ${state.repSource === 'google' ? 'selected' : ''}>جوجل</option>
+            <option value="phone" ${state.repSource === 'phone' ? 'selected' : ''}>تليفون مباشر</option>
+            <option value="walkin" ${state.repSource === 'walkin' ? 'selected' : ''}>حجز مباشر (Walk-in)</option>
+            <option value="referral" ${state.repSource === 'referral' ? 'selected' : ''}>ترشيح مريض</option>
+            ${state.plan === 'all' ? `
+              <option value="facebook" ${state.repSource === 'facebook' ? 'selected' : ''}>فيسبوك</option>
+              <option value="instagram" ${state.repSource === 'instagram' ? 'selected' : ''}>إنستجرام</option>
+              <option value="tiktok" ${state.repSource === 'tiktok' ? 'selected' : ''}>تيك توك</option>
+            ` : ''}
+          </select>
+
+          ${!single ? `
+            <select onchange="state.repDoctor=this.value;render();" class="sel-sm" style="height:32px;font-size:12px;">
+              <option value="all" ${state.repDoctor === 'all' ? 'selected' : ''}>كل الأطباء</option>
+              <option value="d1" ${state.repDoctor === 'd1' ? 'selected' : ''}>د. طارق منصور</option>
+              <option value="d2" ${state.repDoctor === 'd2' ? 'selected' : ''}>د. محمد عبد الله</option>
+              <option value="d3" ${state.repDoctor === 'd3' ? 'selected' : ''}>د. سارة علي</option>
+            </select>
+
+            <select onchange="state.repStaff=this.value;render();" class="sel-sm" style="height:32px;font-size:12px;">
+              <option value="all" ${state.repStaff === 'all' ? 'selected' : ''}>كل الموظفين</option>
+              ${TEAM.map(e => `<option value="${e.id}" ${state.repStaff === e.id ? 'selected' : ''}>${e.name}</option>`).join('')}
+            </select>
+          ` : ''}
+
+          ${!isMobile ? `
+            <div class="mr-auto flex items-center gap-1.5">
+              <button onclick="exportData('Excel','التقرير المفلتر')" class="btn-primary sm">${IC.download} Excel</button>
+              <button onclick="exportData('PDF','التقرير المفلتر')" class="btn-soft sm neutral">${IC.file} PDF</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
 
     function renderReportsBody(isMobile) {
-      const k = getMetrics();
+      const k = getMetrics(true);
       const channels = getChannels();
       const team = getScaledTeam();
       const isOwner = state.role === 'owner';
-      const pm = getPeriodMult();
+      const pm = getPeriodMult() * (isSingleClinic() ? 0.36 : 1);
 
       if (state.reportSub === 'funnel') {
         const cards = [
@@ -1319,29 +1331,18 @@
         ];
         return `
           <div class="eq-grid ${isMobile ? 'grid-cols-2' : 'grid-cols-3'} gap-3">
-            ${cards.map(x => `
-              <div class="s-card p-4">
-                <div class="text-xs s-faint">${x.l}</div>
-                <div class="text-2xl font-bold s-ink tabular-nums mt-1.5">${x.v}</div>
-                <div class="text-[11.5px] mt-1" style="color:var(--brand);">${x.s}</div>
-              </div>
-            `).join('')}
+            ${cards.map(x => `<div class="s-card p-4"><div class="text-xs s-faint">${x.l}</div><div class="text-2xl font-bold s-ink tabular-nums mt-1.5">${x.v}</div><div class="text-[11.5px] mt-1" style="color:var(--brand);">${x.s}</div></div>`).join('')}
           </div>
-
-          <!-- Compact Number-First Journey Table (No Bloated Bars) -->
           <div class="s-card p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h3 class="text-[14px] font-bold s-ink">رحلة المريض (${getPeriodLabel()})</h3>
-              <button onclick="state.reportSub='automation';render();" class="text-xs font-bold" style="color:var(--brand);">تفاصيل السيستم التلقائي ←</button>
-            </div>
+            <div class="flex items-center justify-between"><h3 class="text-[14px] font-bold s-ink">رحلة المريض (${getPeriodLabel()})</h3><button onclick="state.reportSub='automation';render();" class="text-xs font-bold" style="color:var(--brand);">تقرير السيستم التلقائي ←</button></div>
             <table class="s-table">
               <thead><tr><th>المرحلة</th><th>العدد</th><th>النسبة</th></tr></thead>
               <tbody>
-                <tr><td class="font-bold">1. استفسار جديد</td><td class="tabular-nums font-bold">${num(k.leads)}</td><td class="tabular-nums"><span class="pill gray">100%</span></td></tr>
-                <tr><td class="font-bold">2. حجز ميعاد</td><td class="tabular-nums font-bold">${num(k.booked)}</td><td class="tabular-nums"><span class="pill olive">${k.convPct}% من الاستفسارات</span></td></tr>
-                <tr><td class="font-bold">3. تأكيد الميعاد على واتساب</td><td class="tabular-nums font-bold">${num(k.autoConfReplied)}</td><td class="tabular-nums"><span class="pill olive">${k.autoConfPct}% من الحجوزات</span></td></tr>
-                <tr><td class="font-bold">4. حضور فعلي بالمركز</td><td class="tabular-nums font-bold">${num(k.attended)}</td><td class="tabular-nums"><span class="pill olive">${k.attendPct}% من الحجوزات</span></td></tr>
-                <tr><td class="font-bold">5. عمل خدمة إضافية</td><td class="tabular-nums font-bold">${num(k.upsell)}</td><td class="tabular-nums"><span class="pill gray">${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}% من الحاضرين</span></td></tr>
+                <tr><td class="font-bold">1. استفسار جديد</td><td class="tabular-nums font-bold">${num(k.leads)}</td><td><span class="pill gray">100%</span></td></tr>
+                <tr><td class="font-bold">2. حجز ميعاد</td><td class="tabular-nums font-bold">${num(k.booked)}</td><td><span class="pill olive">${k.convPct}% من الاستفسارات</span></td></tr>
+                <tr><td class="font-bold">3. تأكيد على واتساب</td><td class="tabular-nums font-bold">${num(k.autoConfReplied)}</td><td><span class="pill olive">${k.autoConfPct}% من الحجوزات</span></td></tr>
+                <tr><td class="font-bold">4. حضور فعلي</td><td class="tabular-nums font-bold">${num(k.attended)}</td><td><span class="pill olive">${k.attendPct}% من الحجوزات</span></td></tr>
+                <tr><td class="font-bold">5. خدمة إضافية</td><td class="tabular-nums font-bold">${num(k.upsell)}</td><td><span class="pill gray">${Math.round((k.upsell / Math.max(1, k.attended)) * 100)}% من الحاضرين</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1353,12 +1354,11 @@
           <div class="eq-grid ${isMobile ? 'grid-cols-2' : 'grid-cols-4'} gap-3">
             <div class="s-card p-4"><div class="text-xs s-faint">ردود فورية (AI)</div><div class="text-2xl font-bold tabular-nums mt-1" style="color:var(--brand);">${num(k.aiReplies)}</div><div class="text-[11px] s-faint mt-1">ردّ تلقائي 24/7</div></div>
             <div class="s-card p-4"><div class="text-xs s-faint">تأكيدات واتساب</div><div class="text-2xl font-bold tabular-nums mt-1" style="color:var(--brand);">${num(k.autoConfSent)}</div><div class="text-[11px] s-faint mt-1">ردّ عليها ${num(k.autoConfReplied)} (${k.autoConfPct}%)</div></div>
-            <div class="s-card p-4"><div class="text-xs s-faint">متابعة وتذكير</div><div class="text-2xl font-bold tabular-nums mt-1" style="color:var(--brand);">${num(k.autoFollowups)}</div><div class="text-[11px] s-faint mt-1">قبل الميعاد وبعد 3 محاولات</div></div>
+            <div class="s-card p-4"><div class="text-xs s-faint">متابعة وتذكير</div><div class="text-2xl font-bold tabular-nums mt-1" style="color:var(--brand);">${num(k.autoFollowups)}</div><div class="text-[11px] s-faint mt-1">تذكير + بعد 3 محاولات</div></div>
             <div class="s-card p-4"><div class="text-xs s-faint">توزيع تلقائي</div><div class="text-2xl font-bold tabular-nums mt-1" style="color:var(--brand);">${num(k.autoRouted)}</div><div class="text-[11px] s-faint mt-1">فرز وتوجيه للفريق</div></div>
           </div>
-
           <div class="s-card p-4 space-y-2.5">
-            <h3 class="text-[14px] font-bold s-ink">تفصيل نتائج رسائل التأكيد التلقائي على واتساب</h3>
+            <h3 class="text-[14px] font-bold s-ink">نتائج رسائل التأكيد التلقائي على واتساب</h3>
             <table class="s-table">
               <thead><tr><th>النتيجة</th><th>العدد</th><th>النسبة</th></tr></thead>
               <tbody>
@@ -1374,7 +1374,7 @@
       if (state.reportSub === 'sources') {
         return `
           <div class="s-card p-4 space-y-3 overflow-x-auto">
-            <h3 class="text-[14px] font-bold s-ink">مقارنة شاملة لكل مصادر المرضى (تلقائي + يدوي + جوجل)</h3>
+            <h3 class="text-[14px] font-bold s-ink">مقارنة كل مصادر المرضى</h3>
             <table class="s-table">
               <thead><tr><th>المصدر</th><th>النوع</th><th>استفسار</th><th>حجز (تحويل)</th><th>حضور (%)</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
               <tbody>
@@ -1409,24 +1409,15 @@
             <div class="s-card p-4"><div class="text-xs s-faint">ملغي / مؤجّل</div><div class="text-2xl font-bold s-ink tabular-nums mt-1">${num(k.canceled + k.resched)}</div><div class="text-[11px] s-faint mt-1">${num(k.canceled)} ملغي · ${num(k.resched)} مؤجّل</div></div>
             <div class="s-card p-4"><div class="text-xs s-faint">حضور المؤكَّدين واتساب</div><div class="text-2xl font-bold tabular-nums mt-1" style="color:var(--brand);">91%</div><div class="text-[11px] s-faint mt-1">مقابل 58% غير المؤكَّدين</div></div>
           </div>
-
           <div class="s-card p-4 space-y-2.5 overflow-x-auto">
             <h3 class="text-[14px] font-bold s-ink">الحضور والغياب حسب أيام الأسبوع</h3>
             <table class="s-table">
               <thead><tr><th>اليوم</th><th>إجمالي الحجوزات</th><th>حضر فعلياً</th><th>غياب</th><th>نسبة الحضور</th></tr></thead>
               <tbody>
                 ${DAY_BREAKDOWN.map(d => {
-                  const b = Math.max(2, Math.round(d.b * pm * BRANCH_MULT[state.branch]));
+                  const b = Math.max(2, Math.round(d.b * pm * (isSingleClinic() ? 1 : BRANCH_MULT[state.branch])));
                   const a = Math.max(1, Math.round(b * (d.pct / 100)));
-                  return `
-                    <tr>
-                      <td class="font-bold s-ink">${d.d}</td>
-                      <td class="tabular-nums font-bold">${b}</td>
-                      <td class="tabular-nums">${a}</td>
-                      <td class="tabular-nums s-faint">${b - a}</td>
-                      <td><span class="pill ${d.pct >= 80 ? 'olive' : 'red'}">${d.pct}%</span></td>
-                    </tr>
-                  `;
+                  return `<tr><td class="font-bold s-ink">${d.d}</td><td class="tabular-nums font-bold">${b}</td><td class="tabular-nums">${a}</td><td class="tabular-nums s-faint">${b - a}</td><td><span class="pill ${d.pct >= 80 ? 'olive' : 'red'}">${d.pct}%</span></td></tr>`;
                 }).join('')}
               </tbody>
             </table>
@@ -1439,13 +1430,13 @@
           <div class="s-card p-4 space-y-3 overflow-x-auto">
             <h3 class="text-[14px] font-bold s-ink">تقرير أداء الموظفين (${getPeriodLabel()})</h3>
             <table class="s-table">
-              <thead><tr><th>الموظف</th><th>الصلاحية</th><th>الفرع</th><th>حجوزات (تحويل)</th><th>سرعة الرد</th><th>الالتزام بالوقت</th><th>حضور مسجّل</th><th>خدمات</th></tr></thead>
+              <thead><tr><th>الموظف</th><th>الصلاحية</th><th>الفروع</th><th>حجوزات (تحويل)</th><th>سرعة الرد</th><th>الالتزام بالوقت</th><th>حضور</th><th>خدمات</th></tr></thead>
               <tbody>
                 ${team.map(e => `
                   <tr>
                     <td class="font-bold s-ink">${e.name} ${!e.active ? '<span class="pill red mr-1">متوقف</span>' : ''}</td>
                     <td><span class="pill olive">${e.roleLbl}</span></td>
-                    <td class="s-soft">${e.branch}</td>
+                    <td class="s-soft">${e.branchShow}</td>
                     <td class="tabular-nums font-bold">${e.sBooked ? `${e.sBooked} (${e.conv}%)` : '-'}</td>
                     <td class="tabular-nums">${e.avgResp}</td>
                     <td class="tabular-nums"><span class="pill ${e.slaPct >= 90 ? 'olive' : 'red'}">${e.slaPct}%</span></td>
@@ -1459,120 +1450,78 @@
         `;
       }
 
-      if (state.reportSub === 'branches') {
+      if (state.reportSub === 'services') {
         return `
-          <!-- 1. Branches Alone -->
           <div class="s-card p-4 space-y-2.5 overflow-x-auto">
-            <h3 class="text-[14px] font-bold s-ink">1. تقرير الفروع</h3>
-            <table class="s-table">
-              <thead><tr><th>الفرع</th><th>الحجوزات</th><th>الحضور %</th><th>الغياب %</th><th>حجز مباشر</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
-              <tbody>
-                ${BRANCHES_ONLY.map(b => `
-                  <tr>
-                    <td class="font-bold s-ink">${b.name}</td>
-                    <td class="tabular-nums font-bold">${num(b.bookings * pm)}</td>
-                    <td class="tabular-nums"><span class="pill olive">${b.attendPct}%</span></td>
-                    <td class="tabular-nums"><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td>
-                    <td class="tabular-nums">${num(b.walkin * pm)}</td>
-                    <td class="tabular-nums">${num(b.upsell * pm)}</td>
-                    ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(b.rev * pm)} ج</td>` : ''}
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <!-- 2. Doctors Alone -->
-          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
-            <h3 class="text-[14px] font-bold s-ink">2. تقرير الأطباء (إجمالي كل الفروع)</h3>
-            <table class="s-table">
-              <thead><tr><th>الطبيب</th><th>الفروع</th><th>الحجوزات</th><th>الحضور %</th><th>مرضى عائدين</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
-              <tbody>
-                ${DOCTORS_ONLY.map(d => `
-                  <tr>
-                    <td class="font-bold s-ink">${d.name} <span class="pill gray mr-1">${d.spec}</span></td>
-                    <td class="s-faint">${d.branches}</td>
-                    <td class="tabular-nums font-bold">${num(d.bookings * pm)}</td>
-                    <td class="tabular-nums"><span class="pill olive">${d.attendPct}%</span></td>
-                    <td class="tabular-nums">${num(d.repeat * pm)}</td>
-                    <td class="tabular-nums">${num(d.upsell * pm)}</td>
-                    ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(d.rev * pm)} ج</td>` : ''}
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <!-- 3. Doctors Inside Each Branch -->
-          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
-            <h3 class="text-[14px] font-bold s-ink">3. تفصيل الأطباء داخل كل فرع</h3>
-            <table class="s-table">
-              <thead><tr><th>الفرع والطبيب</th><th>الحجوزات</th><th>الحضور %</th><th>الغياب %</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
-              <tbody>
-                ${BRANCH_DOCS.map(b => `
-                  <tr>
-                    <td class="font-bold s-ink">${b.name}</td>
-                    <td class="tabular-nums font-bold">${num(b.bookings * pm)}</td>
-                    <td class="tabular-nums"><span class="pill olive">${b.attendPct}%</span></td>
-                    <td class="tabular-nums"><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td>
-                    <td class="tabular-nums">${num(b.upsell * pm)}</td>
-                    ${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(b.rev * pm)} ج</td>` : ''}
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <!-- 4. Extra Services (Count + Service Value Only) -->
-          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
-            <h3 class="text-[14px] font-bold s-ink">4. الخدمات الإضافية المسجّلة</h3>
+            <h3 class="text-[14px] font-bold s-ink">الخدمات الإضافية المسجّلة (${getPeriodLabel()})</h3>
             <table class="s-table">
               <thead><tr><th>الخدمة</th><th>عدد المرات</th><th>قيمة الخدمة</th></tr></thead>
               <tbody>
-                ${TOP_SERVICES.map(s => `
-                  <tr>
-                    <td class="font-bold s-ink">${s.name}</td>
-                    <td class="tabular-nums font-bold">${num(s.count * pm)}</td>
-                    <td class="tabular-nums font-bold" style="color:var(--brand);">${num(s.value)} ج</td>
-                  </tr>
-                `).join('')}
+                ${TOP_SERVICES.map(s => `<tr><td class="font-bold s-ink">${s.name}</td><td class="tabular-nums font-bold">${Math.max(1, Math.round(s.count * pm))}</td><td class="tabular-nums font-bold" style="color:var(--brand);">${num(s.value)} ج</td></tr>`).join('')}
               </tbody>
             </table>
           </div>
         `;
       }
 
-      // Loss & Close Reasons + Written "Other" Reasons
+      if (state.reportSub === 'branches') {
+        return `
+          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
+            <h3 class="text-[14px] font-bold s-ink">1. تقرير الفروع</h3>
+            <table class="s-table">
+              <thead><tr><th>الفرع</th><th>الحجوزات</th><th>الحضور %</th><th>الغياب %</th><th>حجز مباشر</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
+              <tbody>
+                ${BRANCHES_ONLY.map(b => `<tr><td class="font-bold s-ink">${b.name}</td><td class="tabular-nums font-bold">${num(b.bookings * pm)}</td><td><span class="pill olive">${b.attendPct}%</span></td><td><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td><td class="tabular-nums">${num(b.walkin * pm)}</td><td class="tabular-nums">${num(b.upsell * pm)}</td>${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(b.rev * pm)} ج</td>` : ''}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
+            <h3 class="text-[14px] font-bold s-ink">2. تقرير الأطباء (إجمالي كل الفروع)</h3>
+            <table class="s-table">
+              <thead><tr><th>الطبيب</th><th>الفروع</th><th>الحجوزات</th><th>الحضور %</th><th>مرضى عائدين</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
+              <tbody>
+                ${DOCTORS_ONLY.map(d => `<tr><td class="font-bold s-ink">${d.name} <span class="pill gray mr-1">${d.spec}</span></td><td class="s-faint">${d.branches}</td><td class="tabular-nums font-bold">${num(d.bookings * pm)}</td><td><span class="pill olive">${d.attendPct}%</span></td><td class="tabular-nums">${num(d.repeat * pm)}</td><td class="tabular-nums">${num(d.upsell * pm)}</td>${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(d.rev * pm)} ج</td>` : ''}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
+            <h3 class="text-[14px] font-bold s-ink">3. تفصيل الأطباء داخل كل فرع</h3>
+            <table class="s-table">
+              <thead><tr><th>الفرع والطبيب</th><th>الحجوزات</th><th>الحضور %</th><th>الغياب %</th><th>خدمات</th>${isOwner ? `<th>الإيراد</th>` : ''}</tr></thead>
+              <tbody>
+                ${BRANCH_DOCS.map(b => `<tr><td class="font-bold s-ink">${b.name}</td><td class="tabular-nums font-bold">${num(b.bookings * pm)}</td><td><span class="pill olive">${b.attendPct}%</span></td><td><span class="pill ${b.noshowPct > 22 ? 'red' : 'gray'}">${b.noshowPct}%</span></td><td class="tabular-nums">${num(b.upsell * pm)}</td>${isOwner ? `<td class="tabular-nums font-bold" style="color:var(--brand);">${num(b.rev * pm)} ج</td>` : ''}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="s-card p-4 space-y-2.5 overflow-x-auto">
+            <h3 class="text-[14px] font-bold s-ink">4. الخدمات الإضافية المسجّلة</h3>
+            <table class="s-table">
+              <thead><tr><th>الخدمة</th><th>عدد المرات</th><th>قيمة الخدمة</th></tr></thead>
+              <tbody>
+                ${TOP_SERVICES.map(s => `<tr><td class="font-bold s-ink">${s.name}</td><td class="tabular-nums font-bold">${Math.max(1, Math.round(s.count * pm))}</td><td class="tabular-nums font-bold" style="color:var(--brand);">${num(s.value)} ج</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Loss & Written "Other" Reasons (Clean — No Ambiguous "Top Source" Column)
       return `
-        <div class="s-card p-4 space-y-3.5">
+        <div class="s-card p-4 space-y-3">
           <h3 class="text-[14px] font-bold s-ink">أسباب عدم الحجز (الأسباب الأساسية)</h3>
           <table class="s-table">
-            <thead><tr><th>السبب</th><th>العدد</th><th>النسبة</th><th>الأكثر من مصدر</th></tr></thead>
+            <thead><tr><th>السبب</th><th>العدد</th><th>النسبة</th></tr></thead>
             <tbody>
-              ${LOSS_REASONS.map(r => `
-                <tr>
-                  <td class="font-bold s-ink">${r.label}</td>
-                  <td class="tabular-nums font-bold">${num(r.count * pm)}</td>
-                  <td class="tabular-nums"><span class="pill olive">${r.pct}%</span></td>
-                  <td><span class="pill gray">${r.topSrc}</span></td>
-                </tr>
-              `).join('')}
+              ${LOSS_REASONS.map(r => `<tr><td class="font-bold s-ink">${r.label}</td><td class="tabular-nums font-bold">${Math.max(1, Math.round(r.count * pm))}</td><td><span class="pill olive">${r.pct}%</span></td></tr>`).join('')}
             </tbody>
           </table>
         </div>
-
         <div class="s-card p-4 space-y-3">
           <h3 class="text-[14px] font-bold s-ink">أسباب أخرى مكتوبة من الموظفين</h3>
           <table class="s-table">
-            <thead><tr><th>السبب المكتوب</th><th>التكرار</th><th>المصدر</th></tr></thead>
+            <thead><tr><th>السبب المكتوب</th><th>التكرار</th></tr></thead>
             <tbody>
-              ${OTHER_CLOSE_NOTES.map(o => `
-                <tr>
-                  <td class="font-medium s-ink">${o.note}</td>
-                  <td class="tabular-nums font-bold">${num(o.count * pm)}</td>
-                  <td><span class="pill gray">${o.src}</span></td>
-                </tr>
-              `).join('')}
+              ${OTHER_CLOSE_NOTES.map(o => `<tr><td class="font-medium s-ink">${o.note}</td><td class="tabular-nums font-bold">${Math.max(1, Math.round(o.count * pm))}</td></tr>`).join('')}
             </tbody>
           </table>
         </div>
@@ -1580,18 +1529,12 @@
     }
 
     function renderDesktopReports() {
+      const tabs = getReportTabs();
       return `
         <div class="space-y-4 max-w-[1380px]">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="seg-bar flex-wrap">
-              ${REPORT_TABS.map(([id, lbl]) => `
-                <button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${lbl}</button>
-              `).join('')}
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button onclick="exportData('Excel','التقرير الحالي')" class="btn-primary sm">${IC.download} Excel</button>
-              <button onclick="exportData('PDF','التقرير الحالي')" class="btn-soft sm neutral">${IC.file} PDF</button>
-            </div>
+          ${renderUnifiedReportFilterBar(false)}
+          <div class="seg-bar flex-wrap">
+            ${tabs.map(([id, lbl]) => `<button onclick="state.reportSub='${id}';render();" class="seg-btn ${state.reportSub === id ? 'on' : ''}">${lbl}</button>`).join('')}
           </div>
           ${renderReportsBody(false)}
         </div>
@@ -1600,11 +1543,12 @@
 
     function renderDesktop() {
       const isOwner = state.role === 'owner';
+      const single = isSingleClinic();
       const titles = {
-        dashboard: ['لوحة التحكم', 'الأداء اليومي وأداء MEDVO التلقائي'],
+        dashboard: ['لوحة التحكم', single ? 'عيادة د. طارق منصور · فرع واحد' : 'الأداء اليومي وأداء MEDVO التلقائي'],
         team: ['أداء الفريق', 'جميع الموظفين وصلاحياتهم وأرقامهم'],
         patients: ['قاعدة بيانات المرضى', 'سجل المرضى والزيارات'],
-        reports: ['التقارير التفصيلية', 'تقارير شاملة لكل ما يحدث في المركز']
+        reports: ['التقارير التفصيلية', 'تقارير مفلترة وشاملة لكل ما يحدث في المركز']
       };
       const [hTitle, hSub] = titles[state.tab];
       const isSplit = state.tab === 'team' || state.tab === 'patients';
@@ -1618,7 +1562,7 @@
               <div class="flex items-center gap-2.5">
                 <span class="sb-logo">M</span>
                 <div>
-                  <div class="text-[14px] font-bold s-ink leading-tight">عيادات النور</div>
+                  <div class="text-[14px] font-bold s-ink leading-tight">${single ? 'عيادة د. طارق' : 'عيادات النور'}</div>
                   <div class="text-[11px] s-faint">${isOwner ? 'صاحب المركز' : 'مدير المركز'}</div>
                 </div>
               </div>
@@ -1627,7 +1571,7 @@
             <div class="sb-sec">المتابعة اليومية</div>
             <nav class="flex flex-col gap-0.5">
               <button onclick="setTab('dashboard')" class="nav-btn ${state.tab === 'dashboard' ? 'on' : ''}"><span class="l">${IC.dash} لوحة التحكم</span></button>
-              <button onclick="setTab('team')" class="nav-btn ${state.tab === 'team' ? 'on' : ''}"><span class="l">${IC.team} أداء الفريق</span>${alertTotal ? `<span class="bd-red">${alertTotal}</span>` : ''}</button>
+              <button onclick="setTab('team')" class="nav-btn ${state.tab === 'team' ? 'on' : ''}"><span class="l">${IC.team} ${single ? 'الموظف' : 'أداء الفريق'}</span>${alertTotal ? `<span class="bd-red">${alertTotal}</span>` : ''}</button>
               <button onclick="setTab('patients')" class="nav-btn ${state.tab === 'patients' ? 'on' : ''}"><span class="l">${IC.patients} المرضى</span></button>
               <button onclick="setTab('reports')" class="nav-btn ${state.tab === 'reports' ? 'on' : ''}"><span class="l">${IC.reports} التقارير</span></button>
             </nav>
@@ -1666,12 +1610,14 @@
                   </div>
                 ` : ''}
 
-                <select onchange="setBranch(this.value)" class="sel-sm">
-                  <option value="all" ${state.branch === 'all' ? 'selected' : ''}>كل الفروع</option>
-                  <option value="maadi" ${state.branch === 'maadi' ? 'selected' : ''}>فرع المعادي</option>
-                  <option value="manial" ${state.branch === 'manial' ? 'selected' : ''}>فرع المنيل</option>
-                  <option value="nasr" ${state.branch === 'nasr' ? 'selected' : ''}>فرع مدينة نصر</option>
-                </select>
+                ${!single ? `
+                  <select onchange="setBranch(this.value)" class="sel-sm">
+                    <option value="all" ${state.branch === 'all' ? 'selected' : ''}>كل الفروع</option>
+                    <option value="maadi" ${state.branch === 'maadi' ? 'selected' : ''}>فرع المعادي</option>
+                    <option value="manial" ${state.branch === 'manial' ? 'selected' : ''}>فرع المنيل</option>
+                    <option value="nasr" ${state.branch === 'nasr' ? 'selected' : ''}>فرع مدينة نصر</option>
+                  </select>
+                ` : ''}
               </div>
             </div>
 
@@ -1688,6 +1634,8 @@
 
     // ===== MOBILE RENDERERS =====
     function renderMobileDateBranchBar(showDate) {
+      const single = isSingleClinic();
+      if (!showDate && single) return '';
       return `
         <div class="flex flex-wrap items-center justify-between gap-2">
           ${showDate ? `
@@ -1698,18 +1646,21 @@
               <button onclick="setPeriod('custom')" class="seg-btn ${state.period === 'custom' ? 'on' : ''}">مخصص</button>
             </div>
           ` : `<span class="text-xs s-faint">فلتر الفرع:</span>`}
-          <select onchange="setBranch(this.value)" class="sel-sm" style="height:32px;font-size:11.5px;">
-            <option value="all" ${state.branch === 'all' ? 'selected' : ''}>كل الفروع</option>
-            <option value="maadi" ${state.branch === 'maadi' ? 'selected' : ''}>المعادي</option>
-            <option value="manial" ${state.branch === 'manial' ? 'selected' : ''}>المنيل</option>
-            <option value="nasr" ${state.branch === 'nasr' ? 'selected' : ''}>مدينة نصر</option>
-          </select>
+          ${!single ? `
+            <select onchange="setBranch(this.value)" class="sel-sm" style="height:32px;font-size:11.5px;">
+              <option value="all" ${state.branch === 'all' ? 'selected' : ''}>كل الفروع</option>
+              <option value="maadi" ${state.branch === 'maadi' ? 'selected' : ''}>المعادي</option>
+              <option value="manial" ${state.branch === 'manial' ? 'selected' : ''}>المنيل</option>
+              <option value="nasr" ${state.branch === 'nasr' ? 'selected' : ''}>مدينة نصر</option>
+            </select>
+          ` : ''}
         </div>
       `;
     }
 
     function renderMobilePatListInner() {
       const { items, total, totalPages } = getPatPageData();
+      const single = isSingleClinic();
       return `
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs s-faint">إجمالي: <b class="s-ink tabular-nums">${total}</b> مريض</span>
@@ -1724,7 +1675,7 @@
               <span class="plat-ic sm">${BRAND_SVG[p.platform] || BRAND_SVG.phone}</span>
               <div class="min-w-0">
                 <div class="text-[13.5px] font-bold s-ink truncate">${p.name}</div>
-                <div class="text-[11px] s-faint truncate"><span class="ltr">${p.phone}</span> · ${p.branchTxt}</div>
+                <div class="text-[11px] s-faint truncate"><span class="ltr">${p.phone}</span>${single ? '' : ` · ${p.branchTxt}`}</div>
               </div>
             </div>
             <span class="pill gray tabular-nums">${p.visits} زيارة</span>
@@ -1739,45 +1690,24 @@
     }
 
     function renderMobileBody() {
-      const k = getMetrics();
+      const k = getMetrics(false);
       const channels = getChannels();
       const isOwner = state.role === 'owner';
+      const single = isSingleClinic();
 
       if (state.tab === 'dashboard') {
         const digitalChannels = channels.filter(c => ['whatsapp','facebook','instagram','tiktok'].includes(c.key));
         return `
           ${renderMobileDateBranchBar(true)}
-
-          <!-- 1. CORE STATISTICS AT VERY TOP (Equal Height 2x2 Grid, Fixed Flex-Shrink) -->
           <div class="eq-grid grid-cols-2 gap-2.5">
-            <button onclick="drill('reports','funnel')" class="s-card p-3.5 text-right">
-              <div class="text-[11.5px] s-faint">الاستفسارات</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">${num(k.leads)}</div>
-              <div class="text-[11px] mt-1" style="color:var(--brand);">حجز ${num(k.booked)} (${k.convPct}%)</div>
-            </button>
-            <button onclick="drill('reports','attendance')" class="s-card p-3.5 text-right">
-              <div class="text-[11.5px] s-faint">الحضور الفعلي</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">${num(k.attended)}</div>
-              <div class="text-[11px] mt-1" style="color:var(--brand);">${k.attendPct}% حضور</div>
-            </button>
-            <button onclick="drill('reports','team')" class="s-card p-3.5 text-right">
-              <div class="text-[11.5px] s-faint">متوسط سرعة الرد</div>
-              <div class="text-xl font-bold s-ink tabular-nums mt-1">6 د</div>
-              <div class="text-[11px] s-faint mt-1">الاستجابة الأولى</div>
-            </button>
-            <button onclick="drill('reports','branches')" class="s-card p-3.5 text-right">
-              <div class="text-[11.5px] s-faint">${isOwner ? 'الإيراد المسجّل' : 'نسبة التحويل'}</div>
-              <div class="text-xl font-bold tabular-nums mt-1" style="color:var(--brand);">${isOwner ? `${num(k.rev)} ج` : `${k.convPct}%`}</div>
-              <div class="text-[11px] s-faint mt-1">${isOwner ? 'كشوفات + خدمات' : 'من الاستفسار للحجز'}</div>
-            </button>
+            <button onclick="drill('reports','funnel')" class="s-card p-3.5 text-right"><div class="text-[11.5px] s-faint">الاستفسارات</div><div class="text-xl font-bold s-ink tabular-nums mt-1">${num(k.leads)}</div><div class="text-[11px] mt-1" style="color:var(--brand);">حجز ${num(k.booked)} (${k.convPct}%)</div></button>
+            <button onclick="drill('reports','attendance')" class="s-card p-3.5 text-right"><div class="text-[11.5px] s-faint">الحضور الفعلي</div><div class="text-xl font-bold s-ink tabular-nums mt-1">${num(k.attended)}</div><div class="text-[11px] mt-1" style="color:var(--brand);">${k.attendPct}% حضور</div></button>
+            <button onclick="drill('reports','${single ? 'funnel' : 'team'}')" class="s-card p-3.5 text-right"><div class="text-[11.5px] s-faint">متوسط سرعة الرد</div><div class="text-xl font-bold s-ink tabular-nums mt-1">6 د</div><div class="text-[11px] s-faint mt-1">الاستجابة الأولى</div></button>
+            <button onclick="drill('reports','${single ? 'services' : 'branches'}')" class="s-card p-3.5 text-right"><div class="text-[11.5px] s-faint">${isOwner ? 'الإيراد المسجّل' : 'نسبة التحويل'}</div><div class="text-xl font-bold tabular-nums mt-1" style="color:var(--brand);">${isOwner ? `${num(k.rev)} ج` : `${k.convPct}%`}</div><div class="text-[11px] s-faint mt-1">${isOwner ? 'كشوفات + خدمات' : 'من الاستفسار للحجز'}</div></button>
           </div>
 
-          <!-- 2. MEDVO Automatic Performance -->
           <div class="s-card p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5 text-[13.5px] font-bold s-ink"><span style="color:var(--brand);">${IC.spark}</span> أداء MEDVO التلقائي</div>
-              <span class="pill olive">${getPeriodLabel()}</span>
-            </div>
+            <div class="flex items-center justify-between"><div class="flex items-center gap-1.5 text-[13.5px] font-bold s-ink"><span style="color:var(--brand);">${IC.spark}</span> أداء MEDVO التلقائي</div><span class="pill olive">${getPeriodLabel()}</span></div>
             <div class="eq-grid grid-cols-2 gap-2">
               <div class="mh-stat"><div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.aiReplies)}</div><div class="text-[11px] font-bold s-ink mt-0.5">ردود فورية AI</div></div>
               <div class="mh-stat"><div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.autoConfSent)}</div><div class="text-[11px] font-bold s-ink mt-0.5">تأكيدات (${k.autoConfPct}% ردّ)</div></div>
@@ -1785,30 +1715,19 @@
               <div class="mh-stat"><div class="text-lg font-bold tabular-nums" style="color:var(--brand);">${num(k.autoRouted)}</div><div class="text-[11px] font-bold s-ink mt-0.5">توزيع تلقائي</div></div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t s-border">
-              ${digitalChannels.map(ch => ch.connected ? `
-                <span class="mh-chip" style="height:26px;font-size:11px;padding:0 8px;">${BRAND_SVG[ch.key]} ${ch.name}</span>
-              ` : `
-                <button onclick="activateAllPreview()" class="mh-chip off" style="height:26px;font-size:11px;padding:0 8px;">${BRAND_SVG[ch.key]} ${ch.name}</button>
-              `).join('')}
+              ${digitalChannels.map(ch => ch.connected ? `<span class="mh-chip" style="height:26px;font-size:11px;padding:0 8px;">${BRAND_SVG[ch.key]} ${ch.name}</span>` : `<button onclick="activateAllPreview()" class="mh-chip off" style="height:26px;font-size:11px;padding:0 8px;">${BRAND_SVG[ch.key]} ${ch.name}</button>`).join('')}
             </div>
           </div>
 
-          <!-- 3. All Sources Comparison -->
           <div class="s-card p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[13.5px] font-bold s-ink">مصادر المرضى</span>
-              <button onclick="drill('reports','sources')" class="text-xs font-bold" style="color:var(--brand);">التفاصيل ←</button>
-            </div>
+            <div class="flex items-center justify-between"><span class="text-[13.5px] font-bold s-ink">مصادر المرضى</span><button onclick="drill('reports','sources')" class="text-xs font-bold" style="color:var(--brand);">التفاصيل ←</button></div>
             <table class="s-table">
               <thead><tr><th>المصدر</th><th>حجز</th><th>حضور</th></tr></thead>
               <tbody>
                 ${channels.map(ch => `
                   <tr style="${ch.connected ? '' : 'opacity:.55;'}">
                     <td><div class="flex items-center gap-1.5"><span class="plat-ic sm ${ch.connected ? '' : 'off'}">${BRAND_SVG[ch.key] || BRAND_SVG.phone}</span><b>${ch.name}</b></div></td>
-                    ${ch.connected ? `
-                      <td class="tabular-nums font-bold">${num(ch.booked)}</td>
-                      <td class="tabular-nums"><span class="pill olive">${Math.round((ch.attended / Math.max(1, ch.booked)) * 100)}%</span></td>
-                    ` : `<td colspan="2" class="text-left"><button onclick="activateAllPreview()" class="btn-soft sm">ربط</button></td>`}
+                    ${ch.connected ? `<td class="tabular-nums font-bold">${num(ch.booked)}</td><td><span class="pill olive">${Math.round((ch.attended / Math.max(1, ch.booked)) * 100)}%</span></td>` : `<td colspan="2" class="text-left"><button onclick="activateAllPreview()" class="btn-soft sm">ربط</button></td>`}
                   </tr>
                 `).join('')}
               </tbody>
@@ -1828,11 +1747,7 @@
                 <div class="flex items-center gap-3 min-w-0">
                   <span class="av">${emp.init}</span>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <span class="text-[14px] font-bold s-ink truncate">${emp.name}</span>
-                      ${!emp.active ? `<span class="pill red">متوقف</span>` : ''}
-                      ${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}
-                    </div>
+                    <div class="flex items-center gap-2"><span class="text-[14px] font-bold s-ink truncate">${emp.name}</span>${!emp.active ? `<span class="pill red">متوقف</span>` : ''}${alertCnt > 0 ? `<span class="bd-red">${alertCnt}</span>` : ''}</div>
                     <div class="mt-1"><span class="pill olive">${emp.roleLbl}</span></div>
                   </div>
                 </div>
@@ -1850,19 +1765,17 @@
             <span class="absolute right-3 top-1/2 -translate-y-1/2 s-faint">${IC.search}</span>
             <input id="pat-search-inp" value="${state.patQuery}" oninput="handlePatSearch(this.value)" placeholder="ابحث بالاسم أو رقم الموبايل..." class="inp-sm" />
           </div>
-          <div id="pat-results-zone" class="flex flex-col gap-2.5">
-            ${renderMobilePatListInner()}
-          </div>
+          <div id="pat-results-zone" class="flex flex-col gap-2.5">${renderMobilePatListInner()}</div>
         `;
       }
 
-      // Reports Mobile (Wrapped Clean Chips — ZERO Clipping!)
+      // Reports Mobile (Uniform 2-Column Equal-Size Report Tiles + Unified Filter Bar)
+      const tabs = getReportTabs();
       return `
         ${renderMobileDateBranchBar(true)}
-        <div class="flex flex-wrap gap-1.5">
-          ${REPORT_TABS.map(([id, lbl]) => `
-            <button onclick="state.reportSub='${id}';render();" class="${state.reportSub === id ? 'btn-primary sm' : 'btn-soft sm neutral'}">${lbl}</button>
-          `).join('')}
+        ${renderUnifiedReportFilterBar(true)}
+        <div class="rep-grid-m">
+          ${tabs.map(([id, lbl]) => `<button onclick="state.reportSub='${id}';render();" class="rep-tile-m ${state.reportSub === id ? 'on' : ''}">${lbl}</button>`).join('')}
         </div>
         <div class="flex items-center justify-end gap-1.5">
           <button onclick="exportData('Excel','التقرير')" class="btn-primary sm">${IC.download} Excel</button>
@@ -1876,36 +1789,14 @@
       if (!state.mobileSub) return '';
       const isOwner = state.role === 'owner';
 
-      if (state.mobileSub === 'cal') {
-        return `
-          <div class="m-subpage">
-            <div class="m-sub-top">
-              <button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} رجوع</button>
-              <span class="text-[15px] font-bold s-ink">تحديد فترة مخصصة</span>
-              <span style="width:52px;"></span>
-            </div>
-            <div class="m-sub-body">
-              <div class="s-card p-4 space-y-3">${renderBrandCalendarInner()}</div>
-            </div>
-          </div>
-        `;
-      }
-
       if (state.mobileSub === 'profile') {
         return `
           <div class="m-subpage">
-            <div class="m-sub-top">
-              <button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} رجوع</button>
-              <span class="text-[15px] font-bold s-ink">حسابي والإدارة</span>
-              <span style="width:52px;"></span>
-            </div>
+            <div class="m-sub-top"><button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} رجوع</button><span class="text-[15px] font-bold s-ink">حسابي والإدارة</span><span style="width:52px;"></span></div>
             <div class="m-sub-body">
               <div class="s-card p-4 flex items-center gap-3">
-                <span class="av" style="width:46px;height:46px;font-size:15px;">${IC.user}</span>
-                <div>
-                  <div class="text-[15px] font-bold s-ink">د. أيمن الريحاني</div>
-                  <div class="text-xs s-faint">${isOwner ? 'صاحب المركز' : 'مدير المركز'} · عيادات النور</div>
-                </div>
+                <span class="av" style="width:46px;height:46px;">${IC.user}</span>
+                <div><div class="text-[15px] font-bold s-ink">د. أيمن الريحاني</div><div class="text-xs s-faint">${isOwner ? 'صاحب المركز' : 'مدير المركز'} · ${isSingleClinic() ? 'عيادة د. طارق' : 'عيادات النور'}</div></div>
               </div>
               <div class="s-card p-2 flex flex-col gap-1">
                 <a href="./batch4.html" class="nav-btn nav-link"><span class="l">${IC.settings} الإعدادات والقنوات (الدفعة 4)</span>${IC.arrowL}</a>
@@ -1913,10 +1804,7 @@
                 <button onclick="exportData('Excel','تقرير شامل')" class="nav-btn"><span class="l">${IC.download} تصدير تقرير شامل (Excel)</span>${IC.arrowL}</button>
                 <button onclick="exportData('PDF','تقرير شامل')" class="nav-btn"><span class="l">${IC.file} تصدير تقرير شامل (PDF)</span>${IC.arrowL}</button>
               </div>
-              <div class="s-card p-3.5 flex items-center justify-between">
-                <span class="text-xs font-bold s-ink">الوضع الغامق</span>
-                <button onclick="setTheme(state.theme==='dark'?'light':'dark')" class="sw ${state.theme === 'dark' ? 'on' : ''}"></button>
-              </div>
+              <div class="s-card p-3.5 flex items-center justify-between"><span class="text-xs font-bold s-ink">الوضع الغامق</span><button onclick="setTheme(state.theme==='dark'?'light':'dark')" class="sw ${state.theme === 'dark' ? 'on' : ''}"></button></div>
             </div>
           </div>
         `;
@@ -1927,56 +1815,17 @@
         const sel = list.find(e => e.id === state.selectedEmpId) || list[0];
         return `
           <div class="m-subpage">
-            <div class="m-sub-top">
-              <button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} الفريق</button>
-              <span class="text-[15px] font-bold s-ink">${sel.name}</span>
-              <span class="pill ${sel.active ? 'olive' : 'red'}">${sel.active ? 'نشط' : 'متوقف'}</span>
-            </div>
+            <div class="m-sub-top"><button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} الفريق</button><span class="text-[15px] font-bold s-ink">${sel.name}</span><span class="pill ${sel.active ? 'olive' : 'red'}">${sel.active ? 'نشط' : 'متوقف'}</span></div>
             <div class="m-sub-body">
               <div class="s-card p-4 space-y-3">
-                <div class="flex items-center gap-3">
-                  <span class="av">${sel.init}</span>
-                  <div>
-                    <div class="text-[15px] font-bold s-ink">${sel.name}</div>
-                    <div class="flex items-center gap-1.5 mt-0.5"><span class="pill olive">${sel.roleLbl}</span><span class="text-xs s-faint">${sel.branch}</span></div>
-                  </div>
-                </div>
-                <div class="rounded-xl px-3 py-2.5 border s-border flex items-center justify-between" style="background:var(--bg-hover);">
-                  <div><div class="text-xs font-bold s-ink">إيقاف / تشغيل الحساب</div><div class="text-[11px] s-faint">${sel.active ? 'الحساب يعمل حالياً' : 'متوقف مؤقتاً'}</div></div>
-                  <button onclick="toggleEmpActive('${sel.id}')" class="sw ${sel.active ? 'on' : ''}"></button>
-                </div>
+                <div class="flex items-center gap-3"><span class="av">${sel.init}</span><div><div class="text-[15px] font-bold s-ink">${sel.name}</div><div class="flex items-center gap-1.5 mt-0.5"><span class="pill olive">${sel.roleLbl}</span><span class="text-xs s-faint">${sel.branchShow}</span></div></div></div>
+                <div class="rounded-xl px-3 py-2.5 border s-border flex items-center justify-between" style="background:var(--bg-hover);"><div><div class="text-xs font-bold s-ink">إيقاف / تشغيل الحساب</div><div class="text-[11px] s-faint">${sel.active ? 'الحساب يعمل حالياً' : 'متوقف مؤقتاً'}</div></div><button onclick="toggleEmpActive('${sel.id}')" class="sw ${sel.active ? 'on' : ''}"></button></div>
               </div>
-
-              ${(sel.roleType === 'cc' || sel.roleType === 'both') ? `
-                <div class="s-card p-4 space-y-2.5">
-                  <div class="text-xs font-bold s-ink">أداء الكول سنتر (${getPeriodLabel()})</div>
-                  <div class="eq-grid grid-cols-3 gap-2 text-center">
-                    <div class="mh-stat"><div class="text-sm font-bold" style="color:var(--brand);">${sel.conv}%</div><div class="text-[10.5px] s-faint">التحويل</div></div>
-                    <div class="mh-stat"><div class="text-sm font-bold s-ink">${sel.avgResp}</div><div class="text-[10.5px] s-faint">سرعة الرد</div></div>
-                    <div class="mh-stat"><div class="text-sm font-bold" style="color:${sel.overdue ? 'var(--danger)' : 'var(--ink)'};">${sel.overdue}</div><div class="text-[10.5px] s-faint">متأخر</div></div>
-                  </div>
-                </div>
-              ` : ''}
-
-              ${(sel.roleType === 'rec' || sel.roleType === 'both') ? `
-                <div class="s-card p-4 space-y-2.5">
-                  <div class="text-xs font-bold s-ink">أداء الاستقبال (${getPeriodLabel()})</div>
-                  <div class="eq-grid grid-cols-3 gap-2 text-center">
-                    <div class="mh-stat"><div class="text-sm font-bold" style="color:var(--brand);">${sel.sAttended}</div><div class="text-[10.5px] s-faint">حضور</div></div>
-                    <div class="mh-stat"><div class="text-sm font-bold s-ink">${sel.sUpsell}</div><div class="text-[10.5px] s-faint">خدمات</div></div>
-                    <div class="mh-stat"><div class="text-sm font-bold" style="color:${sel.pending ? 'var(--danger)' : 'var(--ink)'};">${sel.pending}</div><div class="text-[10.5px] s-faint">معلق</div></div>
-                  </div>
-                </div>
-              ` : ''}
-
+              ${(sel.roleType === 'cc' || sel.roleType === 'both') ? `<div class="s-card p-4 space-y-2.5"><div class="text-xs font-bold s-ink">أداء الكول سنتر (${getPeriodLabel()})</div><div class="eq-grid grid-cols-3 gap-2 text-center"><div class="mh-stat"><div class="text-sm font-bold" style="color:var(--brand);">${sel.conv}%</div><div class="text-[10.5px] s-faint">التحويل</div></div><div class="mh-stat"><div class="text-sm font-bold s-ink">${sel.avgResp}</div><div class="text-[10.5px] s-faint">سرعة الرد</div></div><div class="mh-stat"><div class="text-sm font-bold" style="color:${sel.overdue ? 'var(--danger)' : 'var(--ink)'};">${sel.overdue}</div><div class="text-[10.5px] s-faint">متأخر</div></div></div></div>` : ''}
+              ${(sel.roleType === 'rec' || sel.roleType === 'both') ? `<div class="s-card p-4 space-y-2.5"><div class="text-xs font-bold s-ink">أداء الاستقبال (${getPeriodLabel()})</div><div class="eq-grid grid-cols-3 gap-2 text-center"><div class="mh-stat"><div class="text-sm font-bold" style="color:var(--brand);">${sel.sAttended}</div><div class="text-[10.5px] s-faint">حضور</div></div><div class="mh-stat"><div class="text-sm font-bold s-ink">${sel.sUpsell}</div><div class="text-[10.5px] s-faint">خدمات</div></div><div class="mh-stat"><div class="text-sm font-bold" style="color:${sel.pending ? 'var(--danger)' : 'var(--ink)'};">${sel.pending}</div><div class="text-[10.5px] s-faint">معلق</div></div></div></div>` : ''}
               <div class="s-card p-4 space-y-2.5">
                 <div class="text-xs font-bold s-ink">حالات قيد المتابعة الآن (${sel.cases.length})</div>
-                ${sel.cases.length ? sel.cases.map(cs => `
-                  <div class="rounded-xl p-3 border s-border flex items-center justify-between gap-2" style="background:var(--bg-hover);">
-                    <div><div class="text-[13px] font-bold s-ink">${cs.name}</div><div class="text-[11px] s-faint">${cs.doctor} · ${cs.kind}</div></div>
-                    <span class="pill ${cs.bad ? 'red' : 'olive'}">${cs.tag}</span>
-                  </div>
-                `).join('') : `<div class="text-xs s-faint text-center py-2">لا توجد حالات مفتوحة حالياً</div>`}
+                ${sel.cases.length ? sel.cases.map(cs => `<div class="rounded-xl p-3 border s-border flex items-center justify-between gap-2" style="background:var(--bg-hover);"><div><div class="text-[13px] font-bold s-ink">${cs.name}</div><div class="text-[11px] s-faint">${cs.doctor} · ${cs.kind}</div></div><span class="pill ${cs.bad ? 'red' : 'olive'}">${cs.tag}</span></div>`).join('') : `<div class="text-xs s-faint text-center py-2">لا توجد حالات مفتوحة حالياً</div>`}
               </div>
             </div>
           </div>
@@ -1986,41 +1835,19 @@
       const sel = PATIENTS.find(p => p.id === state.selectedPatId) || PATIENTS[0];
       return `
         <div class="m-subpage">
-          <div class="m-sub-top">
-            <button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} المرضى</button>
-            <span class="text-[15px] font-bold s-ink">ملف المريض</span>
-            <span style="width:52px;"></span>
-          </div>
+          <div class="m-sub-top"><button onclick="state.mobileSub=null;render();" class="btn-soft sm neutral">${IC.arrowR} المرضى</button><span class="text-[15px] font-bold s-ink">ملف المريض</span><span style="width:52px;"></span></div>
           <div class="m-sub-body">
             <div class="s-card p-4 space-y-3">
-              <div class="flex items-center gap-3">
-                <span class="plat-ic">${BRAND_SVG[sel.platform] || BRAND_SVG.phone}</span>
-                <div>
-                  <div class="text-[15.5px] font-bold s-ink">${sel.name}</div>
-                  <div class="text-xs s-soft"><span class="ltr">${sel.phone}</span> · ${sel.branchTxt}</div>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <button onclick="toast('اتصال بـ ${sel.phone}')" class="btn-primary sm flex-1">${IC.phone} اتصال</button>
-                <button onclick="toast('فتح واتساب ${sel.name}')" class="btn-soft sm flex-1">${BRAND_SVG.whatsapp} واتساب</button>
-              </div>
+              <div class="flex items-center gap-3"><span class="plat-ic">${BRAND_SVG[sel.platform] || BRAND_SVG.phone}</span><div><div class="text-[15.5px] font-bold s-ink">${sel.name}</div><div class="text-xs s-soft"><span class="ltr">${sel.phone}</span>${isSingleClinic() ? '' : ` · ${sel.branchTxt}`}</div></div></div>
+              <div class="flex gap-2"><button onclick="toast('اتصال بـ ${sel.phone}')" class="btn-primary sm flex-1">${IC.phone} اتصال</button><button onclick="toast('فتح واتساب ${sel.name}')" class="btn-soft sm flex-1">${BRAND_SVG.whatsapp} واتساب</button></div>
               <div class="eq-grid ${isOwner ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                 <div class="mh-stat text-center"><div class="text-base font-bold s-ink">${sel.visits}</div><div class="text-[11px] s-faint">إجمالي الزيارات</div></div>
                 ${isOwner ? `<div class="mh-stat text-center"><div class="text-base font-bold" style="color:var(--brand);">${num(sel.totalPaid)} ج</div><div class="text-[11px] s-faint">إجمالي المسجّل</div></div>` : ''}
               </div>
             </div>
-
             <div class="s-card p-4 space-y-3">
               <div class="text-xs font-bold s-ink">سجل الحجوزات والزيارات</div>
-              <div>
-                ${sel.history.map(h => `
-                  <div class="tl-item">
-                    <span class="tl-dot ${h.bad ? 'red' : ''}"></span>
-                    <div class="flex items-center gap-1.5"><span class="pill ${h.bad ? 'red' : h.type === 'حضور' ? 'olive' : 'gray'}">${h.type}</span><span class="text-[12.5px] font-bold s-ink">${h.title}</span></div>
-                    <div class="text-[11px] s-faint mt-0.5">${h.meta}</div>
-                  </div>
-                `).join('')}
-              </div>
+              <div>${sel.history.map(h => `<div class="tl-item"><span class="tl-dot ${h.bad ? 'red' : ''}"></span><div class="flex items-center gap-1.5"><span class="pill ${h.bad ? 'red' : h.type === 'حضور' ? 'olive' : 'gray'}">${h.type}</span><span class="text-[12.5px] font-bold s-ink">${h.title}</span></div><div class="text-[11px] s-faint mt-0.5">${h.meta}</div></div>`).join('')}</div>
             </div>
           </div>
         </div>
@@ -2028,31 +1855,38 @@
     }
 
     function renderMobile() {
-      const mTitles = { dashboard: 'الرئيسية', team: 'الفريق', patients: 'المرضى', reports: 'التقارير' };
+      const mTitles = { dashboard: 'الرئيسية', team: isSingleClinic() ? 'الموظف' : 'الفريق', patients: 'المرضى', reports: 'التقارير' };
       return `
         <div class="mobile-stage">
           <div class="mobile-frame">
             <div class="m-top">
               <div>
                 <div class="text-[18px] font-bold s-ink leading-tight">${mTitles[state.tab]}</div>
-                <div class="text-[11px] s-faint">${state.role === 'owner' ? 'صاحب المركز' : 'مدير المركز'} · عيادات النور</div>
+                <div class="text-[11px] s-faint">${state.role === 'owner' ? 'صاحب المركز' : 'مدير المركز'} · ${isSingleClinic() ? 'عيادة د. طارق' : 'عيادات النور'}</div>
               </div>
-              <button onclick="state.mobileSub='profile';render();" class="acc-btn">
-                <span class="dot-ic">${IC.user}</span>
-                <span>حسابي</span>
-              </button>
+              <button onclick="state.mobileSub='profile';render();" class="acc-btn"><span class="dot-ic">${IC.user}</span><span>حسابي</span></button>
             </div>
 
             <div id="m-scroll-box" class="m-scroll">${renderMobileBody()}</div>
 
             <nav class="m-nav-wrap">
               <button onclick="setTab('dashboard')" class="m-tab ${state.tab === 'dashboard' ? 'on' : ''}">${IC.dash}<span>الرئيسية</span></button>
-              <button onclick="setTab('team')" class="m-tab ${state.tab === 'team' ? 'on' : ''}">${IC.team}<span>الفريق</span></button>
+              <button onclick="setTab('team')" class="m-tab ${state.tab === 'team' ? 'on' : ''}">${IC.team}<span>${isSingleClinic() ? 'الموظف' : 'الفريق'}</span></button>
               <button onclick="setTab('patients')" class="m-tab ${state.tab === 'patients' ? 'on' : ''}">${IC.patients}<span>المرضى</span></button>
               <button onclick="setTab('reports')" class="m-tab ${state.tab === 'reports' ? 'on' : ''}">${IC.reports}<span>التقارير</span></button>
             </nav>
 
             ${renderMobileSubpage()}
+
+            <!-- Light Overlay Sheet for Custom Calendar (Does NOT Replace Screen) -->
+            ${state.mobileCalOpen ? `
+              <div class="m-sheet-bg" onclick="state.mobileCalOpen=false;render();">
+                <div class="m-sheet" onclick="event.stopPropagation()">
+                  <div class="m-grab"></div>
+                  ${renderBrandCalendarInner()}
+                </div>
+              </div>
+            ` : ''}
           </div>
         </div>
       `;
